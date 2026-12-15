@@ -300,6 +300,22 @@ const LAMBDA_CHI: Override = house(59.1, {
       { u: [-283.43, -283.37], w: [w + 0.04, w + 0.09], h: 0.62, tone: "iron" },
       { u: [-283.43, -283.37], w: [w + 0.86, w + 0.91], h: 0.62, tone: "iron" },
     ]),
+    // Continuous pale stone surrounds framing each wing window assembly, Dec 2026 photos:
+    // one tall frame per wing spanning both glazed rows with a mid spandrel band.
+    ...[(LAMBDA_W0 + LAMBDA_NOTCH[0]) / 2, (LAMBDA_NOTCH[1] + LAMBDA_W1) / 2].flatMap((wc): Slab[] => {
+      const x0 = wc - 2.1, x1 = wc + 2.1;
+      return [
+        { u: [LAMBDA_FRONT - 0.09, LAMBDA_FRONT + 0.01], w: [x0 - 0.14, x0 + 0.02], y0: 0.32, h: 5.5, tone: "lambdaStone" }, // left jamb
+        { u: [LAMBDA_FRONT - 0.09, LAMBDA_FRONT + 0.01], w: [x1 - 0.02, x1 + 0.14], y0: 0.32, h: 5.5, tone: "lambdaStone" }, // right jamb
+        { u: [LAMBDA_FRONT - 0.09, LAMBDA_FRONT + 0.01], w: [x0 - 0.14, x1 + 0.14], y0: 5.62, h: 0.24, tone: "lambdaStone" }, // head
+        { u: [LAMBDA_FRONT - 0.09, LAMBDA_FRONT + 0.01], w: [x0 - 0.14, x1 + 0.14], y0: 0.28, h: 0.16, tone: "lambdaStone" }, // sill
+        { u: [LAMBDA_FRONT - 0.09, LAMBDA_FRONT + 0.01], w: [x0 - 0.14, x1 + 0.14], y0: 2.06, h: 0.14, tone: "lambdaStone" }, // mid band over the spandrel row
+      ];
+    }),
+    // Brick retaining wall with pale cap along the courtyard grade drop, Dec 2026 photos; black metal rail above.
+    { u: [-271.5, -270.9], w: [66.0, 83.0], h: 0.85, tone: "brick", cap: true, capTone: "lambdaStone", onGround: true },
+    ...Array.from({ length: 18 }, (_, i): Slab => ({ u: [-271.28, -271.14], w: [66.3 + i * 0.92, 66.36 + i * 0.92], y0: 0.85, h: 0.95, tone: "iron", onGround: true })),
+    { u: [-271.26, -271.16], w: [66.2, 82.6], y0: 1.76, h: 0.06, tone: "iron", onGround: true },
     // small dark exterior sconces verified on the entrance piers
     ...[LAMBDA_NOTCH[0] + 0.35, LAMBDA_WC - 1.1, LAMBDA_WC + 1.1, LAMBDA_NOTCH[1] - 0.35].map((w): Slab => ({ u: [LAMBDA_FRONT - 0.38, LAMBDA_FRONT - 0.28], w: [w - 0.08, w + 0.08], y0: 1.85, h: 0.34, tone: "iron" })),
   ],
@@ -317,6 +333,24 @@ const LAMBDA_CHI: Override = house(59.1, {
     ...[-281.6, -278.6, -275.7].map((u): FeatureWindow => ({ u, w: LAMBDA_W0, y: 4.25, width: 0.5, height: 0.95, axis: "w", flip: true, columns: 1, rows: 2, trimTone: "lambdaStone", glassTone: "lambdaGlassUpper" })),
     // Narrow rear-side windows visible in the Earth oblique; exact spacing is low confidence, so only two conservative upper lights are authored.
     ...[-278.4, -275.9].map((u): FeatureWindow => ({ u, w: LAMBDA_W1, y: 4.2, width: 0.72, height: 1.55, axis: "w", columns: 1, trimTone: "white" })),
+    // Dec 2026 courtyard photos: rear face grouped narrow white-trimmed upper windows and small square lights.
+    ...[-2.4, -1.2, 0, 1.2].map((d): FeatureWindow => ({ u: LAMBDA_REAR, w: 74.3 + d, y: 4.15, width: 0.62, height: 1.6, columns: 2, trimTone: "white", glassTone: "lambdaGlassUpper" })),
+    ...[-6.8, 5.6, 7.0].map((d): FeatureWindow => ({ u: LAMBDA_REAR, w: 74.3 + d, y: 3.9, width: 0.55, height: 0.62, columns: 1, trimTone: "white" })),
+    ...[-6.8, -2.4, -1.2, 0, 1.2, 5.6, 7.0].map((d): FeatureWindow => ({ u: LAMBDA_REAR, w: 74.3 + d, y: 1.1, width: 0.55, height: 0.95, columns: 1, trimTone: "white" })),
+    // Dec 2026 side photos: sparse ground-floor openings on the southwest outer side (white door is in doors below).
+    { u: -280.4, w: LAMBDA_W0, y: 0.9, width: 0.7, height: 1.15, axis: "w", flip: true, columns: 2, trimTone: "white" },
+    { u: -276.4, w: LAMBDA_W0, y: 0.9, width: 0.7, height: 1.15, axis: "w", flip: true, columns: 2, trimTone: "white" },
+    { u: -282.2, w: LAMBDA_W0, y: 3.3, width: 0.5, height: 1.5, axis: "w", flip: true, columns: 1, rows: 2, trimTone: "white" },
+    // Northeast outer side sparse ground openings (courtyard side).
+    { u: -281.0, w: LAMBDA_W1, y: 0.95, width: 0.7, height: 1.1, axis: "w", columns: 2, trimTone: "white" },
+    { u: -277.0, w: LAMBDA_W1, y: 0.95, width: 0.7, height: 1.1, axis: "w", columns: 2, trimTone: "white" },
+  ],
+  // Dec 2026 user photos: both front wings carry masonry parapet gables with pale coped rakes and kneelers,
+  // and the rear mass shows the same treatment toward the courtyard. The sloped roof planes sit behind the brick triangles.
+  parapetGables: [
+    { u: LAMBDA_FRONT, w: (LAMBDA_W0 + LAMBDA_NOTCH[0]) / 2, flip: true, width: 6.0, eave: 6.55, rise: 2.0, above: 0.42, apex: 0.5, kneeler: [0.55, 0.9], tone: "lambdaBrick", copingTone: "white" },
+    { u: LAMBDA_FRONT, w: (LAMBDA_NOTCH[1] + LAMBDA_W1) / 2, flip: true, width: 6.0, eave: 6.55, rise: 2.0, above: 0.42, apex: 0.5, kneeler: [0.55, 0.9], tone: "lambdaBrick", copingTone: "white" },
+    { u: LAMBDA_REAR, w: 74.3, width: 9.0, eave: 6.55, rise: 2.2, above: 0.42, apex: 0.5, kneeler: [0.55, 0.9], tone: "lambdaBrick", copingTone: "white" },
   ],
   signs: [-1.15, 0, 1.15].map((d, i) => ({ u: LAMBDA_FRONT - 0.38, w: LAMBDA_WC + d, y0: 2.7, width: 0.95, height: 0.74, flip: true, text: ["Λ", "Χ", "Α"][i]!, bg: "transparent", fg: "#e9e3d8", fontScale: 1.95 })),
   walks: [{ points: [[LAMBDA_RECESS, LAMBDA_WC], [-292.8, LAMBDA_WC]], width: 1.8 }],
@@ -326,6 +360,9 @@ const LAMBDA_CHI: Override = house(59.1, {
   ],
   doors: [
     { u: LAMBDA_RECESS, w: LAMBDA_WC, y: 0.1, width: 1.05, height: 2.16, flip: true, storefront: "halfGlazed", sidelight: 0.08 },
+    { u: -279.2, w: LAMBDA_W0, y: 0.1, width: 0.95, height: 2.1, axis: "w", flip: true }, // white side door, Dec 2026 side photo
+    { u: LAMBDA_REAR, w: 78.6, y: 0.1, width: 0.95, height: 2.1 }, // white rear door, courtyard photos
+    { u: LAMBDA_REAR, w: 71.6, y: 0.1, width: 1.9, height: 2.3, glazed: true }, // glazed sectional court-side door, courtyard photos
   ],
 }, { wall: "brick_lambda", confidence: "medium" });
 
