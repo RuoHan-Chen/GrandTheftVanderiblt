@@ -130,10 +130,21 @@ const VILLAGE_SIGN_FASCIA: Slab[] = ([[9.8, 30.2]] as [number, number][]).map(([
   const [, outerW] = village.point([0, -16.2]);
   return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 5.28, h: 1.92, facade: "brick_village_plain" };
 });
-const VILLAGE_ARCH_PIERS: Slab[] = [911.2, 924.8].flatMap((w): Slab[] => [
-  { u: [346.0, 346.95], w: [w - 0.48, w + 0.48], y0: 1.62, h: 3.05, facade: "brick_village_plain" },
-  { u: [345.88, 347.07], w: [w - 0.6, w + 0.6], y0: 4.55, h: 0.16, tone: "limestone" },
-]);
+const villageArchFloor = (u: number) => 1.573 + (u - 342) * (2.241 - 1.573) / 35;
+// Passage spans use the bearingOffset-rotated grid, while slabs use the site grid.
+const villageArchSlab = (u: number, w: number, halfU: number, halfW: number, y0: number, h: number, tone: Slab["tone"], facade?: Slab["facade"]): Slab => ({
+  u: [-(w + halfW), -(w - halfW)],
+  w: [u - halfU, u + halfU],
+  y0, h, tone, facade,
+});
+const VILLAGE_ARCH_PIERS: Slab[] = [350.5, 358.5, 366.5].flatMap((u): Slab[] =>
+  [911.2, 924.8].flatMap((w): Slab[] => {
+    const grade = villageArchFloor(u);
+    return [
+      villageArchSlab(u, w, 0.59, 0.58, grade - 0.04, 3.42, undefined, "brick_village_plain"),
+      villageArchSlab(u, w, 0.71, 0.7, grade + 3.24, 0.14, "limestone"),
+    ];
+  }));
 
 const VILLAGE_ROOF_RAILS: Slab[] = ([[-47, 9.5], [30.5, 56]] as [number, number][]).flatMap(([a, b]): Slab[] => {
   const [u0] = village.point([a, 0]);
@@ -219,12 +230,12 @@ export const COMMERCIAL_SITES: Record<string, Override> = {
       w: [904.5, 931.5],
       floor: [1.573, 2.241],
       top: 5.45,
-      mouth: { width: 27.2, spring: 2.35, height: 3.45, parabolic: true, segments: 32 },
-      vault: { width: 26.4, spring: 3.15, height: 3.45, parabolic: true, segments: 32 },
+      mouth: { width: 26.6, spring: 0.45, height: 4.45, parabolic: true, segments: 32 },
+      vault: { width: 25.6, spring: 3.35, height: 3.35, parabolic: true, segments: 32 },
       bands: [3.95],
       foundation: true,
       atGrade: true,
-      ceilingTone: "white", plainVault: true, flatCeiling: true, plainPortal: true, throat: 0.18, transition: 0.18,
+      ceilingTone: "white", plainVault: true, flatCeiling: true, plainPortal: true, throat: 0.35, transition: 1.2,
       portalTone: "brick",
       interiorWalls: true,
       lanterns: [0.28, 0.5, 0.72],

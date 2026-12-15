@@ -130,8 +130,8 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
     }
   }
 
-  connect(start, throatStart, mouth, mouth, p.flatCeiling ? M.tones[p.ceilingTone ?? "patio"] : portal ?? M.tones.stone);
-  connect(throatStart, innerStart, mouth, chamber, p.flatCeiling ? M.tones[p.ceilingTone ?? "patio"] : portal ?? M.tones.stone);
+  connect(start, throatStart, mouth, mouth, portal ?? M.tones.stone);
+  connect(throatStart, innerStart, mouth, chamber, portal ?? M.tones.stone);
   connect(innerStart, innerEnd, chamber, chamber, M.tones[p.ceilingTone ?? "patio"], p.interiorWalls === true, p.interiorWalls ? brickColor : undefined);
   connect(innerEnd, throatEnd, chamber, mouth, M.tones.stone);
   connect(throatEnd, end, mouth, mouth, portal ?? M.tones.stone);
