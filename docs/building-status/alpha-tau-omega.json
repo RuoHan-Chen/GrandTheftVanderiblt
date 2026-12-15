@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-14",
+  "places": [
+    {
+      "name": "Alpha Tau Omega House",
+      "buildings": ["way/544597218"],
+      "score": null,
+      "pushes": ["Dec 14: devin/alpha-tau-omega-fit"]
+    }
+  ]
+}

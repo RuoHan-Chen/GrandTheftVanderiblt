@@ -8,8 +8,9 @@ const S = CONFIG.massing.tones;
 const K = CONFIG.massing.masonry;
 const RAD = Math.PI / 180;
 
-export function face(mesh: MeshData, points: readonly V[], normal: V, color?: readonly number[], uv?: (p: V) => [number, number]): void {
-  const ids = points.map((p) => vert(mesh, p, normal, uv?.(p) ?? [0, 0], color));
+export function face(mesh: MeshData, points: readonly V[], normal: V, color?: readonly number[], uv?: (p: V) => [number, number], shadeNormal?: V): void {
+  const lit = shadeNormal ?? normal;
+  const ids = points.map((p) => vert(mesh, p, lit, uv?.(p) ?? [0, 0], color));
   for (let i = 1; i + 1 < ids.length; i++) tri(mesh, ids[0]!, ids[i]!, ids[i + 1]!, normal);
 }
 
@@ -20,14 +21,18 @@ export function gothicArch(t: number): number {
 }
 
 /** Low continuous stone coping around a flat roof. */
-export function addRoofCoping(mesh: MeshData, ring: Pt[], deck: number, earcut: Earcut): void {
+export function addRoofCoping(mesh: MeshData, ring: Pt[], deck: number, earcut: Earcut, widthOrSlim?: number | boolean): void {
   const cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length;
   const cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
-  const inner = ring.map(([x, z]): Pt => [x + (cx - x) * K.copingInset, z + (cz - z) * K.copingInset]).reverse();
-  const cap = deck + K.copingHeight;
-  addBand(mesh, ring, deck, cap, 0, S.stone);
-  addBand(mesh, inner, deck, cap, 0, S.stone);
-  addFlatRoof(mesh, ring, [inner], cap, S.stone, earcut);
+  const slim = widthOrSlim === true, width = typeof widthOrSlim === "number" ? widthOrSlim : undefined;
+  const shortest = Math.min(...ring.map((p, i) => Math.hypot(ring[(i + 1) % ring.length]![0] - p[0], ring[(i + 1) % ring.length]![1] - p[1])));
+  const inset = slim ? 0.022 : width === undefined ? K.copingInset : Math.min(0.45, width / Math.max(1, shortest));
+  const height = slim ? 0.08 : K.copingHeight, tone = slim ? S.towerConcrete : S.stone;
+  const inner = ring.map(([x, z]): Pt => [x + (cx - x) * inset, z + (cz - z) * inset]).reverse();
+  const cap = deck + height;
+  addBand(mesh, ring, deck, cap, 0, tone);
+  addBand(mesh, inner, deck, cap, 0, tone);
+  addFlatRoof(mesh, ring, [inner], cap, tone, earcut);
 }
 
 export function addStoneCrown(mesh: MeshData, ring: Pt[], base: number, top: number, earcut: Earcut): void {

@@ -699,8 +699,39 @@ const siteViews = Object.values(CAMPUS_SITES).flatMap(({ recipe, massing }) => {
     span, height, [d.u, d.w, d.axis === "w" ? 0 : distance, d.axis === "w" ? distance : 0]);
 });
 
+const villageAt = (u: number, w: number, y: number): [number, number, number] => {
+  const [x, z] = gridPoint(7.1, u, w);
+  return [x, y, z];
+};
+const villageView = (name: string, pos: [number, number, number], target: [number, number, number]): View =>
+  ({ name: `fit-village-${name}`, pos: villageAt(pos[0], pos[1], pos[2]), target: villageAt(target[0], target[1], target[2]), hour: 14 });
+const villageAptAt = (u: number, w: number, y: number): [number, number, number] => {
+  const [x, z] = gridPoint(7.4, u, w);
+  return [x, y, z];
+};
+const villageAptView = (name: string, pos: [number, number, number], target: [number, number, number]): View =>
+  ({ name: `fit-village-${name}`, pos: villageAptAt(pos[0], pos[1], pos[2]), target: villageAptAt(target[0], target[1], target[2]), hour: 14 });
+const VILLAGE_FIT_VIEWS: View[] = [
+  villageView("commercial-arch-west", [-918, 319, 1.8], [-918, 342, 4.2]),
+  villageView("commercial-arch-east", [-918, 400, 1.8], [-918, 377, 4.2]),
+  villageView("commercial-passage", [-918, 345, 1.7], [-918, 374, 1.9]),
+  villageView("commercial-storefronts", [-950, 317, 2.45], [-950, 342, 5.2]),
+  villageView("commercial-drum", [-994, 315, 2.2], [-981, 347, 8]),
+  villageView("commercial-west-oblique", [-962, 314, 24], [-918, 352, 7]),
+  villageView("garage-deck", [-975, 370, 18], [-952, 403, 6]),
+  villageAptView("apartment-court", [-934, 462, 1.65], [-918, 462, 4.8]),
+  villageAptView("apartment-courtyard-east", [-950, 535, 2.2], [-950, 505, 6.5]),
+  villageAptView("apartment-court-high", [-982, 386, 34], [-935, 460, 7]),
+  villageAptView("apartment-court-plan", [-934, 455, 48], [-944, 462, 7]),
+  villageAptView("amenity-pool-high", [-922, 518, 72], [-917, 529.5, 8]),
+  villageAptView("amenity-pool-clubhouse", [-926.8, 525.0, 1.55], [-902, 529.5, 7.0]),
+  villageView("townhomes-high", [-1005, 535, 55], [-940, 555, 5]),
+  villageView("townhomes-ground", [-984, 528, 2.0], [-948, 562, 4.2]),
+];
+
 export const VIEWS: View[] = [
   ...siteViews,
+  ...VILLAGE_FIT_VIEWS,
   ...landmarkViews("ingram-center", 7.3, -1082, -110, 50, 27, [-1071, -136, 1, -9]),
   ...landmarkViews("langford", 6, -605, 94, 78, 74, [-576.4, 104, 7, 1]),
   ...landmarkViews("scarritt", 8.4, -124, 593, 128, 34, [-153.9, 575.7, 0, -13]),

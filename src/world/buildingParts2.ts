@@ -246,20 +246,33 @@ function addProfilePrism(m: MeshData, at: (a: number, y: number, d: number) => V
 /** Masonry parapet gable (opt-in, Garland Hall): the end wall continues above its pitched roof as a coped parapet with corner
  * kneelers and a flat apex. (x, z) is the gable centre on the wall face, (nx, nz) its outward normal, heights are world y. */
 export function addParapetGable(m: MeshData, x: number, z: number, nx: number, nz: number, eaveY: number,
-  g: { width: number; rise: number; above: number; apex: number; kneeler: readonly [number, number]; foot?: number }, brick: Rgba, stone: Rgba): void {
+  g: { width: number; rise: number; above: number; apex: number; kneeler: readonly [number, number]; foot?: number; curve?: boolean; coping?: Rgba; uncapped?: true }, brick: Rgba, stone: Rgba): void {
   const P = CONFIG.massing.parapetGable;
   const n: V = [nx, 0, nz], t: V = [nz, 0, -nx];
   const at = (a: number, y: number, d: number): V => [x + t[0] * a + nx * d, eaveY + y, z + t[2] * a + nz * d];
   const h = g.width / 2, [kw, kh] = g.kneeler, top = g.rise + g.above, ap = g.apex / 2, foot = g.foot ?? P.foot;
-  const wall: Profile = [[-h, -foot], [h, -foot], [h, kh], [h - kw, kh], [ap, top], [-ap, top], [-h + kw, kh], [-h, kh]];
+  let wall: Profile;
+  if (g.curve) {
+    const shoulder = Math.max(0.1, h - kw), samples = 24;
+    const arch: [number, number][] = [];
+    for (let i = 0; i <= samples; i++) {
+      const a = shoulder - 2 * shoulder * i / samples;
+      const y = kh + (top - kh) * Math.sqrt(Math.max(0, 1 - (a / shoulder) ** 2));
+      arch.push([a, y]);
+    }
+    wall = [[-h, -foot], [h, -foot], [h, kh], ...arch, [-h, kh]];
+  } else {
+    wall = [[-h, -foot], [h, -foot], [h, kh], [h - kw, kh], [ap, top], [-ap, top], [-h + kw, kh], [-h, kh]];
+  }
   addProfilePrism(m, at, n, t, wall, [0, -foot], P.out - P.thick, P.out, brick);
   // Stone coping along the kneeler tops, both rakes and the apex, a little wider than the wall.
+  if (g.uncapped) return;
   const crest = wall.slice(2);
   for (let i = 0; i < crest.length - 1; i++) {
     const [a0, y0] = crest[i]!, [a1, y1] = crest[i + 1]!;
     const len = Math.hypot(a1 - a0, y1 - y0), oa = -(y1 - y0) / len * P.coping, oy = (a1 - a0) / len * P.coping;
     const up = oy < 0 ? -1 : 1; // offset away from the wall body (upward)
     const strip: Profile = [[a0, y0], [a1, y1], [a1 + oa * up, y1 + oy * up], [a0 + oa * up, y0 + oy * up]];
-    addProfilePrism(m, at, n, t, strip, strip[0]!, P.out - P.thick - P.copingOver, P.out + P.copingOver, stone);
+    addProfilePrism(m, at, n, t, strip, strip[0]!, P.out - P.thick - P.copingOver, P.out + P.copingOver, g.coping ?? stone);
   }
 }

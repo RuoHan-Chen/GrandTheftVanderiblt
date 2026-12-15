@@ -8,35 +8,35 @@ Excluded after demolition: Community Partnership House, Stapleton House. See [so
 
 | Geometry source | Count |
 |---|---|
-| Existing landmark massing | 107 |
+| Existing landmark massing | 117 |
 | Individually reviewed LiDAR drafts | 59 |
-| Automatic LiDAR fit | 707 |
-| OSM footprint fallback | 242 |
+| Automatic LiDAR fit | 698 |
+| OSM footprint fallback | 241 |
 
 Geometry coverage counts generated models. It does not certify reference-photo similarity.
 
 | Family | Count |
 |---|---|
 | F1 | 24 |
-| F10 | 65 |
+| F10 | 64 |
 | F11 | 13 |
-| F2 | 40 |
-| F3 | 94 |
+| F2 | 39 |
+| F3 | 95 |
 | F4 | 5 |
 | F5 | 3 |
 | F6 | 35 |
 | F7 | 698 |
 | F8 | 12 |
-| F9 | 126 |
+| F9 | 127 |
 
 | Decided by | Count |
 |---|---|
-| landmark | 149 |
-| name | 190 |
-| type | 64 |
-| zone | 712 |
+| landmark | 159 |
+| name | 183 |
+| type | 63 |
+| zone | 710 |
 
-Landmark recipes: 149. Buildings flagged needsPhoto: 267.
+Landmark recipes: 159. Buildings flagged needsPhoto: 272.
 
 ## Largest named footprint fallbacks
 
@@ -190,10 +190,16 @@ These buildings have a playable outline but need stronger exterior evidence for 
 | Vanderbilt University Special Collections and Archives | way/463653434 | F9 | family default |
 | Vaughn Home | way/544597162 | F1 | vaughn-house |
 | Veterans Administration | relation/10268615 | F11 | family default |
+| Village at Vanderbilt - North Tower | way/234871500 | F3 | village-north-apartments |
+| Village at Vanderbilt - South Tower | way/234871499 | F3 | village-south-apartments |
 | Village Townhomes | way/544597184 | F7 | townhomes-west |
 | Village Townhomes | way/544597185 | F7 | townhomes-south |
+| Village Townhomes | way/544597186 | F7 | townhomes-southeast |
 | Village Townhomes | way/544597188 | F7 | townhomes-east |
+| Village Townhomes | way/544597189 | F7 | townhomes-northeast |
 | Village Townhomes | way/544597190 | F7 | townhomes-north |
+| Village Townhomes | way/544597191 | F7 | townhomes-center-stepped |
+| Village Townhomes | way/544597192 | F7 | townhomes-north-narrow |
 | Werthan Building | way/544597155 | F2 | werthan |
 | Wesley Place Retail | way/544597194 | F9 | family default |
 | West Garage | way/544413647 | F6 | family default |

@@ -149,8 +149,11 @@ function paintSignSlot(ctx: CanvasRenderingContext2D, sign: FittedSign, rect: Si
   ctx.translate(rect.slotX, rect.slotY);
   ctx.scale(rect.cellW / drawW, rect.cellH / drawH);
 
-  ctx.fillStyle = sign.bg;
-  ctx.fillRect(0, 0, drawW, drawH);
+  if (transparentSignBg(sign.bg) || sign.transparent) ctx.clearRect(0, 0, drawW, drawH);
+  else {
+    ctx.fillStyle = sign.bg;
+    ctx.fillRect(0, 0, drawW, drawH);
+  }
 
   if (sign.border) {
     const inset = Math.min(drawW, drawH) * 0.06;
@@ -195,11 +198,15 @@ function paintSignSlot(ctx: CanvasRenderingContext2D, sign: FittedSign, rect: Si
   ctx.restore();
 }
 
+const transparentSignBg = (bg: string | undefined): boolean => bg === "transparent" || !!bg && /^rgba\([^\)]*,\s*0(?:\.0+)?\s*\)$/.test(bg);
+
 /** Build one batched Mesh + DynamicTexture atlas for all fitted signs in a chunk. */
 export function buildChunkSignsMesh(scene: Scene, name: string, placed: readonly PlacedSign[]): Mesh | null {
   if (!placed.length) return null;
   const plan = planSignAtlas(placed.length);
+  const transparent = placed.some((p) => transparentSignBg(p.sign.bg) || p.sign.transparent);
   const tex = new DynamicTexture(`${name}_tex`, { width: plan.texW, height: plan.texH }, scene, true);
+  if (transparent) tex.hasAlpha = true;
   const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
   const data: MeshData = { positions: [], normals: [], uvs: [], indices: [], colors: [] };
 
@@ -212,6 +219,7 @@ export function buildChunkSignsMesh(scene: Scene, name: string, placed: readonly
 
   const mat = new StandardMaterial(`${name}_mat`, scene);
   mat.diffuseTexture = tex;
+  if (transparent) mat.useAlphaFromDiffuseTexture = true;
   mat.specularColor = Color3.Black();
   mat.backFaceCulling = true;
 

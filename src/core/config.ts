@@ -15,7 +15,7 @@ export const CONFIG = {
     iron: [0.18, 0.20, 0.20, 1], cap: [0.81, 0.78, 0.68, 1],
   },
   facade: {
-    bayWidth: 3.6, floorHeight: 4, texSize: 512, tileBays: 2, courses: 10, litFraction: 0.55, minFloor: 2.8, maxFloor: 6,
+    bayWidth: 3.6, floorHeight: 4, texSize: 512, tileBays: 2, courses: 10, villageSidingCourses: 16, villageSidingCourseShade: 0.76, litFraction: 0.55, minFloor: 2.8, maxFloor: 6,
     gradeClearance: 0.25, gradeProbe: 0.06, minWindowBand: 1.25, windowTrimFraction: 0.065,
     gableMinRect: 0.8, ridgeFrac: 0.3, ridgeMax: 4.5, ridgeMinHeight: 3, // gable only when the footprint is box-like and the wall is tall enough
     roofSlate: [0.4, 0.42, 0.47, 1] as const, roofFlat: [0.56, 0.54, 0.5, 1] as const,
@@ -25,14 +25,28 @@ export const CONFIG = {
       brick_red: { base: [0.66, 0.44, 0.27], line: [0.4, 0.26, 0.16] }, // flat tan-brown like the reference game
       brick_warm: { base: [0.66, 0.31, 0.22], line: [0.72, 0.68, 0.6] }, // brighter orange-red than brick_red, matches the Alumni Hall photos
       brick_college: { base: [0.69, 0.36, 0.28], line: [0.61, 0.55, 0.48] },
+      brick_village: { base: [0.74, 0.39, 0.29], line: [0.64, 0.56, 0.49] }, // opt-in: Village at Vanderbilt red brick, vertical white-trimmed upper windows
+      siding_village: { base: [0.88, 0.85, 0.76], line: [0.68, 0.64, 0.55] }, // opt-in: Village pale clapboard siding
+      concrete_village_garage: { base: [0.56, 0.55, 0.51], line: [0.42, 0.41, 0.38] }, // opt-in: Village parking deck concrete
       brick_ebi: { base: [0.61, 0.36, 0.29], line: [0.72, 0.63, 0.53] },
       brick_rothschild: { base: [0.58, 0.32, 0.24], line: [0.52, 0.37, 0.29] },
       brick_peabody: { base: [0.58, 0.33, 0.27], line: [0.62, 0.55, 0.48] },
+      brick_aepi: { base: [0.59, 0.25, 0.18], line: [0.67, 0.55, 0.45] }, // opt-in: Alpha Epsilon Pi orange-red brick with pale mortar
+      brick_theta: { base: [0.74, 0.59, 0.44], line: [0.81, 0.73, 0.61] }, // opt-in: Kappa Alpha Theta buff brick with pale mortar
+      brick_mcs: { base: [0.46, 0.18, 0.12], line: [0.58, 0.49, 0.4] }, // opt-in: Multicultural Community Space red-brown brick with pale mortar
+      brick_tridelt: { base: [0.66, 0.34, 0.25], line: [0.72, 0.64, 0.55] }, // opt-in: Delta Delta Delta warm red brick
+      brick_nphc_buff: { base: [0.72, 0.61, 0.47], line: [0.58, 0.49, 0.38] }, // opt-in: NPHC House buff brick base and entry frontispiece
+      brick_nphc_dark: { base: [0.32, 0.15, 0.11], line: [0.48, 0.39, 0.32] }, // opt-in: NPHC House dark brown upper brick
+      brick_adpi_plain: { base: [0.50, 0.24, 0.18], line: [0.62, 0.55, 0.48] }, // opt-in: Alpha Delta Pi dark red-brown brick
+      brick_axo_plain: { base: [0.52, 0.27, 0.20], line: [0.63, 0.56, 0.50] }, // opt-in: Alpha Chi Omega red-brown brick
+      brick_pdt_plain: { base: [0.51, 0.25, 0.19], line: [0.63, 0.56, 0.50] }, // opt-in: Phi Delta Theta red brick
       brick_mayfield: { base: [0.67, 0.43, 0.3], line: [0.62, 0.52, 0.42] },
       brick_alumni_lawn: { base: [0.55, 0.34, 0.27], line: [0.70, 0.61, 0.51] },
       brick_wilson: { base: [0.59, 0.36, 0.29], line: [0.64, 0.53, 0.45] },
       brick_buttrick: { base: [0.66, 0.32, 0.24], line: [0.85, 0.82, 0.75] }, // Buttrick Hall brick (#A8523C) with cream mortar
       brick_rect: { base: [0.61, 0.37, 0.29], line: [0.72, 0.68, 0.6] }, // muted brick at Alumni Hall
+      brick_lambda: { base: [0.52, 0.31, 0.24], line: [0.6, 0.52, 0.45] }, // opt-in: browner red brick of the Lambda Chi Alpha house
+      brick_sigmanu: { base: [0.53, 0.28, 0.22], line: [0.61, 0.54, 0.47] }, // opt-in: Sigma Nu muted red-brown brick
       brick_alumni_wing: { base: [0.61, 0.37, 0.29], line: [0.72, 0.68, 0.6] }, // Alumni Hall wings, same brick as brick_rect
       brick_alumni_core: { base: [0.61, 0.37, 0.29], line: [0.72, 0.68, 0.6] }, // Alumni Hall cores and spine, same brick as brick_rect
       brick_calhoun: { base: [0.74, 0.43, 0.32], line: [0.74, 0.7, 0.62] },
@@ -50,6 +64,7 @@ export const CONFIG = {
       concrete_stevenson_ground: { base: [0.8, 0.75, 0.64], line: [0.66, 0.62, 0.54] }, // cream infill panels in the recessed ground storey
       stone_stevenson_stair: { base: [0.78, 0.71, 0.58], line: [0.66, 0.6, 0.5] }, // tan concrete stair towers // pale precast on the chemistry block north face
       brick_paint_pink: { base: [0.86, 0.57, 0.62], line: [0.8, 0.52, 0.57] }, // opt-in: painted pink brick, Hillsboro Village shop row
+      brick_chiomega: { base: [1.0, 0.945, 0.84], line: [0.91, 0.85, 0.72] }, // opt-in: Chi Omega warm white painted brick
       stone_kirkland: { base: [0.66, 0.66, 0.64], line: [0.8, 0.79, 0.75] }, // Kirkland Hall grey stone ground storey
       stone_kirkland_plain: { base: [0.66, 0.66, 0.64], line: [0.8, 0.79, 0.75] },
       brick_kirkland: { base: [0.7, 0.4, 0.3], line: [0.72, 0.68, 0.6] }, // Kirkland Hall orange-red brick
@@ -90,8 +105,10 @@ export const CONFIG = {
       siding_tan_band: { base: [0.78, 0.69, 0.53], line: [0.66, 0.58, 0.44] },
       siding_red: { base: [0.66, 0.2, 0.15], line: [0.55, 0.16, 0.12] }, // West End strip: red board siding
       greek_west_stone: { base: [0.76, 0.74, 0.69], line: [0.62, 0.6, 0.56] }, // opt-in: Greek row west, pale grey rough-faced stone house
-      greek_west_buff: { base: [0.76, 0.67, 0.53], line: [0.62, 0.54, 0.42] }, // opt-in: Greek row west, buff brick ranch house
+      greek_west_buff: { base: [0.77, 0.68, 0.54], line: [0.64, 0.56, 0.45] }, // opt-in: Greek row west, buff brick ranch house
       greek_vandy_paint: { base: [0.85, 0.84, 0.8], line: [0.8, 0.79, 0.75] }, // opt-in: greek-vandy light painted walls (KA, KD, Street View 2019)
+      greek_kd_paint: { base: [0.88, 0.87, 0.83], line: [0.94, 0.93, 0.89] }, // opt-in: Kappa Delta gray-taupe painted masonry, contractor/chapter photos
+      greek_ka_paint: { base: [0.68, 0.68, 0.64], line: [0.8, 0.8, 0.75] }, // opt-in: Kappa Alpha gray painted lap siding, darker than the white classical trim
       limestone: { base: [0.82, 0.76, 0.62], line: [0.68, 0.62, 0.5] },
       brick_owen: { base: [0.76, 0.37, 0.19], line: [0.64, 0.31, 0.16] }, // opt-in: Owen Management Hall orange-red brick (Google 3D, Street View 2021, u1 and u3)
       brick_owen_ribbon: { base: [0.76, 0.37, 0.19], line: [0.64, 0.31, 0.16] },
@@ -158,6 +175,7 @@ export const CONFIG = {
     alumniMasonry: { courses: 37, bricksPerBay: 15, mortarScale: 1.14, mortarSize: 0.13 },
     ebiMasonry: { courses: 42, bricksPerBay: 16, mortarScale: 1.16, mortarSize: 0.14 },
     kirklandStone: { courses: 11, blocks: 5, joint: 3, variation: 0.26 },
+    saeStone: { courses: 8, blocks: 4, joint: 2, variation: 0.13 }, // opt-in: Sigma Alpha Epsilon pale ashlar
     calhounAshlar: { courses: 6, blocks: 3, joint: 2, variation: 0.07 }, // opt-in limestone_calhoun: smooth coursed ashlar per window bay, joint in texture pixels
     lawStone: { courses: 16, blocks: 7, joint: 2, variation: 0.42 }, // Law School tower base: smaller, rougher bush hammered blocks (13-sv-north) // Kirkland ground storey stone, per window bay; joint in texture pixels
     rothschildMasonry: {
@@ -227,7 +245,7 @@ export const CONFIG = {
     // depth, deck seam pitch, rib width, lift and shade; dormer face proud of the wall line, roof overhang, frame and sill widths,
     // gap between lights, how far the glass stands proud and the arc samples. Meters, read by eye from the Google Earth frames.
     mansardFit: { overhang: 0.35, cornice: 0.55, seam: 0.9, seamRib: 0.06, seamLift: 0.02, seamDark: 0.82, dormerProud: 0.12, dormerEave: 0.15, frame: 0.18, sill: 0.25, lightGap: 0.14, glassProud: 0.02, arcSteps: 8 }, baseH: 3, baseStone: [0.58, 0.58, 0.56, 1] as const, flatRoof: [0.66, 0.66, 0.64, 1] as const, slate: [0.46, 0.48, 0.52, 1] as const, towerBrick: [0.8, 0.38, 0.27, 1] as const,
-    tones: { ribConcrete: [0.46, 0.31, 0.24, 1] as const, mulch: [0.42, 0.30, 0.21, 1] as const, terracotta: [0.58, 0.30, 0.23, 1] as const, bronze: [0.45, 0.39, 0.35, 1] as const, deck: [0.31, 0.33, 0.31, 1] as const, alumniBrick: [0.53, 0.32, 0.26, 1] as const, copper: [0.43, 0.65, 0.66, 1] as const, helipad: [0.81, 0.36, 0.30, 1] as const, gravel: [0.59, 0.40, 0.27, 1] as const, slate: [0.42, 0.44, 0.48, 1] as const, slateBlue: [0.31, 0.34, 0.41, 1] as const, teal: [0.3, 0.52, 0.49, 1] as const, umbrellaGreen: [0.14, 0.38, 0.24, 1] as const, sage: [0.62, 0.68, 0.64, 1] as const, membrane: [0.8, 0.8, 0.77, 1] as const, iron: [0.1, 0.1, 0.11, 1] as const, patio: [0.72, 0.71, 0.67, 1] as const, stone: [0.8, 0.77, 0.68, 1] as const, limestone: [0.85, 0.82, 0.75, 1] as const, copperGreen: [0.435, 0.64, 0.56, 1] as const, door: [0.4, 0.22, 0.12, 1] as const, glass: [0.3, 0.36, 0.42, 1] as const, towerGlass: [0.56, 0.60, 0.61, 1] as const, towerGlassPale: [0.71, 0.73, 0.71, 1] as const, towerConcrete: [0.73, 0.72, 0.68, 1] as const, brick: [0.66, 0.31, 0.22, 1] as const, sacBrick: [0.75, 0.41, 0.28, 1] as const /* opt-in: Studio Art Center brick, matches brick_sac */, brickDeep: [0.42, 0.2, 0.15, 1] as const, cobble: [0.5, 0.48, 0.47, 1] as const, cobble2: [0.57, 0.55, 0.53, 1] as const, sky: [0.55, 0.7, 0.8, 1] as const, white: [0.93, 0.93, 0.9, 1] as const, paving: [0.74, 0.62, 0.45, 1] as const, ivy: [0.24, 0.3, 0.21, 1] as const, groundcover: [0.58, 0.62, 0.2, 1] as const, plaza: [0.55, 0.37, 0.32, 1] as const, garlandPanel: [0.71, 0.33, 0.24, 1] as const, garlandGlass: [0.37, 0.56, 0.61, 1] as const, olinConcrete: [0.69, 0.67, 0.63, 1] as const, olinShade: [0.5, 0.48, 0.45, 1] as const, olinGlass: [0.2, 0.23, 0.26, 1] as const,
+    tones: { asphalt: [0.34, 0.35, 0.34, 1] as const, ribConcrete: [0.46, 0.31, 0.24, 1] as const, mulch: [0.42, 0.30, 0.21, 1] as const, fenceWeathered: [0.38, 0.34, 0.29, 1] as const, terracotta: [0.58, 0.30, 0.23, 1] as const, bronze: [0.45, 0.39, 0.35, 1] as const, deck: [0.31, 0.33, 0.31, 1] as const, alumniBrick: [0.53, 0.32, 0.26, 1] as const, copper: [0.43, 0.65, 0.66, 1] as const, helipad: [0.81, 0.36, 0.30, 1] as const, gravel: [0.59, 0.40, 0.27, 1] as const, slate: [0.42, 0.44, 0.48, 1] as const, lambdaSlate: [0.45, 0.43, 0.39, 1] as const, slateBlue: [0.31, 0.34, 0.41, 1] as const, teal: [0.3, 0.52, 0.49, 1] as const, umbrellaGreen: [0.14, 0.38, 0.24, 1] as const, sage: [0.62, 0.68, 0.64, 1] as const, membrane: [0.8, 0.8, 0.77, 1] as const, weatheredMembrane: [0.47, 0.49, 0.46, 1] as const, iron: [0.1, 0.1, 0.11, 1] as const, patio: [0.72, 0.71, 0.67, 1] as const, stone: [0.8, 0.77, 0.68, 1] as const, limestone: [0.85, 0.82, 0.75, 1] as const, copperGreen: [0.435, 0.64, 0.56, 1] as const, door: [0.4, 0.22, 0.12, 1] as const, glass: [0.3, 0.36, 0.42, 1] as const, towerGlass: [0.56, 0.60, 0.61, 1] as const, towerGlassPale: [0.71, 0.73, 0.71, 1] as const, villageGlass: [0.84, 0.88, 0.88, 1] as const, warmGlass: [0.31, 0.29, 0.25, 1] as const, lambdaGlassUpper: [0.48, 0.58, 0.62, 1] as const, lambdaGlassLower: [0.52, 0.56, 0.52, 1] as const, lambdaStone: [0.65, 0.62, 0.55, 1] as const, towerConcrete: [0.73, 0.72, 0.68, 1] as const, brick: [0.66, 0.31, 0.22, 1] as const, brickBuff: [0.67, 0.55, 0.4, 1] as const, sacBrick: [0.75, 0.41, 0.28, 1] as const /* opt-in: Studio Art Center brick, matches brick_sac */, brickDeep: [0.42, 0.2, 0.15, 1] as const, lambdaBrick: [0.52, 0.31, 0.24, 1] as const, lambdaShadow: [0.24, 0.11, 0.08, 1] as const, thetaBrickDark: [0.55, 0.42, 0.3, 1] as const, thetaRoofDark: [0.25, 0.2, 0.16, 1] as const, cobble: [0.5, 0.48, 0.47, 1] as const, cobble2: [0.57, 0.55, 0.53, 1] as const, sky: [0.55, 0.7, 0.8, 1] as const, white: [0.93, 0.93, 0.9, 1] as const, paving: [0.74, 0.62, 0.45, 1] as const, ivy: [0.24, 0.3, 0.21, 1] as const, hedgeGreen: [0.42, 0.54, 0.28, 1] as const, lawn: [0.47, 0.64, 0.28, 1] as const, groundcover: [0.58, 0.62, 0.2, 1] as const, plaza: [0.55, 0.37, 0.32, 1] as const, garlandPanel: [0.71, 0.33, 0.24, 1] as const, garlandGlass: [0.37, 0.56, 0.61, 1] as const, olinConcrete: [0.69, 0.67, 0.63, 1] as const, olinShade: [0.5, 0.48, 0.45, 1] as const, olinGlass: [0.2, 0.23, 0.26, 1] as const,
       // opt-in 21st Ave strip tones: painted green and blue stucco, its blue awning, a lighter brick and a weathered deck
       stripGreen: [0.30, 0.62, 0.25, 1] as const, stripBlue: [0.60, 0.75, 0.90, 1] as const, stripAwning: [0.20, 0.35, 0.70, 1] as const, stripBrick: [0.62, 0.40, 0.30, 1] as const, stripDeck: [0.55, 0.42, 0.28, 1] as const, stripRoof: [0.2, 0.21, 0.22, 1] as const, pergolaYellow: [0.9, 0.78, 0.26, 1] as const, stuccoSalmon: [0.9, 0.74, 0.66, 1] as const, signBlue: [0.18, 0.42, 0.74, 1] as const, woodOrange: [0.64, 0.4, 0.21, 1] as const,
       // opt-in Garland Hall 2025 addition (round 4, read by eye from web IMG_0901 and img0897): coral fiber-cement cladding and
@@ -269,7 +287,8 @@ export const CONFIG = {
       // light tower steel and lamp heads, dark windscreen, yellow goalposts, aluminium bleachers
       recTurf: [0.22, 0.42, 0.24, 1] as const, recTrack: [0.6, 0.6, 0.59, 1] as const, recApron: [0.66, 0.66, 0.64, 1] as const, recLine: [0.95, 0.95, 0.93, 1] as const,
       recSand: [0.80, 0.70, 0.60, 1] as const, recRunway: [0.76, 0.63, 0.44, 1] as const, recPole: [0.56, 0.57, 0.58, 1] as const, recLamp: [0.9, 0.9, 0.86, 1] as const,
-      recScreen: [0.12, 0.19, 0.16, 1] as const, recYellow: [0.93, 0.78, 0.22, 1] as const, recBench: [0.76, 0.77, 0.78, 1] as const },
+      recScreen: [0.12, 0.19, 0.16, 1] as const, recYellow: [0.93, 0.78, 0.22, 1] as const, chiomegaGlass: [0.70, 0.54, 0.36, 1] as const, chiomegaShade: [0.72, 0.68, 0.60, 1] as const, chiomegaWall: [1.14, 1.06, 0.90, 1] as const,
+    chiomegaTrim: [1.04, 1.00, 0.92, 1] as const, chiomegaRecess: [0.91, 0.86, 0.74, 1] as const, chiomegaWindowGlass: [0.68, 0.64, 0.55, 1] as const, chiomegaRearGlass: [0.74, 0.74, 0.67, 1] as const, chiomegaRoofPatch: [0.82, 0.82, 0.78, 1] as const, chiomegaRoofDark: [0.31, 0.33, 0.36, 1] as const, chiomegaSoffit: [0.58, 0.54, 0.47, 1] as const, axoGreen: [0.09, 0.22, 0.15, 1] as const /* opt-in: Alpha Chi Omega dark green window frames */, recBench: [0.76, 0.77, 0.78, 1] as const, villagePool: [0.18, 0.68, 0.86, 1] as const, villagePoolTile: [0.07, 0.38, 0.55, 1] as const }, // Village pool water and dark blue tile edge
     // opt-in ground paint (Recreation Center fields): lift of layer 0 above the terrain and the step per layer, meters. Above the
     // far terrain LOD error, under the plaza lift.
     groundPaint: { lift: 0.08, step: 0.03 },
@@ -289,6 +308,7 @@ export const CONFIG = {
       rothschildDormerRise: 0.27,
       rothschildWindow: {
         sash: { trim: 0.105, rows: 6, panes: 3, mullion: 0.024 },
+        chiomegaSash: { trim: 0.13, rows: 5, panes: 2, mullion: 0.020 },
         oriel: { trim: 0.19, rows: 6, panes: 3, mullion: 0.028 },
         tracery: { trim: 0.22, rows: 9, panes: 3, mullion: 0.029 },
         frame: [0.17, 0.13, 0.11, 1] as const,
@@ -314,16 +334,18 @@ export const CONFIG = {
       ashlar: { warm: [1.06, 0.97, 0.8] as const, course: 0.44, block: 1.02, joint: 0.028, face: 0.116, mortar: 0.93, variation: [0.96, 1, 0.98, 1, 0.97] },
       quoins: { rise: 0.52, short: 0.26, long: 0.51, depth: 0.065 },
       pavers: { color: [0.49, 0.46, 0.43, 1] as const, length: 0.53, width: 0.27, variation: [0.94, 1, 0.97, 1.04, 1.06, 0.98, 1.02] },
+      asphaltLot: { color: [0.34, 0.35, 0.34, 1] as const, length: 4.6, width: 4.2, variation: [0.9, 0.96, 1, 1.05, 1.1, 0.94] },
       terraceBrick: { color: [0.58, 0.42, 0.34, 1] as const, length: 0.48, width: 0.24, variation: [0.91, 0.97, 1.04, 1.08, 1.0] },
       redBrick: { color: [0.66, 0.34, 0.26, 1] as const, length: 0.48, width: 0.24, variation: [0.88, 1.06, 0.95, 1.12, 1.0, 0.92] },
       whiteBrick: { color: [0.86, 0.84, 0.79, 1] as const, length: 0.4, width: 0.2, variation: [0.95, 1.02, 0.98, 1.05, 0.93, 1.0, 1.03] }, // opt-in: pale brick walk between Garland Hall and the Divinity School (user, Street View)
       promenade: { color: [0.68, 0.65, 0.59, 1] as const, length: 2.2, width: 2.8, variation: [0.97, 1.02, 0.99, 1.04, 0.95] },
       promenadeBorder: { color: [0.65, 0.62, 0.57, 1] as const, length: 0.24, width: 0.48, variation: [0.94, 1.04, 0.98, 1.02, 0.96] },
+      villagePoolWater: { length: 2.8, width: 2.4, variation: [0.94, 1, 1.04, 0.98, 1.02] },
     },
     dome: { segments: 40, rings: 11, rim: 0.23, crownFraction: 0.45, crownRadius: 0.50, crownLip: 0.33 },
     loggia: { inset: 0.33, radius: 0.23, fascia: 0.62 },
     portico: { cornice: { capOver: 0.27, capHeight: 0.28, lipOver: 0.14, lipHeight: 0.16 }, corinthian: { radius: 0.55, base: 0.71, capital: 0.72, entablature: 0.93, leafCount: 8 }, inset: 0.65, shaftRadius: 0.36, baseRadius: 0.49, plinth: 0.28, capital: 0.32, entablature: 0.64, segments: 12, oculus: { center: 0.43, radius: 0.47, fanWidth: 0.98, trim: 0.13 } },
-    ramp: { skirt: 0.3, railHeight: 0.95, railSize: 0.055, postSpacing: 1.3, groundPostSpacing: 1 },
+    ramp: { skirt: 0.3, railHeight: 0.95, railSize: 0.055, postSpacing: 1.3, groundPostSpacing: 1, balusterSpacing: 0.15, balusterSize: 0.024 },
     parapetGable: { thick: 0.55, out: 0.14, foot: 0.6, coping: 0.2, copingOver: 0.06 }, // opt-in masonry parapet gable (Massing.parapetGables): wall depth, proud of the face, overlap below the shoulder, stone coping height and overhang, meters
     hood: { samples: 12, frame: 0.28, projection: 0.12, panelOver: 0.03, panelFoot: 0.3 }, // stone arch hood over a recessed panel, meters
     archDoor: { fanlight: { margin: 0.095, spokes: 8, rows: 3, columns: 4 }, samples: 10, frame: 0.23, projection: 0.08, leafOffset: 0.025, glazing: { span: 0.6, sill: 0.38, paneH: 0.13, gap: 0.035, rows: 3, columns: 2, depth: 0.01 } },
@@ -412,16 +434,17 @@ export const CONFIG = {
     faceJitter: 0.18, baseDark: 0.7, bandDark: 0.12, karstCrevice: -0.35, karstCreviceDark: 0.78,
     lichen: 0.12, lichenTint: [0.92, 1.0, 0.86] as const,
     // Planar broken faces per kind, each plane cutMin..cutMax from the centre; karst pillars sway sideways up their height.
-    cuts: { granite: 5, karst: 0, dark: 2, sandstone: 3, limestone: 2, slab: 3 } as const, cutMin: 0.62, cutMax: 0.92, karstSway: 0.1,
+    cuts: { granite: 5, karst: 0, dark: 2, sandstone: 3, limestone: 2, slab: 3, shrub: 0, copper: 0, hedge: 0 } as const, cutMin: 0.62, cutMax: 0.92, karstSway: 0.1,
     colors: {
       granite: [0.66, 0.66, 0.64] as const, karst: [0.78, 0.69, 0.54] as const, dark: [0.3, 0.29, 0.27] as const,
       sandstone: [0.7, 0.58, 0.44] as const, limestone: [0.85, 0.82, 0.75] as const, slab: [0.74, 0.72, 0.66] as const,
+      shrub: [0.55, 0.62, 0.18] as const, copper: [0.62, 0.34, 0.12] as const, hedge: [0.34, 0.46, 0.22] as const,
     },
   },
   // Grass tufts (opt-in Massing.tufts, src/world/grassTufts.ts): blades per clump, shortest blade as a fraction of the
   // tuft height, outward lean per meter of blade, blade foot half width, colour jitter, and green and straw colours.
-  grassTufts: { blades: 22, minHeight: 0.45, lean: 0.4, bladeWidth: 0.04, jitter: 0.25,
-    green: [0.36, 0.47, 0.22] as const, dry: [0.66, 0.58, 0.36] as const },
+  grassTufts: { blades: 22, minHeight: 0.45, lean: 0.4, copperLean: 0.75, bladeWidth: 0.04, copperBladeWidth: 0.85, copperBlades: 30, jitter: 0.25,
+    green: [0.36, 0.47, 0.22] as const, dry: [0.66, 0.58, 0.36] as const, copper: [0.62, 0.34, 0.12] as const },
   trees: {
     // Surveyed and lidar trees are dropped inside these boxes (building grid frame) and replaced by the planted list.
     // Stevenson courtyard: the survey puts trees on the brick and hides the lower court.
@@ -434,7 +457,10 @@ export const CONFIG = {
       { grid: 5.9, u: [-360.8, -358.8], w: [4, 21] },
       { grid: 5.9, u: [-367.3, -359], w: [12, 36.4] },
       { grid: 5.9, u: [-359, -320], w: [33.8, 36.4] },
-      { grid: 5.5, u: [-392, -300], w: [153, 190] }, { grid: 5.5, u: [-446, -392], w: [108, 156] }, { grid: 6.2, u: [-334, -295], w: [262, 299] }, { grid: 6.2, u: [-367.5, -326], w: [212, 246] }, { grid: 6.2, u: [-368, -357], w: [246, 296] }, { grid: 5.5, u: [-314, -291], w: [105, 200] }, { grid: 5.5, u: [-360, -336], w: [206, 215] }, { grid: 5.5, u: [-366, -338], w: [83, 112] }, { grid: 96.5, u: [238, 266.5], w: [66, 94] }, { grid: 96.5, u: [270, 292], w: [131, 156] }, { grid: 6.6, u: [-150, -134], w: [141.5, 161] }, { grid: 9.2, u: [-492, -415], w: [-536, -424] }, { grid: 9.2, u: [-665, -478], w: [-552, -402] }, { grid: 9.2, u: [-575, -528], w: [-385, -358] }, { grid: 60.7, u: [-575, -534], w: [200, 224] }, { grid: 60.7, u: [-506, -497], w: [135, 166] }, { grid: 5.6, u: [-281, -270], w: [215, 224] }, { grid: 59, u: [-88.5, -81.5], w: [54.0, 77.5] }] as readonly { grid: number; u: readonly [number, number]; w: readonly [number, number] }[],
+      { grid: 5.5, u: [-392, -300], w: [153, 190] }, { grid: 5.5, u: [-446, -392], w: [108, 156] }, { grid: 6.2, u: [-334, -295], w: [262, 299] }, { grid: 6.2, u: [-367.5, -326], w: [212, 246] }, { grid: 6.2, u: [-368, -357], w: [246, 296] }, { grid: 5.5, u: [-314, -291], w: [105, 200] }, { grid: 5.5, u: [-360, -336], w: [206, 215] }, { grid: 5.5, u: [-366, -338], w: [83, 112] }, { grid: 96.5, u: [238, 266.5], w: [66, 94] }, { grid: 96.5, u: [270, 292], w: [131, 156] }, { grid: 6.6, u: [-150, -134], w: [141.5, 161] }, { grid: 9.2, u: [-492, -415], w: [-536, -424] }, { grid: 9.2, u: [-665, -478], w: [-552, -402] }, { grid: 9.2, u: [-575, -528], w: [-385, -358] }, { grid: 60.7, u: [-575, -534], w: [200, 224] }, { grid: 60.7, u: [-506, -497], w: [135, 166] }, { grid: 5.6, u: [-281, -270], w: [215, 224] }, { grid: 59, u: [-88.5, -81.5], w: [54.0, 77.5] }, { grid: 7.4, u: [-956, -912], w: [436, 488] },
+      { grid: 7.1, u: [-1002, -884], w: [304, 341] }, // Village commercial frontage: keep the facade and arch readable
+      { grid: 7.4, u: [-933, -894], w: [519, 539] }, // Village pool terrace and clubhouse
+    ] as readonly { grid: number; u: readonly [number, number]; w: readonly [number, number] }[],
     // Hand placed trees and bushes, all on green: grid, u, w, height m, crown radius m.
     planted: [
       // The tall stand in the middle patio bed.
@@ -477,15 +503,25 @@ export const CONFIG = {
       // East rain garden grasses are Massing tufts (shared/fitGarlandGarden.ts); planted entries are at least 1.3 m.
       // North approach: more low shrubs and ferns in the pine-straw beds (round 4 validator, IMG_0901).
       ...([[-140, 128.5], [-140, 131.5], [-139.8, 134.4], [-137, 138.2], [-136, 143.2], [-135, 141]] as const).map(([u, w], i): [number, number, number, number, number] => [6.6, u, w, 0.7 + (i % 3) * 0.12, 0.5]),
+      // Village at Vanderbilt courtyard: mature shade trees and low planting in the red-bordered beds.
+      [7.4, -931.5, 457.0, 10.8, 3.5, "Quercus", true], [7.4, -930.5, 467.0, 11.2, 3.65, "Quercus", true],
+      [7.4, -941.0, 449.0, 10.2, 3.2, "Quercus", true], [7.4, -936.2, 454.8, 10.5, 3.35, "Quercus", true],
+      [7.4, -941.0, 475.0, 10.4, 3.4, "Quercus", true], [7.4, -936.2, 469.4, 10.1, 3.2, "Quercus", true],
+      [7.4, -940, 445.1, 1.0, 0.95], [7.4, -936, 452, 1.1, 1.0], [7.4, -939.5, 456.9, 0.95, 0.9],
+      [7.4, -939.5, 468, 1.0, 0.95], [7.4, -935.5, 474.9, 1.1, 1.0], [7.4, -940, 481, 0.95, 0.9],
+      [7.4, -936.8, 454, 0.68, 0.62], [7.4, -933, 449.1, 0.62, 0.55],
+      [7.4, -936.8, 470, 0.68, 0.62], [7.4, -933, 475, 0.62, 0.55],
+      [7.4, -944, 447, 0.6, 0.55], [7.4, -940, 448, 0.55, 0.5], [7.4, -936, 449, 0.58, 0.52], [7.4, -934, 452.1, 0.5, 0.48], [7.4, -941, 453.5, 0.52, 0.5],
+      [7.4, -944, 477, 0.6, 0.55], [7.4, -940, 476, 0.55, 0.5], [7.4, -936, 475, 0.58, 0.52], [7.4, -934, 472, 0.5, 0.48], [7.4, -941, 470.5, 0.52, 0.5],
       // Owen court (u5, u6): small multi stem trees in the grass ring and low liriope clumps, inside the clearing above.
       [96.5, 261.2, 73.1, 7.5, 2.3], [96.5, 262.9, 79.7, 7, 2.2], [96.5, 260.6, 87.0, 7.8, 2.3], [96.5, 253.7, 90.5, 7.2, 2.2], [96.5, 243.8, 85.9, 7.6, 2.3], [96.5, 242.0, 79.0, 7, 2.1],
       [96.5, 261.2, 76.1, 1.2, 0.8], [96.5, 256.9, 87.5, 1.2, 0.8], [96.5, 250.4, 89.0, 1.2, 0.8], [96.5, 243.5, 81.7, 1.2, 0.8],
       // Owen south forecourt (u7): one large tree in the oval mulch bed (the clearing above thins the stand hiding the south face), shrubs in the planter strips.
       [96.5, 283, 144, 18.5, 6],
       ...[289, 292, 295, 298, 301, 304].flatMap((u, i): [number, number, number, number, number][] => [[96.5, u, 126.75, 0.9 + (i % 2) * 0.3, 0.7], [96.5, u + 1.5, 128.55, 0.8 + (i % 3) * 0.2, 0.7]]),
-    ] as readonly (readonly [number, number, number, number, number])[],
+    ] as readonly (readonly [number, number, number, number, number, string?, boolean?])[],
     // Hand placed benches: grid, u, w, facing degrees. Owen south forecourt, east of the doors, facing the lawn (u2, u7).
-    benches: [[96.5, 279.5, 126.3, 186.5], [96.5, 283, 126.3, 186.5], [96.5, 286.5, 126.3, 186.5], [59, -87.2, 59.5, 239], [59, -87.2, 70.8, 239], [59, -87.2, 74.2, 239]] as readonly (readonly [number, number, number, number])[],
+    benches: [[96.5, 279.5, 126.3, 186.5], [96.5, 283, 126.3, 186.5], [96.5, 286.5, 126.3, 186.5], [59, -87.2, 59.5, 239], [59, -87.2, 70.8, 239], [59, -87.2, 74.2, 239], [7.4, -929.4, 458.8, 90], [7.4, -929.4, 465.2, 270]] as readonly (readonly [number, number, number, number])[],
     flat: true, billboard: true,
     inventory: { // GIS tree inventory merge (tools/build/inventory.ts), DBH in inches
       matchRadius: 5, duplicateRadius: 1, maxHeightRatio: 2,
@@ -710,7 +746,7 @@ export const CONFIG = {
     canopy: { depth: 2.5, overhang: 0.8, thick: 0.14, clear: 3.1, post: 0.14, minWallH: 3.6 },
     dock: { bayW: 3.2, bayH: 3.0, platformH: 1.1, platformDepth: 1.2, bumper: 0.25, minWallH: 4.2, sideOffset: 0.25 },
     steeple: { minH: 3, maxH: 8, hFrac: 0.4, maxRadius: 1.5, radiusFrac: 0.3, drumFrac: 0.35, seg: 8 },
-    green: [0.16, 0.29, 0.24, 1] as const,
+    green: [0.16, 0.29, 0.24, 1] as const, navy: [0.055, 0.12, 0.25, 1] as const,
     wood: [0.36, 0.22, 0.12, 1] as const, glass: [0.45, 0.62, 0.7, 1] as const, steel: [0.22, 0.24, 0.27, 1] as const,
     houseDoor: [0.5, 0.18, 0.15, 1] as const, rollDoor: [0.62, 0.64, 0.66, 1] as const, bumper: [0.08, 0.08, 0.08, 1] as const,
     slab: [0.62, 0.6, 0.56, 1] as const, cap: [0.3, 0.42, 0.38, 1] as const,
@@ -919,6 +955,10 @@ export const CONFIG = {
       // Owen north walk (u8) in the old hall frame (grid 59.9): flat landings and ramps under the flights, see OWEN in shared/campusFitsCore.ts.
       { grid: 59.9, u: [196.69, 197.59], w: [180.3, 187.3], y: -10.17, y1: -10.65, paved: true }, { grid: 59.9, u: [191.29, 196.69], w: [180.3, 187.3], y: -10.01, paved: true }, { grid: 59.9, u: [190.09, 191.29], w: [180.3, 187.3], y: -9.37, y1: -10.01, paved: true },
       { grid: 59.9, u: [183.09, 190.09], w: [180.3, 193.3], y: -9.21, paved: true }, { grid: 59.9, u: [179.19, 183.09], w: [186.3, 193.3], y: -7.2, y1: -9.21, paved: true }, { grid: 59.9, u: [168.09, 179.19], w: [186.3, 193.3], y: -7.05, paved: true },
+      // Village at Vanderbilt covered drive: a shallow ramp in the Pierce Avenue alignment under the commercial spine.
+      { grid: 97.1, u: [342, 377], w: [907.4, 928.6], y: 7.492, y1: 8.16, paved: true },
+      // Village at Vanderbilt pool terrace: the lidar ground slopes several metres across the flat deck.
+      { grid: 7.4, u: [-932, -902], w: [519, 540], y: 13.8 },
     ] as readonly { grid: number; u: readonly [number, number]; w: readonly [number, number]; y: number; y1?: number; paved?: true }[], pavedColor: [0.74, 0.71, 0.66], lodFarM: 170, manifest: "/world/terrain.json", color: [0.47, 0.64, 0.28], brown: [0.50, 0.61, 0.30], brownMix: 0.36, // warm lawn green and the softer worn patches it blends into
      buildingSkirt: 4 },
   funMode: {

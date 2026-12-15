@@ -98,6 +98,7 @@ new LoadingScreen(game.events);
 const save = loadSave();
 // All players join the shared lobby. ?mp can point the game to a local relay.
 const query = new URLSearchParams(location.search), netUrl = query.get("mp") ?? CONFIG.net.url;
+const shotMode = query.has("shot"), shotPlanting = query.has("planting"); // e2e captures skip ambient actors unless planting evidence is requested
 const online = new OnlineList();
 const net = game.add(new Net(scene, walker, { url: netUrl, name: (query.get("name") ?? save.name ?? "").trim() || `Student${Math.floor(Math.random() * 900 + 100)}`, look: save.look }));
 let snowballs: Snowballs | undefined;
@@ -237,6 +238,11 @@ const progress = (done: number): void => game.events.emit("loadProgress", { done
 progress(0);
 
 const task = (id: LoadTaskId, state: LoadTaskState): void => game.events.emit("loadTask", { id, state });
+if (shotMode) for (const id of ["lamps", "props", "trees", "grass", "ambient", "crowd"] as const) {
+  if (id === "trees" && shotPlanting) continue;
+  task(id, "start");
+  task(id, "done");
+}
 
 async function startupAsset<T>(id: LoadTaskId, start: () => Promise<T>): Promise<T | null> {
   task(id, "start");
@@ -268,13 +274,13 @@ async function prepareWorld(): Promise<void> {
     startupAsset("buildings", () => loadBuildingChunks(scene, groundAt, (b) => { discovery.setBuildings(b); const z = b.find((x) => x.name === "Nicolas S. Zeppos College"); if (z) helicopter.setPad(zepposHeliPad(z.footprint, groundAt)); }, (key, doors) => buildingAccess.setChunk(key, doors),
       (obstacles, surfaces) => { blocked = obstacles; fittedFloorAt = surfaces; })),
     startupAsset("paths", () => loadPathChunks(scene, heightAt)),
-    startupAsset("lamps", () => loadLamps(scene, heightAt, colliders)),
-    startupAsset("props", () => loadStreetProps(scene, heightAt, colliders)),
-    startupAsset("trees", () => loadTrees(scene, heightAt, tierSettings(tier).lodMul, colliders, tierSettings(tier).shadows)),
-    startupAsset("grass", () => loadGrass(scene, heightAt)),
-    startupAsset("ambient", () => loadAmbientLife(scene, groundAt, () => walker.body.position, () => time.hour)),
+    shotMode ? null : startupAsset("lamps", () => loadLamps(scene, heightAt, colliders)),
+    shotMode ? null : startupAsset("props", () => loadStreetProps(scene, heightAt, colliders)),
+    shotMode && !shotPlanting ? null : startupAsset("trees", () => loadTrees(scene, heightAt, tierSettings(tier).lodMul, colliders, tierSettings(tier).shadows)),
+    shotMode ? null : startupAsset("grass", () => loadGrass(scene, heightAt)),
+    shotMode ? null : startupAsset("ambient", () => loadAmbientLife(scene, groundAt, () => walker.body.position, () => time.hour)),
     terrain ? startupAsset("map", () => MapData.load(terrain.available)) : null,
-    loadGoldenSquirrels(scene, game.events, save, groundAt, () => walker.body.position),
+    shotMode ? null : loadGoldenSquirrels(scene, game.events, save, groundAt, () => walker.body.position),
   ]);
 
   if (terrain) loadCylinderInPrism(scene, groundAt, colliders);
@@ -298,6 +304,7 @@ async function prepareWorld(): Promise<void> {
   }));
   net.onSnowThrow = (shot) => snowballs?.receive(shot);
   drone = game.add(new Drone(scene, game.events, input, walker, groundAt));
+  if (!shotMode) {
   task("crowd", "start");
   await new Promise<void>((r) => requestAnimationFrame(() => r())); // let the checklist paint before the synchronous build
   const bridgeFloor = terrain ? peabodyPedestrianFloor(groundAt) : () => -Infinity;
@@ -376,6 +383,7 @@ async function prepareWorld(): Promise<void> {
   crowd.carSpeed = () => walker.motion.hs;
   crowd.pullOut = (x, z) => rides.pullOut(x, z);
   task("crowd", "done");
+  }
   for (const system of [lamps?.system, props, trees, grass, ambient, squirrels]) if (system) game.add(system);
   progress(2);
 

@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-14",
+  "places": [
+    {
+      "name": "Beta Neighbor Service Building",
+      "buildings": [
+        "way/1052259459"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 14: local master preview"
+      ]
+    }
+  ]
+}

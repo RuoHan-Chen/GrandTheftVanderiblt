@@ -31,8 +31,8 @@ function frame(plan: GablePlan, back: boolean) {
 }
 
 /** Door set into the front wall, slabs slightly proud of the facade. sill is the door threshold above baseY. Centered unless a house. */
-export function addEntranceDoor(m: MeshData, plan: GablePlan, family: string | undefined, baseY: number, sill: number, wallH: number, seed: string, size?: { width: number; height: number; paint?: BuildingEntrance["paint"]; glazed?: boolean; storefront?: BuildingEntrance["storefront"]; painted?: boolean }): void {
-  const k = K.door, style = size?.glazed ? "glass" : doorStyle(family);
+export function addEntranceDoor(m: MeshData, plan: GablePlan, family: string | undefined, baseY: number, sill: number, wallH: number, seed: string, size?: { width: number; height: number; paint?: BuildingEntrance["paint"]; glazed?: boolean; storefront?: BuildingEntrance["storefront"]; dividedLights?: boolean; sidelight?: number; sidelightWidth?: number; paleGlass?: boolean; painted?: boolean; wood?: boolean }): void {
+  const k = K.door, style = size?.glazed ? "glass" : size?.wood ? "wood" : doorStyle(family);
   const { box, width } = frame(plan, false);
   const y = baseY + sill, avail = wallH - sill;
   if (!size && avail < k.minWallH) return;
@@ -40,22 +40,52 @@ export function addEntranceDoor(m: MeshData, plan: GablePlan, family: string | u
   const dw = size?.width ?? (house ? k.houseW : k.w), dh = size?.height ?? Math.min(house ? k.houseH : k.h, avail - 0.4);
   const o = house && !size ? (seeded(seed)() * 2 - 1) * Math.max(0, width / 2 - dw - 0.5) * k.houseOffset * 2 : 0;
   const p = k.proud, e = -0.02; // inner faces sink into the wall so no gap shows
+  if (size?.storefront === "halfGlazed") { // opt-in Lambda Chi entrance: light metal double doors, solid lower leaves and dark upper lights
+    const s = K.storefront, f = s.frame, side = size.sidelight ?? s.sidelight;
+    const frameTone = CONFIG.massing.tones.bensonTrim, leafTone = CONFIG.massing.tones.olinConcrete;
+    const totalW = dw + side * 2 + f * 2;
+    box(m, e, p * 0.5, o, totalW, y, dh + f, frameTone);
+    for (const sg of [-1, 1]) {
+      box(m, e, p, o + sg * (dw / 2 + f / 2), f, y, dh + f, frameTone);
+      box(m, e, p, o + sg * (dw / 2 + f + side / 2), side - f, y + f, dh - f * 2, K.glass);
+      box(m, e, p, o + sg * (totalW / 2 - f / 2), f, y, dh + f, frameTone);
+      box(m, e, p * 1.15, o + sg * dw * 0.08, f * 0.6, y + dh * 0.36, dh * 0.1, s.metal);
+      box(m, e, p * 0.9, o + sg * (dw / 4 + f * 0.2), dw / 2 - f * 1.6, y + f * 0.6, dh * 0.48, leafTone);
+      box(m, e, p * 0.86, o + sg * (dw / 4 + f * 0.2), dw / 2 - f * 1.6, y + dh * 0.52, dh * 0.38, K.glass);
+    }
+    box(m, e, p, o, dw, y, f * 0.6, frameTone);
+    box(m, e, p, o, f * 0.8, y, dh, frameTone);
+    box(m, e, p, o, totalW, y + dh, f, frameTone);
+    return;
+  }
   if (size?.storefront) { // opt-in storefront: metal frame, two glass leaves, center mullion, transom, sidelights, push bars (Featheringill atrium)
-    const s = K.storefront, f = s.frame, tr = s.transom, side = s.sidelight;
+    const s = K.storefront, f = s.frame, tr = s.transom, side = size.sidelightWidth ?? size.sidelight ?? s.sidelight;
     const frameTone = size.storefront === "ivory" ? CONFIG.massing.tones.bensonTrim : size.storefront === "green" ? K.green : s.metal;
     const totalW = dw + side * 2 + f * 2;
+    const glassTone = size.dividedLights ? CONFIG.massing.tones.olinGlass : size.paleGlass ? CONFIG.massing.tones.towerGlassPale : K.glass;
     box(m, e, p * 0.5, o, totalW, y, dh + f, frameTone); // backing frame plate
     for (const sg of [-1, 1]) {
       box(m, e, p, o + sg * (dw / 2 + f / 2), f, y, dh + f, frameTone); // inner jambs
-      box(m, e, p, o + sg * (dw / 2 + f + side / 2), side - f, y + f, dh - tr - f * 2, K.glass); // sidelight glass
+      box(m, e, p, o + sg * (dw / 2 + f + side / 2), side - f, y + f, dh - tr - f * 2, glassTone); // sidelight glass
       box(m, e, p, o + sg * (totalW / 2 - f / 2), f, y, dh + f, frameTone); // outer jambs
       box(m, e, p * 1.15, o + sg * dw * 0.08, f * 0.6, y + dh * 0.33, dh * 0.2, s.metal); // push bar, one per leaf
     }
     box(m, e, p, o, dw, y, f * 0.6, frameTone); // threshold rail
     box(m, e, p, o, f * 0.8, y, dh - tr, frameTone); // center mullion
-    for (const sg of [-1, 1]) box(m, e, p * 0.85, o + sg * (dw / 4 + f * 0.2), dw / 2 - f * 1.6, y + f * 0.6, dh - tr - f, K.glass); // glass leaves
+    for (const sg of [-1, 1]) box(m, e, p * 0.85, o + sg * (dw / 4 + f * 0.2), dw / 2 - f * 1.6, y + f * 0.6, dh - tr - f, glassTone); // glass leaves
     box(m, e, p, o, totalW, y + dh - tr - f * 0.5, f, frameTone); // transom bar
-    box(m, e, p * 0.85, o, totalW - f * 2, y + dh - tr + f * 0.5, tr - f, K.glass); // transom glass
+    box(m, e, p * 0.85, o, totalW - f * 2, y + dh - tr + f * 0.5, tr - f, glassTone); // transom glass
+    if (size.dividedLights) { // warm divided-light doors/sidelights rather than plate glass (AEPi entry)
+      const mull = f * 0.55, leafW = dw / 2 - f * 1.6, glassY = y + f * 0.7, glassH = dh - tr - f * 1.25;
+      for (const sg of [-1, 1]) {
+        const leaf = o + sg * (dw / 4 + f * 0.2);
+        box(m, e, p * 0.95, leaf, mull, glassY, glassH, frameTone);
+        for (const frac of [1 / 3, 2 / 3]) box(m, e, p * 0.95, leaf, leafW, glassY + glassH * frac, mull, frameTone);
+        const sidePane = o + sg * (dw / 2 + f + side / 2);
+        for (const frac of [1 / 3, 2 / 3]) box(m, e, p * 0.95, sidePane, side - f * 1.5, y + f + (dh - tr - f * 2) * frac, mull, frameTone);
+        box(m, e, p * 0.95, leaf, mull, y + dh - tr + f * 0.6, tr - f * 1.2, frameTone);
+      }
+    }
     box(m, e, p, o, totalW, y + dh, f, frameTone); // head
     return;
   }
@@ -75,7 +105,7 @@ export function addEntranceDoor(m: MeshData, plan: GablePlan, family: string | u
     box(m, e, p * 0.7, o, dw + 0.2, y, dh + 0.15, K.steel);
     for (const s of [-1, 1]) box(m, e, p, o + s * dw / 4, dw / 2 - 0.1, y + 0.05, dh - 0.1, K.glass);
   } else {
-    box(m, e, p * 0.4, o, dw, y, dh, K.houseDoor);
+    box(m, e, p * 0.4, o, dw, y, dh, size?.paint ? CONFIG.entrances[size.paint] : K.houseDoor);
     box(m, e, p * 0.7, o, dw + 0.3, y + dh, 0.15, CONFIG.landmarkParts.white); // simple trim over the door
   }
 }
@@ -84,10 +114,38 @@ export function doorPlan(door: BuildingEntrance): GablePlan {
   return { cx: door.x, cz: door.z, ax: -door.nz, az: door.nx, half: door.width / 2, halfAcross: 0, rectangularity: 1, front: [door.nx, door.nz] };
 }
 
+/** Rectangular transom with a shallow radial fan over a solid wood door (opt-in Greek row entries). */
+function addRectFanTransom(mesh: MeshData, door: BuildingEntrance): void {
+  const { box } = frame(doorPlan(door), false);
+  const p = K.door.proud, e = -0.02;
+  const width = door.width + 0.34, height = 0.42, y0 = door.y + door.height + 0.08;
+  const white = CONFIG.massing.tones.white, glass = CONFIG.massing.tones.glass;
+  box(mesh, e, p, 0, width, y0, height, glass);
+  const rail = 0.045, depth0 = p, depth1 = p + 0.035;
+  box(mesh, depth0, depth1, 0, width, y0, rail, white);
+  box(mesh, depth0, depth1, 0, width, y0 + height - rail, rail, white);
+  for (const side of [-1, 1]) box(mesh, depth0, depth1, side * (width / 2 - rail / 2), rail, y0, height, white);
+  const tx = -door.nz, tz = door.nx, d = p + 0.045;
+  const at = (offset: number, y: number): V => [door.x + door.nx * d + tx * offset, y, door.z + door.nz * d + tz * offset];
+  const normal: V = [door.nx, 0, door.nz];
+  const spoke = (angleDeg: number): void => {
+    const spread = 3.2 * Math.PI / 180, a = angleDeg * Math.PI / 180, r = height * 0.86, py = y0 + 0.035;
+    const point = (angle: number): V => at(Math.cos(angle) * r, py + Math.sin(angle) * r);
+    const pivot = at(0, py), left = point(a - spread), right = point(a + spread);
+    for (const pts of [[pivot, left, right], [pivot, right, left]] as const) {
+      const ids = pts.map((pt) => vert(mesh, pt, normal, [0, 0], white));
+      tri(mesh, ids[0]!, ids[1]!, ids[2]!, normal);
+    }
+  };
+  for (const angle of [25, 55, 90, 125, 155]) spoke(angle);
+  for (const side of [-1, 1]) box(mesh, depth0, depth1, side * height * 0.86, rail * 0.7, y0, height, white);
+}
+
 export function addSitedEntranceDoor(mesh: MeshData, door: BuildingEntrance, family?: string): void {
   if (door.visual === false) return;
   if (!door.arch) {
     addEntranceDoor(mesh, doorPlan(door), family, door.y, 0, door.height, door.building, door);
+    if (door.fanTransom) addRectFanTransom(mesh, door);
     return;
   }
   const { nx, nz, x, z, y, arch } = door;
@@ -122,6 +180,7 @@ export function addSitedEntranceDoor(mesh: MeshData, door: BuildingEntrance, fam
     for (const level of detail.crossbars) box(mesh, depth, depth + detail.barDepth * 2, 0, door.width, y + door.height * level, detail.barWidth * 2, barColor);
   } else if (fanlight) {
     const { margin, spokes, rows, columns } = CONFIG.massing.archDoor.fanlight;
+    const paneRows = door.fanRows ?? rows, paneColumns = door.fanColumns ?? columns;
     const trimTone = CONFIG.massing.tones.white, glass = CONFIG.massing.tones.glass;
     const paneDepth = depth + leafOffset, spring = y + door.height - arch;
     const radius = door.width / 2 - margin;
@@ -135,9 +194,9 @@ export function addSitedEntranceDoor(mesh: MeshData, door: BuildingEntrance, fam
       const ids = triangle.map((p) => vert(mesh, p, normal, [0, 0], glass));
       tri(mesh, ids[0]!, ids[1]!, ids[2]!, normal);
     }
-    const paneH = (spring - y - margin * 2) / (rows + 1);
-    const paneW = (door.width - margin * 2) / columns;
-    for (let row = 1; row <= rows; row++) for (let col = 0; col < columns; col++) {
+    const paneH = (spring - y - margin * 2) / (paneRows + 1);
+    const paneW = (door.width - margin * 2) / paneColumns;
+    for (let row = 1; row <= paneRows; row++) for (let col = 0; col < paneColumns; col++) {
       box(mesh, depth, paneDepth, -radius + paneW * (col + 0.5), paneW - margin, y + paneH * row,
         paneH - margin, glass);
     }

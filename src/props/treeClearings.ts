@@ -8,10 +8,10 @@ export function inTreeClearing(x: number, z: number): boolean {
   });
 }
 
-export function plantedTrees(): { x: number; z: number; height: number; crownRadius: number }[] {
-  return CONFIG.trees.planted.map(([grid, u, w, height, crownRadius]) => {
+export function plantedTrees(): { x: number; z: number; height: number; crownRadius: number; genus?: string; forceGreen?: boolean }[] {
+  return CONFIG.trees.planted.map(([grid, u, w, height, crownRadius, genus, forceGreen]) => {
     const [x, z] = gridPoint(grid, u, w);
-    return { x, z, height, crownRadius, genus: "Acer" }; // broadleaf: tall narrow trees without a genus read as conifers, which are not drawn
+    return { x, z, height, crownRadius, genus: genus ?? "Acer", forceGreen }; // broadleaf: tall narrow trees without a genus read as conifers, which are not drawn
   });
 }
 

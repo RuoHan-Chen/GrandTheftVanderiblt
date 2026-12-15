@@ -24,11 +24,19 @@ export interface BuildingEntrance {
   height: number;
   arch?: number;
   pointed?: boolean;
-  paint?: "green";
+  paint?: "green" | "navy";
   glazed?: boolean;
-  storefront?: true | "ivory" | "green";
+  storefront?: true | "ivory" | "green" | "halfGlazed";
+  dividedLights?: true;
+  sidelight?: number;
+  sidelightWidth?: number;
+  paleGlass?: true;
   painted?: true;
+  wood?: true;
+  fanTransom?: true;
   fanlight?: true;
+  fanRows?: number;
+  fanColumns?: number;
   iron?: boolean;
   hood?: boolean;
   visual?: false;
@@ -58,7 +66,7 @@ function fittedEntrance(b: EntranceBuilding, grid: number, baseY: number, door: 
   const t = door.travel;
   const destination = t ? gridPoint(grid, t.u, t.w) : undefined;
   return { building: b.id, name: door.name ?? b.name, x, z, y: baseY + door.y, nx, nz, width: door.width, height: door.height,
-    paint: door.paint, arch: door.arch, pointed: door.pointed, glazed: door.glazed, storefront: door.storefront, painted: door.painted, fanlight: door.fanlight, iron: door.iron, hood: door.hood, visual: door.visual,
+    paint: door.paint, arch: door.arch, pointed: door.pointed, glazed: door.glazed, storefront: door.storefront, dividedLights: door.dividedLights, sidelight: door.sidelight, sidelightWidth: door.sidelightWidth, paleGlass: door.paleGlass, painted: door.painted, wood: door.wood, fanTransom: door.fanTransom, fanlight: door.fanlight, fanRows: door.fanRows, fanColumns: door.fanColumns, iron: door.iron, hood: door.hood, visual: door.visual,
     travel: t && destination ? { x: destination[0], y: baseY + t.y, z: destination[1], yaw: (grid + t.turn) * Math.PI / 180, prompt: t.prompt } : undefined };
 }
 

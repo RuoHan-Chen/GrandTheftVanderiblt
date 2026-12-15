@@ -11,11 +11,11 @@ const M = CONFIG.massing;
 const detail = M.collegiate.passage;
 const trim = CONFIG.landmarkParts;
 
-function arch({ width, spring, height, round }: VaultSection): Pt[] {
-  const samples = M.masonry.archSegments;
+function arch({ width, spring, height, round, parabolic, segments }: VaultSection): Pt[] {
+  const samples = segments ?? M.masonry.archSegments;
   return Array.from({ length: samples + 1 }, (_, i): Pt => {
     const t = 2 * i / samples - 1;
-    const curve = round ? Math.sqrt(Math.max(0, 1 - t * t)) : gothicArch(t);
+    const curve = round ? Math.sqrt(Math.max(0, 1 - t * t)) : parabolic ? 1 - t * t : gothicArch(t);
     return [width * t / 2, spring + (height - spring) * curve];
   });
 }
@@ -75,9 +75,12 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
     if (texture) face(walls, points, normal, undefined, (p) => [(p[0] * x + p[2] * z) / texture.width, p[1] / texture.height]);
     else face(mesh, points, normal, brickColor);
   };
-  const mouth = outline(p.mouth), chamber = outline(p.vault);
-  const throatStart = start + detail.throat, throatEnd = end - detail.throat;
-  const innerStart = throatStart + detail.transition, innerEnd = throatEnd - detail.transition;
+  const vaultSection = p.flatCeiling ? { ...p.vault, height: p.vault.spring } : p.vault;
+  const mouth = outline(p.mouth), chamber = outline(vaultSection);
+  const portal = p.portalTone ? M.tones[p.portalTone] : undefined;
+  const throat = p.throat ?? detail.throat, transition = p.transition ?? detail.transition;
+  const throatStart = start + throat, throatEnd = end - throat;
+  const innerStart = throatStart + transition, innerEnd = throatEnd - transition;
 
   if (p.foundation) {
     const low = p.w[0] - center, high = p.w[1] - center;
@@ -108,28 +111,30 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
       brick([foot(start, edge), foot(end, edge), shoulder(end, edge), shoulder(start, edge)], normal, ux, uz);
     }
     const half = p.mouth.width / 2;
-    for (const [u, sign] of [[start, -1], [end, 1]] as const) {
+    if (!p.atGrade) for (const [u, sign] of [[start, -1], [end, 1]] as const) {
       face(mesh, [foot(u, -half), foot(u, half), at(u, half, 0), at(u, -half, 0)], [sign * ux, 0, sign * uz], M.baseStone);
     }
   }
 
-  function connect(from: number, to: number, a: readonly Pt[], b: readonly Pt[], color: readonly number[], sides = true): void {
+  function connect(from: number, to: number, a: readonly Pt[], b: readonly Pt[], color: readonly number[], sides = true, sideColor?: readonly number[]): void {
     const first = sides ? 0 : 1, last = a.length - (sides ? 1 : 2);
     for (let i = first; i < last; i++) {
       const [w0, y0] = a[i]!, [w1, y1] = a[i + 1]!;
       const [w2, y2] = b[i]!, [w3, y3] = b[i + 1]!;
       const dw = w1 - w0, dy = y1 - y0, length = Math.hypot(dw, dy);
       const n: V = [wx * dy / length, -dw / length, wz * dy / length];
+      const side = sideColor && (i === 0 || i === a.length - 2);
+      const shade: V | undefined = p.flatCeiling && n[1] < -0.2 ? [ux * 0.8, 0.45, uz * 0.8] : undefined;
       face(mesh, [at(from, w0, y0 || wallSill(from)), at(to, w2, y2 || wallSill(to)),
-        at(to, w3, y3 || wallSill(to)), at(from, w1, y1 || wallSill(from))], n, color);
+        at(to, w3, y3 || wallSill(to)), at(from, w1, y1 || wallSill(from))], n, side ? sideColor : color, undefined, shade);
     }
   }
 
-  connect(start, throatStart, mouth, mouth, M.tones.stone);
-  connect(throatStart, innerStart, mouth, chamber, M.tones.stone);
-  connect(innerStart, innerEnd, chamber, chamber, M.tones.patio, false);
+  connect(start, throatStart, mouth, mouth, p.flatCeiling ? M.tones[p.ceilingTone ?? "patio"] : portal ?? M.tones.stone);
+  connect(throatStart, innerStart, mouth, chamber, p.flatCeiling ? M.tones[p.ceilingTone ?? "patio"] : portal ?? M.tones.stone);
+  connect(innerStart, innerEnd, chamber, chamber, M.tones[p.ceilingTone ?? "patio"], p.interiorWalls === true, p.interiorWalls ? brickColor : undefined);
   connect(innerEnd, throatEnd, chamber, mouth, M.tones.stone);
-  connect(throatEnd, end, mouth, mouth, M.tones.stone);
+  connect(throatEnd, end, mouth, mouth, portal ?? M.tones.stone);
 
   for (const u of p.u) {
     const sign = u === start ? -1 : 1, n: V = [sign * ux, 0, sign * uz];
@@ -146,21 +151,21 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
     }
     let inner = mouth;
     let previous = u;
-    for (const [i, thickness] of detail.portalTrim.entries()) {
+    for (const [i, thickness] of (p.plainPortal ? [] : detail.portalTrim.entries())) {
       const outer = outline(p.mouth, thickness);
       const plane = u + sign * trim.bandOut * (detail.portalTrim.length - i);
-      connect(previous, plane, inner, inner, M.tones.stone);
+      connect(previous, plane, inner, inner, portal ?? M.tones.stone);
       for (let j = 0; j < inner.length - 1; j++) {
         face(mesh, [at(plane, ...inner[j]!), at(plane, ...inner[j + 1]!),
-          at(plane, ...outer[j + 1]!), at(plane, ...outer[j]!)], n, i % 2 ? M.tones.patio : M.tones.stone);
+          at(plane, ...outer[j + 1]!), at(plane, ...outer[j]!)], n, portal ?? (i % 2 ? M.tones.patio : M.tones.stone));
       }
       inner = outer;
       previous = plane;
     }
   }
 
-  const rib = outline({ ...p.vault, width: p.vault.width - 2 * detail.ribDepth, spring: p.vault.spring, height: p.vault.height - detail.ribDepth });
-  for (const t of detail.vaultRibs) {
+  const rib = outline({ ...vaultSection, width: vaultSection.width - 2 * detail.ribDepth, spring: vaultSection.spring, height: vaultSection.height - detail.ribDepth });
+  for (const t of p.plainVault ? [] : detail.vaultRibs) {
     const from = innerStart + (innerEnd - innerStart - detail.ribWidth) * t, to = from + detail.ribWidth;
     connect(from, to, rib, rib, M.tones.stone, false);
     for (const [u, sign] of [[from, -1], [to, 1]] as const) {
@@ -191,7 +196,7 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
 
   for (const t of p.lanterns ?? []) {
     const u = innerStart + (innerEnd - innerStart) * t;
-    const [x, y, z] = at(u, 0, p.vault.height);
+    const [x, y, z] = at(u, 0, vaultSection.height);
     addVaultLantern(mesh, x, y, z);
   }
 
@@ -199,7 +204,7 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
     const wall = side * p.vault.width / 2;
     const n: V = [-side * wx, 0, -side * wz];
     const wallStrip = (a: number, b: number, aw: number, bw: number): void => {
-      brick([at(a, aw, wallSill(a)), at(b, bw, wallSill(b)), at(b, bw, p.vault.spring), at(a, aw, p.vault.spring)], n, ux, uz);
+      brick([at(a, aw, wallSill(a)), at(b, bw, wallSill(b)), at(b, bw, vaultSection.spring), at(a, aw, vaultSection.spring)], n, ux, uz);
       band(a, b, aw, bw);
     };
     const band = (a: number, b: number, aw: number, bw: number): void => {
@@ -236,7 +241,7 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
         const [outerA, oa] = frame[i]!, [outerB, ob] = frame[i + 1]!;
         if (b > a) {
           const run = b - a, rise = yb - ya, length = Math.hypot(run, rise);
-          brick([at(a, wall, ya), at(b, wall, yb), at(b, wall, p.vault.spring), at(a, wall, p.vault.spring)], n, ux, uz);
+          brick([at(a, wall, ya), at(b, wall, yb), at(b, wall, vaultSection.spring), at(a, wall, vaultSection.spring)], n, ux, uz);
           face(mesh, [at(a, lip, ya), at(a, back, ya), at(b, back, yb), at(b, lip, yb)],
             [ux * rise / length, -run / length, uz * rise / length], M.tones.stone);
         }

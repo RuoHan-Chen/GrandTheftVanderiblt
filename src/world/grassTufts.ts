@@ -11,20 +11,22 @@ export interface TuftSpec {
   radius: number; // spread of the blade feet
   seed: number;
   dry?: boolean; // straw coloured, late season
+  copper?: boolean; // copper ornamental grass, opt-in for planting beds
 }
 
 /** One tuft: each blade is a thin three-sided spike from a small base out to a leaning tip. */
 export function addGrassTuft(m: MeshData, t: TuftSpec): void {
   const G = CONFIG.grassTufts;
   const rand = rng(t.seed);
-  const base = t.dry ? G.dry : G.green;
-  for (let i = 0; i < G.blades; i++) {
+  const base = t.copper ? G.copper : t.dry ? G.dry : G.green;
+  const blades = G.blades + (t.copper ? G.copperBlades : 0);
+  for (let i = 0; i < blades; i++) {
     const a = rand() * Math.PI * 2, r = t.radius * Math.sqrt(rand()) * 0.5;
     const fx = t.x + Math.sin(a) * r, fz = t.z + Math.cos(a) * r;
     const h = t.height * (G.minHeight + (1 - G.minHeight) * rand());
-    const lean = G.lean * h * (0.4 + rand()); // tips arch outward from the clump centre
+    const lean = (t.copper ? G.copperLean : G.lean) * h * (0.4 + rand()); // tips arch outward from the clump centre
     const tip: V = [fx + Math.sin(a) * lean, t.y + h, fz + Math.cos(a) * lean];
-    const w = G.bladeWidth, b0 = rand() * Math.PI * 2;
+    const w = G.bladeWidth * (t.copper ? G.copperBladeWidth : 1), b0 = rand() * Math.PI * 2;
     const foot = [0, 1, 2].map((k): V => [fx + Math.sin(b0 + (k * 2 * Math.PI) / 3) * w, t.y - 0.02, fz + Math.cos(b0 + (k * 2 * Math.PI) / 3) * w]);
     const shade = 1 - G.jitter / 2 + rand() * G.jitter;
     const rgba = [base[0] * shade, base[1] * shade, base[2] * shade, 1];

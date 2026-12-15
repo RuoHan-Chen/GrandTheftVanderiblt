@@ -4,7 +4,7 @@ import { CONFIG } from "../core/config";
 import type { MeshData, V } from "./buildingGeometry";
 import { tri, vert } from "./buildingGeometry";
 
-export type BoulderKind = "granite" | "karst" | "dark" | "sandstone" | "limestone" | "slab";
+export type BoulderKind = "granite" | "karst" | "dark" | "sandstone" | "limestone" | "slab" | "shrub" | "copper" | "hedge";
 type Rgb = readonly [number, number, number];
 
 export interface BoulderSpec {
@@ -93,20 +93,21 @@ export function addBoulder(m: MeshData, b: BoulderSpec): void {
   const { points, faces } = icosphere(level);
   const bumps = Array.from({ length: R.bumps }, () => {
     const d = norm([rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1]);
-    return { d, amp: (rand() * 2 - 1) * R.bumpAmp * (b.kind === "karst" ? 1.6 : 1), width: R.bumpWidth * (0.5 + rand()) };
+    return { d, amp: (rand() * 2 - 1) * R.bumpAmp * (b.kind === "karst" ? 1.6 : b.kind === "hedge" || b.kind === "shrub" ? 0.45 : 1), width: R.bumpWidth * (0.5 + rand()) };
   });
   const pits = b.kind === "karst" ? Array.from({ length: R.karstPits }, () => ({ d: norm([rand() * 2 - 1, rand() * 1.6 - 0.8, rand() * 2 - 1]), amp: -R.karstPitDepth * (0.4 + rand()), width: R.karstPitWidth })) : [];
   const cuts = Array.from({ length: R.cuts[b.kind] }, () => ({
     n: norm([rand() * 2 - 1, rand() * 1.4 - 0.2, rand() * 2 - 1]), d: R.cutMin + rand() * (R.cutMax - R.cutMin),
   }));
-  const flatTop = b.kind === "slab" || b.kind === "sandstone";
+  const flatTop = b.kind === "slab" || b.kind === "sandstone" || b.kind === "hedge" || b.kind === "shrub";
   const s = Math.sin(b.yaw), c = Math.cos(b.yaw);
   const [sx, sy, sz] = b.size;
   const sink = R.sink * sy;
   const local: V[] = points.map((p) => {
     const rr = rockRadius(p, b.kind, [...bumps, ...pits], cuts);
     let y = p[1] * rr;
-    if (flatTop && y > R.flatTop) y = R.flatTop + (y - R.flatTop) * 0.25;
+    const clipTop = b.kind === "hedge" ? 0.35 : b.kind === "shrub" ? 0.55 : R.flatTop;
+    if (flatTop && y > clipTop) y = clipTop + (y - clipTop) * 0.25;
     // Map the unit shape so the widest part sits low: rocks settle with mass at the bottom.
     const yy = (y + 1) / 2; // 0 at the bottom, 1 at the top
     const spread = 1 + R.settle * (1 - yy);
