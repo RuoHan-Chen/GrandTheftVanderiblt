@@ -250,22 +250,22 @@ const LAMBDA_CHI: Override = house(59.1, {
   ],
   interlockingRoof: {
     eave: 6.55,
-    tone: "lambdaSlate",
+    tone: "slateBlue",
     step: 0.12,
     overhang: 0.22,
-    hip: { u: [-283.0, LAMBDA_REAR], w: [LAMBDA_W0, LAMBDA_W1], ridge: 2.0, ridgeAlong: "w", hipInset: 1.8 },
+    hip: { u: [-283.0, LAMBDA_REAR], w: [LAMBDA_W0, LAMBDA_W1], ridge: 1.5, ridgeAlong: "w", hipInset: 1.8 },
     gables: [
       { u: [LAMBDA_FRONT, -274.9], w: [LAMBDA_W0, LAMBDA_NOTCH[0]], ridge: 1.38, ridgeAlong: "u", end: "min" },
       { u: [LAMBDA_FRONT, -274.9], w: [LAMBDA_NOTCH[1], LAMBDA_W1], ridge: 1.38, ridgeAlong: "u", end: "min" },
       { u: [LAMBDA_RECESS, -279.0], w: [LAMBDA_NOTCH[0], LAMBDA_NOTCH[1]], ridge: 0.65, ridgeAlong: "w" },
-      { u: [-273.2, LAMBDA_REAR], w: [69.2, 79.4], ridge: 1.95, ridgeAlong: "u" },
+      { u: [-273.2, LAMBDA_REAR], w: [69.2, 79.4], ridge: 1.6, ridgeAlong: "u" },
     ],
   },
   slabs: [
     // porch floor, brick fascia, white coping, and four masonry piers; the open bays are the verified loggia, not a white classical portico
     { u: [LAMBDA_FRONT - 0.18, LAMBDA_RECESS + 0.12], w: [LAMBDA_NOTCH[0] - 0.15, LAMBDA_NOTCH[1] + 0.15], h: 0.12, tone: "paving" },
     { u: [LAMBDA_FRONT - 0.3, LAMBDA_RECESS + 0.18], w: [LAMBDA_NOTCH[0] - 0.25, LAMBDA_NOTCH[1] + 0.25], y0: 2.55, h: 1.0, tone: "lambdaBrick" },
-    { u: [LAMBDA_FRONT - 0.34, LAMBDA_RECESS + 0.2], w: [LAMBDA_NOTCH[0] - 0.32, LAMBDA_NOTCH[1] + 0.32], y0: 3.55, h: 0.14, tone: "white" },
+    { u: [LAMBDA_FRONT - 0.34, LAMBDA_RECESS + 0.2], w: [LAMBDA_NOTCH[0] - 0.32, LAMBDA_NOTCH[1] + 0.32], y0: 3.55, h: 0.14, tone: "lambdaStone" },
     ...([[-2.3, 1.65], [0, 1.55], [2.3, 1.65]] as [number, number][]).map(([d, width]): Slab => ({ u: [LAMBDA_FRONT - 0.34, LAMBDA_RECESS + 0.12], w: [LAMBDA_WC + d - width / 2, LAMBDA_WC + d + width / 2], y0: 2.43, h: 0.15, tone: "stone" })),
     // White eave fasciae visible in the Earth oblique. They are thin horizontal edge strips, not extra storeys or cornices.
     { u: [LAMBDA_FRONT - 0.29, LAMBDA_FRONT - 0.21], w: [LAMBDA_W0 - 0.18, LAMBDA_NOTCH[0] + 0.08], y0: 6.53, h: 0.045, tone: "stone" },
