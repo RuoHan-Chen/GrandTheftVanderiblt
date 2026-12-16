@@ -79,18 +79,18 @@ const betaMegaWindow = (u: number, w: number, axis: "u" | "w", flip: boolean, wi
 });
 
 const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): Slab[] => {
-  const heights = [0.48, 0.28, 0.56, 0.34, 0.46, 0.30, 0.58, 0.26];
+  const heights = [0.28, 0.18, 0.32, 0.22, 0.34, 0.20, 0.30, 0.18, 0.26, 0.22, 0.24, 0.20];
   const out: Slab[] = [];
   let y = 0.04;
   for (const [i, h] of heights.entries()) {
     const tone = i % 5 === 2 ? "cobble2" : "lambdaStone";
-    const width = [0.36, 0.55, 0.43, 0.62, 0.34, 0.53, 0.41, 0.58, 0.37][i]!;
-    const depth = [0.035, 0.105, 0.048, 0.088, 0.032, 0.112, 0.052, 0.076, 0.038][i]!;
-    const shift = [0.065, -0.075, 0.09, -0.05, 0.08, -0.085, 0.055, -0.065, 0.075][i]!;
-    const turn = [-1.6, 1.1, -0.8, 1.7, -1.2, 0.9, -1.8, 1.4, -1.0][i]!;
+    const width = [0.30, 0.42, 0.34, 0.46, 0.28, 0.40, 0.32, 0.44, 0.30, 0.38, 0.34, 0.42][i]!;
+    const depth = [0.030, 0.075, 0.045, 0.085, 0.035, 0.070, 0.040, 0.080, 0.035, 0.065, 0.045, 0.075][i]!;
+    const shift = [0.06, -0.075, 0.085, -0.05, 0.075, -0.08, 0.05, -0.065, 0.07, -0.055, 0.08, -0.07][i]!;
+    const turn = [-1.4, 1.0, -0.8, 1.5, -1.1, 0.8, -1.5, 1.2, -0.9, 1.3, -1.0, 0.9][i]!;
     if (axis === "w") out.push({ u: [u + shift - width / 2, u + shift + width / 2], w: flip ? [w - depth, w + 0.012] : [w - 0.012, w + depth], y0: y, h, tone, turn });
     else out.push({ u: flip ? [u - depth, u + 0.012] : [u - 0.012, u + depth], w: [w + shift - width / 2, w + shift + width / 2], y0: y, h, tone, turn });
-    y += h + [0.035, 0.055, 0.025, 0.07, 0.04, 0.06, 0.03, 0.05, 0.04][i]!;
+    y += h + [0.028, 0.042, 0.024, 0.048, 0.030, 0.044, 0.026, 0.040, 0.030, 0.046, 0.028, 0.038][i]!;
   }
   return out;
 };
@@ -249,8 +249,8 @@ const BETA: Override = house(58.6, {
     { tone: "patio", points: [[-280.2, 94.0], [-276.2, 94.0], [-276.2, 108.4], [-280.2, 108.4]], layer: 1 },
     { tone: "patio", points: [[-270.0, 94.2], [-267.0, 94.2], [-264.0, 88.0], [-266.6, 87.6]], layer: 1 },
     // Rear upper court surface: plain concrete, with painted line work omitted because the current courtyard photos show no bright court grid.
-    { tone: "patio", points: [[-276.0, 82.8], [-253.2, 82.8], [-253.2, 90.4], [-276.0, 90.4]], layer: 1 },
-    { tone: "patio", points: [[-276.0, 90.4], [-253.2, 90.4], [-253.2, 94.8], [-276.0, 94.8]], layer: 1 },
+    { tone: "paving", points: [[-276.0, 82.8], [-253.2, 82.8], [-253.2, 90.4], [-276.0, 90.4]], layer: 1 },
+    { tone: "paving", points: [[-276.0, 90.4], [-253.2, 90.4], [-253.2, 94.8], [-276.0, 94.8]], layer: 1 },
   ],
   slabs: [
     // Thin cream fascia lines. These are deliberately narrow; the deep shadow comes from the roof overhang, not a beam.
@@ -311,16 +311,16 @@ const BETA: Override = house(58.6, {
     // Small black wall pack over the blank street gable letters.
     { u: [-275.55, -275.15], w: [112.37, 112.52], y0: 2.98, h: 0.16, tone: "iron" },
     // Simplified colorful shield crest below the applied letters.
-    { u: [-275.08, -274.24], w: [112.39, 112.51], y0: 1.22, h: 0.56, tone: "white" },
-    { u: [-274.98, -274.34], w: [112.39, 112.51], y0: 0.93, h: 0.31, tone: "white" },
-    { u: [-274.82, -274.50], w: [112.39, 112.51], y0: 0.76, h: 0.17, tone: "white" },
-    { u: [-274.66, -274.24], w: [112.40, 112.52], y0: 1.43, h: 0.33, tone: "brickDeep" },
-    { u: [-275.08, -274.83], w: [112.40, 112.52], y0: 1.02, h: 0.31, tone: "brickDeep" },
-    { u: [-274.95, -274.77], w: [112.41, 112.53], y0: 1.44, h: 0.12, tone: "signBlue" },
-    { u: [-274.84, -274.66], w: [112.41, 112.53], y0: 1.28, h: 0.12, tone: "signBlue" },
-    { u: [-274.73, -274.55], w: [112.41, 112.53], y0: 1.12, h: 0.12, tone: "signBlue" },
-    { u: [-274.82, -274.50], w: [112.41, 112.53], y0: 1.84, h: 0.19, tone: "bronze" },
-    { u: [-274.73, -274.59], w: [112.42, 112.54], y0: 2.02, h: 0.13, tone: "bronze" },
+    { u: [-275.00, -274.32], w: [112.39, 112.51], y0: 1.22, h: 0.50, tone: "lambdaStone" },
+    { u: [-274.92, -274.40], w: [112.39, 112.51], y0: 0.96, h: 0.28, tone: "lambdaStone" },
+    { u: [-274.80, -274.52], w: [112.39, 112.51], y0: 0.80, h: 0.16, tone: "lambdaStone" },
+    { u: [-274.66, -274.32], w: [112.40, 112.52], y0: 1.41, h: 0.29, tone: "brickDeep" },
+    { u: [-275.00, -274.82], w: [112.40, 112.52], y0: 1.04, h: 0.29, tone: "brickDeep" },
+    { u: [-274.91, -274.76], w: [112.41, 112.53], y0: 1.41, h: 0.11, tone: "signBlue" },
+    { u: [-274.81, -274.66], w: [112.41, 112.53], y0: 1.28, h: 0.11, tone: "signBlue" },
+    { u: [-274.71, -274.56], w: [112.41, 112.53], y0: 1.15, h: 0.11, tone: "signBlue" },
+    { u: [-274.80, -274.52], w: [112.41, 112.53], y0: 1.78, h: 0.17, tone: "bronze" },
+    { u: [-274.72, -274.60], w: [112.42, 112.54], y0: 1.94, h: 0.12, tone: "bronze" },
     // Small masonry chimney and modest roof vents visible over the rear and east roof planes.
     { u: [-252.3, -251.75], w: [101.75, 102.30], y0: 4.56, h: 0.82, facade: "stone_law_base" },
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
@@ -351,7 +351,7 @@ const BETA: Override = house(58.6, {
     ...betaMegaFenceW(-253.2, 82.8, 90.4, 0.22),
     ...betaMegaFenceU(-276.0, -253.2, 82.45, 0.14),
     // Continuous brick retaining wall with a pale cap at the strong outer courtyard grade change.
-    { u: [-276.2, -253.0], w: [82.02, 82.48], onGround: true, h: 1.05, tone: "lambdaBrick", cap: true, capTone: "limestone" },
+    { u: [-276.2, -253.0], w: [82.02, 82.48], onGround: true, h: 0.72, tone: "lambdaBrick", cap: true, capTone: "limestone" },
     { u: [-276.15, -275.95], w: [87.50, 87.74], onGround: true, h: 1.58, tone: "iron" },
     { u: [-276.15, -275.95], w: [89.28, 89.52], onGround: true, h: 1.58, tone: "iron" },
     // Black portable backyard basketball unit on the upper court.
@@ -392,7 +392,7 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.35, width: 4.00, height: 0.95, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#d8d6cc", fontScale: 1.12, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.35, width: 4.00, height: 0.95, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#aaa79f", fontScale: 1.12, transparent: true },
     { u: -265.8, w: 112.83, y0: 3.07, width: 1.70, height: 0.30, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 1.00, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
