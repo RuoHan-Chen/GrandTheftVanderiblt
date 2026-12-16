@@ -308,11 +308,11 @@ const courtyardBedWest: [number, number][] = [[-936, 460.8], [-932, 460.7], [-92
 const courtyardBedEast: [number, number][] = [[-936, 463.2], [-932, 463.3], [-928, 463.8], [-926, 464.8], [-923, 466.5], [-920.5, 467.6], [-918, 466.6], [-916.2, 464.8], [-917, 469.5], [-918.5, 473.5], [-921.5, 476.0], [-925, 476.8], [-929, 476.0], [-932.5, 473.0], [-935, 469.0]];
 
 const courtyardShrubClusters = (w: number, seed0: number, side: -1 | 1): Boulder[] =>
-  Array.from({ length: 11 }, (_, ci) => -935.8 + ci * 0.95).flatMap((cu, ci): Boulder[] =>
+  Array.from({ length: 20 }, (_, ci) => -935.8 + ci * 0.95).flatMap((cu, ci): Boulder[] =>
     [0, 1].map((k): Boulder => ({
       u: cu + (k - 0.5) * 0.72 + (((ci * 5 + k * 3 + seed0) % 5) - 2) * 0.12,
       w: w + (k ? 0.18 : -0.18) * side + (((ci * 7 + k * 5 + seed0) % 5) - 2) * 0.17,
-      size: [1.02 + ((ci + k) % 3) * 0.16, 0.42 + ((ci + k) % 3) * 0.08, 0.78 + ((ci + k) % 2) * 0.16],
+      size: [0.98 + ((ci + k) % 3) * 0.11, 0.32 + ((ci + k) % 3) * 0.05, 0.66 + ((ci + k) % 2) * 0.11],
       turn: ((ci * 17 + k * 31 + seed0) % 31) - 15,
       kind: "shrub",
       seed: seed0 + ci * 7 + k,

@@ -89,7 +89,7 @@ const KIND_COLOR = (): Record<BoulderKind, Rgb> => CONFIG.boulders.colors;
 export function addBoulder(m: MeshData, b: BoulderSpec): void {
   const R = CONFIG.boulders;
   const rand = rng(b.seed);
-  const level = b.kind === "slab" ? 1 : b.kind === "karst" ? 3 : 2;
+  const level = b.kind === "slab" || b.kind === "shrub" ? 1 : b.kind === "karst" ? 3 : 2;
   const { points, faces } = icosphere(level);
   const bumps = Array.from({ length: R.bumps }, () => {
     const d = norm([rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1]);
