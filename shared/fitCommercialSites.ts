@@ -17,7 +17,7 @@ const VILLAGE_ARCH_BAYS = [-34, 2, 38];
 const VILLAGE_ARCH_WINDOWS: FeatureWindow[] = VILLAGE_ARCH_BAYS.map((localU) => {
   const [u, w] = villageWest(localU);
   const central = localU === 20;
-  return { u, w, axis: "w", flip: true, y: localU === 20 ? 7.05 : localU === 2 ? 6.75 : 6.35, width: central ? 6.8 : 5.8, height: central ? 7.7 : 7.1, arch: central ? 1.45 : 1.25, depth: 0.22, trim: 0.18, columns: central ? 4 : 3, rows: 4, mullion: 0.03, trimTone: "white", glassTone: "towerGlassPale", muntinTone: "white", muntinWidth: 0.045 };
+  return { u, w, axis: "w", flip: true, y: localU === 20 ? 7.05 : localU === 2 ? 6.75 : 6.35, width: central ? 6.8 : 5.8, height: central ? 7.7 : 7.1, arch: central ? 1.45 : 1.25, depth: 0.22, trim: 0.18, columns: central ? 4 : 3, rows: 4, mullion: 0.03, trimTone: "white", glassTone: "towerGlass", muntinTone: "white", muntinWidth: 0.045 };
 });
 const VILLAGE_GABLE_VENTS: FeatureWindow[] = VILLAGE_BAYS.map((localU) => {
   const [u, w] = villageWest(localU);
@@ -30,7 +30,7 @@ const VILLAGE_UPPER_WIDE = [-16];
 const VILLAGE_UPPER_INFILL = [-24, -10, 14, 26];
 const villageRectWindow = (localU: number, y: number, width: number, height: number, columns = 2, rows = 2): FeatureWindow => {
   const [u, w] = villageWest(localU);
-  return { u, w, axis: "w", flip: true, y, width, height, columns, rows, depth: 0.12, trim: 0.08, trimTone: "white", glassTone: "towerGlassPale", muntinTone: "white", muntinWidth: 0.035 };
+  return { u, w, axis: "w", flip: true, y, width, height, columns, rows, depth: 0.12, trim: 0.08, trimTone: "white", glassTone: "towerGlass", muntinTone: "white", muntinWidth: 0.035 };
 };
 const VILLAGE_RECT_WINDOWS: FeatureWindow[] = [
   ...VILLAGE_UPPER_NARROW.map((localU): FeatureWindow[] => [
@@ -107,7 +107,7 @@ const VILLAGE_TERRACE_HEDGES: Slab[] = ([[-48, -37], [-31, -14], [-7, 2], [45, 5
   const [u1] = village.point([b, 0]);
   const [, innerW] = village.point([0, -18.25]);
   const [, outerW] = village.point([0, -18.82]);
-  return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 1.78, h: 0.35, tone: "hedgeGreen" };
+  return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 1.78, h: 0.55, tone: "hedgeGreen" };
 });
 const VILLAGE_STOREFRONT_CANOPIES: Slab[] = VILLAGE_STOREFRONT_SILLS.map(([localU, y]): Slab => {
   const [a] = village.point([localU - 2.05, 0]);
