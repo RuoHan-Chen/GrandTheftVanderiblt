@@ -390,8 +390,8 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.28, width: 3.45, height: 0.82, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#bab8ae", fontScale: 1.00, transparent: true },
-    { u: -265.8, w: 112.76, y0: 3.07, width: 1.34, height: 0.25, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 0.74, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.28, width: 3.90, height: 1.00, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#c9c7bd", fontScale: 1.10, transparent: true },
+    { u: -265.8, w: 112.76, y0: 3.07, width: 1.70, height: 0.30, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 1.00, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
   boulders: [
