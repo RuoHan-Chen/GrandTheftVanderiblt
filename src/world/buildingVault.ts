@@ -116,7 +116,7 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
     }
   }
 
-  function connect(from: number, to: number, a: readonly Pt[], b: readonly Pt[], color: readonly number[], sides = true, sideColor?: readonly number[]): void {
+  function connect(from: number, to: number, a: readonly Pt[], b: readonly Pt[], color: readonly number[], sides = true, sideColor?: readonly number[], brightenFlatCeiling = false): void {
     const first = sides ? 0 : 1, last = a.length - (sides ? 1 : 2);
     for (let i = first; i < last; i++) {
       const [w0, y0] = a[i]!, [w1, y1] = a[i + 1]!;
@@ -124,7 +124,7 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
       const dw = w1 - w0, dy = y1 - y0, length = Math.hypot(dw, dy);
       const n: V = [wx * dy / length, -dw / length, wz * dy / length];
       const side = sideColor && (i === 0 || i === a.length - 2);
-      const shade: V | undefined = p.flatCeiling && n[1] < -0.2 ? [ux * 0.8, 0.45, uz * 0.8] : undefined;
+      const shade: V | undefined = brightenFlatCeiling && p.flatCeiling && n[1] < -0.2 ? [ux * 0.8, 0.45, uz * 0.8] : undefined;
       face(mesh, [at(from, w0, y0 || wallSill(from)), at(to, w2, y2 || wallSill(to)),
         at(to, w3, y3 || wallSill(to)), at(from, w1, y1 || wallSill(from))], n, side ? sideColor : color, undefined, shade);
     }
@@ -132,7 +132,7 @@ export function addCoveredVault(walls: MeshData, mesh: MeshData, grid: number, p
 
   connect(start, throatStart, mouth, mouth, portal ?? M.tones.stone);
   connect(throatStart, innerStart, mouth, chamber, portal ?? M.tones.stone);
-  connect(innerStart, innerEnd, chamber, chamber, M.tones[p.ceilingTone ?? "patio"], p.interiorWalls === true, p.interiorWalls ? brickColor : undefined);
+  connect(innerStart, innerEnd, chamber, chamber, M.tones[p.ceilingTone ?? "patio"], p.interiorWalls === true, p.interiorWalls ? brickColor : undefined, true);
   connect(innerEnd, throatEnd, chamber, mouth, M.tones.stone);
   connect(throatEnd, end, mouth, mouth, portal ?? M.tones.stone);
 
