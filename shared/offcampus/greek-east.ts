@@ -349,7 +349,7 @@ const BETA: Override = house(58.6, {
     ...betaMegaFenceW(-276.0, 82.8, 87.6, 0.14),
     ...betaMegaFenceW(-276.0, 89.4, 90.4, 0.14),
     ...betaMegaFenceW(-253.2, 82.8, 90.4, 0.22),
-    ...betaMegaFenceU(-276.0, -253.2, 82.45, 0.14),
+    ...betaMegaFenceU(-276.0, -253.2, 82.78, 0.14),
     // Continuous brick retaining wall with a pale cap at the strong outer courtyard grade change.
     { u: [-276.2, -253.0], w: [82.02, 82.48], onGround: true, h: 0.72, tone: "lambdaBrick", cap: true, capTone: "limestone" },
     { u: [-276.15, -275.95], w: [87.50, 87.74], onGround: true, h: 1.58, tone: "iron" },
