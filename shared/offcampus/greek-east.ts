@@ -357,7 +357,7 @@ export const AEPI_GRID = 58.1;
 // They are placed through the foliage shrub system so the hedge reads as vegetation rather than masonry blocks.
 const frontShrubRun = (start: number, count: number, seed: number) => Array.from({ length: count }, (_, i) => ({
   u: start + i * 0.72,
-  w: 80.92 + ((i + seed) % 3 - 1) * 0.045,
+  w: 60.62 + ((i + seed) % 3 - 1) * 0.045,
   size: [1.62 + (i % 2) * 0.18, 0.58 + ((i + seed) % 4) * 0.018, 0.82 + ((i + 2 * seed) % 3) * 0.05] as const,
 }));
 export const AEPI_FRONT_SHRUBS = [
@@ -375,16 +375,16 @@ const AEPI_WINDOWS: FeatureWindow[] = [
   { u: -329.65, w: 77.72, y: 1.62, width: 1.1, height: 1.8, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.085, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
   { u: -339.1, w: 77.72, y: 1.62, width: 0.95, height: 1.7, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.08, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
   { u: -327.0, w: 77.72, y: 1.62, width: 0.95, height: 1.7, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.08, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
-  { u: -333.05, w: 78.02, y: 3.82, width: 1.62, height: 1.62, axis: "w", round: true, plainRound: true, depth: 0.34, trim: 0.03, trimTone: "olinConcrete", glassTone: "olinConcrete" },
-  { u: -333.05, w: 78.02, y: 3.97, width: 1.34, height: 1.34, axis: "w", round: true, plainRound: true, depth: 0.38, trim: 0.025, trimTone: "olinShade", glassTone: "olinShade" },
-  { u: -333.05, w: 78.02, y: 4.1, width: 1.08, height: 1.08, axis: "w", round: true, plainRound: true, depth: 0.43, trim: 0.02, trimTone: "olinConcrete", glassTone: "olinConcrete" },
+  { u: -318.68, w: 66.4, y: 3.82, width: 1.62, height: 1.62, axis: "u", flip: true, round: true, plainRound: true, depth: 0.12, trim: 0.03, trimTone: "olinConcrete", glassTone: "olinConcrete" },
+  { u: -318.68, w: 66.4, y: 3.97, width: 1.34, height: 1.34, axis: "u", flip: true, round: true, plainRound: true, depth: 0.14, trim: 0.025, trimTone: "olinShade", glassTone: "olinShade" },
+  { u: -318.68, w: 66.4, y: 4.1, width: 1.08, height: 1.08, axis: "u", flip: true, round: true, plainRound: true, depth: 0.16, trim: 0.02, trimTone: "olinConcrete", glassTone: "olinConcrete" },
   // Pale aluminum storefront entry composition, Dec 2026 photos: divided transom grid above the double doors
   // and glazed sidelights with legible white bars rather than a dark void.
-  { u: -333.05, w: 76.74, y: 3.05, width: 2.3, height: 0.82, axis: "w", columns: 4, paneRows: 2, trim: 0.06, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.045 },
-  { u: -334.35, w: 76.74, y: 1.45, width: 0.55, height: 2.4, axis: "w", columns: 1, paneRows: 4, trim: 0.05, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.04 },
-  { u: -331.75, w: 76.74, y: 1.45, width: 0.55, height: 2.4, axis: "w", columns: 1, paneRows: 4, trim: 0.05, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.04 },
+  { u: -318.93, w: 66.4, y: 3.05, width: 2.3, height: 0.82, axis: "u", columns: 4, paneRows: 2, trim: 0.06, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.045 },
+  { u: -318.93, w: 65.05, y: 1.45, width: 0.55, height: 2.4, axis: "u", columns: 1, paneRows: 4, trim: 0.05, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.04 },
+  { u: -318.93, w: 67.75, y: 1.45, width: 0.55, height: 2.4, axis: "u", columns: 1, paneRows: 4, trim: 0.05, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.04 },
   // Round wall lamps verified flanking the recessed entrance.
-  ...[-334.62, -331.48].map((u) => ({ u, w: 78.04, y: 2.52, width: 0.3, height: 0.3, axis: "w" as const, round: true, plainRound: true as const, trimTone: "bensonTrim" as const, glassTone: "white" as const, depth: 0.05 })),
+  ...[64.95, 67.85].map((w) => ({ u: -318.9, w, y: 2.52, width: 0.3, height: 0.3, axis: "u" as const, round: true, plainRound: true as const, trimTone: "bensonTrim" as const, glassTone: "white" as const, depth: 0.05 })),
   // Broad glazed side bay seen in the renovation-era corner photograph, with more regular sash windows behind it.
   { u: -325.9, w: 75.55, y: 1.25, width: 2.25, height: 2.85, axis: "u", columns: 3, recessed: 0.1, paneRows: 4, trim: 0.11, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
   { u: -318.95, w: 68.0, y: 1.55, width: 1.05, height: 1.65, axis: "u", columns: 2, recessed: 0.09, paneRows: 2, trim: 0.1, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
@@ -394,9 +394,8 @@ const AEPI_WINDOWS: FeatureWindow[] = [
   { u: -320.55, w: 73.56, y: 1.28, width: 0.5, height: 1.85, axis: "w", columns: 1, recessed: 0.09, paneRows: 3, trim: 0.08, trimTone: "olinConcrete", glassTone: "towerGlassPale", muntinTone: "olinConcrete", muntinWidth: 0.035 },
   { u: -319.75, w: 73.56, y: 1.28, width: 0.5, height: 1.85, axis: "w", columns: 1, recessed: 0.09, paneRows: 3, trim: 0.08, trimTone: "olinConcrete", glassTone: "towerGlassPale", muntinTone: "olinConcrete", muntinWidth: 0.035 },
   // Pennington end articulation, Dec 2026 frames: small upper openings and lamps break the end mass.
-  { u: -318.95, w: 66.6, y: 1.55, width: 1.05, height: 1.65, axis: "u", columns: 2, recessed: 0.09, paneRows: 2, trim: 0.1, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
-  { u: -318.95, w: 66.6, y: 4.55, width: 1.05, height: 1.45, axis: "u", columns: 2, recessed: 0.09, paneRows: 2, trim: 0.1, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
-  { u: -318.95, w: 69.6, y: 1.55, width: 1.05, height: 1.65, axis: "u", columns: 2, recessed: 0.09, paneRows: 2, trim: 0.1, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
+  { u: -318.95, w: 63.9, y: 1.62, width: 1.0, height: 1.85, axis: "u", columns: 2, recessed: 0.1, paneRows: 4, trim: 0.085, trimTone: "white", glassTone: "warmGlass", muntinTone: "white", muntinWidth: 0.05 },
+  { u: -318.95, w: 69.3, y: 1.62, width: 1.0, height: 1.85, axis: "u", columns: 2, recessed: 0.1, paneRows: 4, trim: 0.085, trimTone: "white", glassTone: "warmGlass", muntinTone: "white", muntinWidth: 0.05 },
   { u: -318.92, w: 67.9, y: 2.6, width: 0.28, height: 0.28, axis: "u", round: true, plainRound: true, trimTone: "bensonDark", glassTone: "white", depth: 0.05 },
   // Southwest service end: a smaller upper horizontal window, vent, and the glazed stair-tower band. Their spacing is
   // deliberate so the fitted-opening overlap filter does not discard the smaller window.
@@ -430,13 +429,10 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-350.45, -346.45], w: [70.65, 74.15], eave: 6.85, roof: "flat", roofColor: "weatheredMembrane", coping: "slim", floors: 3, bayWidth: 2.9, bands: [] },
   ],
   slabs: [
-    // Limestone entry surround and the lining of the actual concave recess.
-    { u: [-334.75, -334.45], w: [77.9, 78.1], y0: 1.35, h: 2.55, tone: "limestone" },
-    { u: [-331.65, -331.35], w: [77.9, 78.1], y0: 1.35, h: 2.55, tone: "limestone" },
-    { u: [-334.75, -331.35], w: [77.9, 78.12], y0: 3.72, h: 0.28, tone: "limestone" },
-    { u: [-334.45, -334.32], w: [76.7, 77.98], y0: 1.35, h: 2.35, tone: "stone" },
-    { u: [-331.78, -331.65], w: [76.7, 77.98], y0: 1.35, h: 2.35, tone: "stone" },
-    { u: [-334.45, -331.65], w: [76.7, 78.0], y0: 3.5, h: 0.22, tone: "stone" },
+    // Pale entry surround on the high-u end face, flanking the relocated ceremonial door.
+    { u: [-318.96, -318.76], w: [65.05, 65.35], y0: 1.35, h: 2.55, tone: "limestone" },
+    { u: [-318.96, -318.76], w: [67.45, 67.75], y0: 1.35, h: 2.55, tone: "limestone" },
+    { u: [-318.96, -318.78], w: [65.05, 67.75], y0: 3.72, h: 0.28, tone: "limestone" },
     // Grey metal cap of the service stair tower.
     { u: [-350.53, -346.38], w: [70.58, 74.22], y0: 6.82, h: 0.12, tone: "olinShade" },
     { u: [-350.6, -346.32], w: [70.52, 74.28], y0: 6.94, h: 0.05, tone: "slate" },
@@ -467,8 +463,8 @@ const AEPI: Override = house(AEPI_GRID, {
     // Pale metal canopy over the side entrance right of the ceremonial front, Dec 2026 frames: thin metal deck
     // with pale fascia beside the downspout, high enough to clear the wall opening below. Exact door position
     // beneath it is uncertain, but the canopy itself is plainly visible in IMG_5922 and IMG_5923.
-    { u: [-326.42, -325.18], w: [77.88, 78.3], y0: 2.85, h: 0.07, tone: "olinShade" },
-    { u: [-326.42, -325.18], w: [78.24, 78.3], y0: 2.68, h: 0.17, tone: "olinConcrete" },
+    { u: [-327.3, -326.0], w: [61.98, 62.52], y0: 2.85, h: 0.07, tone: "olinShade" },
+    { u: [-327.3, -326.0], w: [61.98, 62.06], y0: 2.68, h: 0.17, tone: "olinConcrete" },
     // Verified metal service door and raised concrete pad on the parking-facing wall.
     { u: [-349.72, -348.84], w: [74.14, 74.25], y0: 0.62, h: 2.08, tone: "towerConcrete" },
     { u: [-349.66, -348.9], w: [74.24, 74.28], y0: 0.7, h: 1.92, tone: "olinShade" },
@@ -536,16 +532,16 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-334.97, -331.13], w: [77.97, 78.1], y0: 5.39, h: 0.07, tone: "brick" },
     // Low stone seat wall with pale cap at the plaza edge, verified in the Dec 2026 frames: large ashlar courses
     // forming a long sitting edge inside the curved walk.
-    { onGround: true, u: [-338.9, -327.4], w: [85.3, 85.75], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
+    { onGround: true, u: [-335.4, -323.9], w: [60.7, 61.15], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
             // Brick terrace retaining cheeks, mostly hidden by planting but exposed at the central steps.
-    { u: [-340.9, -334.7], w: [80.5, 80.68], y0: 0.88, h: 0.57, facade: "brick_aepi" },
-    { u: [-331.4, -325.25], w: [80.5, 80.68], y0: 0.88, h: 0.57, facade: "brick_aepi" },
+    { u: [-340.9, -334.7], w: [61.32, 61.5], y0: 0.88, h: 0.57, facade: "brick_aepi" },
+    { u: [-331.4, -325.25], w: [61.32, 61.5], y0: 0.88, h: 0.57, facade: "brick_aepi" },
     // Continuous clipped evergreen cores underneath the irregular boulder foliage, preventing separated beads.
-    { onGround: true, u: [-340.9, -334.7], w: [80.63, 81.18], h: 0.43, tone: "hedgeGreen" },
-    { onGround: true, u: [-331.4, -325.25], w: [80.63, 81.18], h: 0.43, tone: "hedgeGreen" },
+    { onGround: true, u: [-340.9, -334.7], w: [60.82, 61.37], h: 0.43, tone: "hedgeGreen" },
+    { onGround: true, u: [-331.4, -325.25], w: [60.82, 61.37], h: 0.43, tone: "hedgeGreen" },
     // Thin mulch bed visible below the front planting in the 2015/2021 front references.
-    { onGround: true, rise: 0.02, u: [-340.9, -334.7], w: [80.66, 81.02], h: 0.035, tone: "mulch" },
-    { onGround: true, rise: 0.02, u: [-331.4, -325.25], w: [80.66, 81.02], h: 0.035, tone: "mulch" },
+    { onGround: true, rise: 0.02, u: [-340.9, -334.7], w: [60.98, 61.34], h: 0.035, tone: "mulch" },
+    { onGround: true, rise: 0.02, u: [-331.4, -325.25], w: [60.98, 61.34], h: 0.035, tone: "mulch" },
     ...Array.from({ length: 23 }, (_, i): Slab => {
       const u0 = -349.15 + i * 0.34;
       return { onGround: true, u: [u0, u0 + 0.29], w: [75.15, 75.3], h: 1.55, tone: "fenceWeathered" };
@@ -570,23 +566,24 @@ const AEPI: Override = house(AEPI_GRID, {
   })),
   pavements: [
     // Raised front terrace. Its foundation walls are needed because the front grade is about a meter above the low rear base.
-    { y: 1.45, tone: "paving", points: [[-341.0, 77.72], [-325.25, 77.72], [-325.25, 80.6], [-341.0, 80.6]] },
+    { tone: "patio", points: [[-318.9, 64.2], [-315.6, 64.2], [-315.6, 68.8], [-318.9, 68.8]] },
     // Irregular service parking/drive patch resurveyed from the z19 aerial and Feb. 2017 pedestrian photos. It is limited
     // to the service end because the ceremonial-front terrace boundary remains visually distinct in the aerial.
     { tone: "asphalt", points: [[-350.0, 75.55], [-341.0, 75.55], [-338.8, 82.6], [-346.8, 84.4], [-350.4, 83.2]] },
     { tone: "mulch", points: [[-349.7, 74.95], [-340.8, 74.95], [-340.8, 75.55], [-349.7, 75.55]] },
     // Curved brick-paver walks verified in the Dec 2026 user frames: the plaza walk bends through the frontage
     // and a branch curves toward the entry terrace, with planting beds inside the curve.
-    { tone: "patio", points: [[-342.0, 82.3], [-324.0, 82.3], [-323.9, 83.6], [-325.4, 83.5], [-326.9, 84.3], [-329.0, 84.85], [-331.6, 85.0], [-334.3, 84.85], [-336.9, 84.3], [-338.6, 83.6], [-341.8, 83.5], [-342.1, 82.7]] },
-    { tone: "redBrick", points: [[-342.05, 82.25], [-323.95, 82.25], [-323.9, 82.55], [-342.0, 82.55]] },
-    { tone: "patio", points: [[-334.5, 80.6], [-331.6, 80.6], [-332.0, 82.35], [-334.1, 82.35]] },
+    { tone: "patio", points: [[-342.0, 55.9], [-318.5, 55.9], [-317.9, 59.2], [-320.4, 59.4], [-321.9, 58.9], [-323.4, 59.7], [-325.5, 60.25], [-328.1, 60.4], [-330.8, 60.25], [-333.4, 59.7], [-335.1, 59.0], [-338.3, 58.9], [-342.1, 58.4]] },
+    { tone: "redBrick", points: [[-342.05, 57.65], [-320.45, 57.65], [-320.4, 57.95], [-342.0, 57.95]] },
+    { tone: "patio", points: [[-320.6, 59.8], [-317.4, 60.4], [-316.9, 64.8], [-319.6, 64.4]] },
   ],
-  stairs: [{ u: -333.05, w: 78.0, width: 2.4, axis: "w", y0: 0.95, rise: 0.5, risers: 4, rails: true, light: true, bare: true, tread: 0.27 }],
-  signs: [{ u: -333.05, w: 78.52, y0: 4.02, width: 0.95, height: 0.52, axis: "w", tiltDeg: 0, text: "ΑΕΠ", bg: "#c8c2b4", fg: "#3a352e", fontScale: 0.9 }],
+  stairs: [{ u: -318.9, w: 66.4, width: 2.4, axis: "u", y0: 0.95, rise: 0.5, risers: 4, rails: true, light: true, bare: true, tread: 0.27 }],
+  signs: [{ u: -318.88, w: 66.4, y0: 3.62, width: 1.35, height: 1.05, axis: "u", tiltDeg: 0, text: "ΑΕΠ", bg: "#cfc9bb", fg: "#3a352e", fontScale: 1.1 }],
   featureWindows: AEPI_WINDOWS,
   doors: [
-    { u: -333.05, w: 76.73, y: 1.45, width: 1.35, height: 2.45, axis: "w", storefront: "ivory", dividedLights: true, sidelightWidth: 0.06 },
+    { u: -318.95, w: 66.4, y: 1.45, width: 1.35, height: 2.45, axis: "u", storefront: "ivory", dividedLights: true, sidelightWidth: 0.06 },
     { u: -346.8, w: 67.85, y: 0.55, width: 0.85, height: 2.05, axis: "u", flip: true, visual: false },
+    { u: -326.65, w: 62.55, y: 0.85, width: 0.95, height: 2.1, axis: "w", flip: true },
   ],
 }, { wall: "brick_aepi", trim: "white", roof: "flat", parapet: false, levels: 3, floorHeight: 2.9, confidence: "medium" });
 
