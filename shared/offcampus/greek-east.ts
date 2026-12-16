@@ -327,33 +327,38 @@ const LAMBDA_CHI: Override = house(59.1, {
     { u: [-269.4, -268.8], w: [66.0, 83.0], h: 0.85, tone: "brick", cap: true, capTone: "lambdaStone", onGround: true },
     ...Array.from({ length: 18 }, (_, i): Slab => ({ u: [-269.18, -269.04], w: [66.3 + i * 0.92, 66.36 + i * 0.92], y0: 0.85, h: 0.95, tone: "iron", onGround: true })),
     { u: [-269.16, -269.06], w: [66.2, 82.6], y0: 1.76, h: 0.06, tone: "iron", onGround: true },
-    // Courtyard east of the rear mass, Dec 2026 frames IMG_5830-5832: fenced blacktop court at the lower grade,
-    // two hoop posts at the far end, black metal perimeter fencing with gate openings, and the see-through covered
-    // pavilion (open post bays under a dark sloped roof), plus the stair down from the upper terrace.
-    // Court slab and painted lines.
-    { u: [-268.8, -257.4], w: [66.1, 83.5], h: 0.16, tone: "cobble", onGround: true },
-    { u: [-268.5, -257.9], w: [74.6, 74.9], y0: 0.09, h: 0.015, tone: "white", onGround: true }, // center line
-    { u: [-263.3, -263.0], w: [66.6, 83.0], y0: 0.09, h: 0.015, tone: "white", onGround: true }, // mid line
-    // Two hoop posts at the far end facing the court, black posts with white backboards.
-    ...[70.3, 79.3].flatMap((w): Slab[] => [
-      { u: [-258.6, -258.45], w: [w - 0.06, w + 0.06], y0: 0.1, h: 3.0, tone: "iron", onGround: true },
-      { u: [-258.75, -258.6], w: [w - 0.75, w + 0.75], y0: 2.55, h: 0.9, tone: "white", onGround: true },
-      { u: [-258.62, -258.5], w: [w - 0.2, w + 0.2], y0: 2.42, h: 0.05, tone: "iron", onGround: true },
-    ]),
-    // Black metal perimeter fencing at the court edges with gate openings near the stair and the east walk.
-    ...Array.from({ length: 12 }, (_, i): Slab => ({ u: [-268.4 + i * 0.9, -268.32 + i * 0.9], w: [66.28, 66.4], y0: 0.1, h: 1.7, tone: "iron", onGround: true })),
-    { u: [-268.6, -258.2], w: [66.32, 66.4], y0: 1.72, h: 0.05, tone: "iron", onGround: true },
-    ...Array.from({ length: 12 }, (_, i): Slab => ({ u: [-268.4 + i * 0.9, -268.32 + i * 0.9], w: [83.2, 83.32], y0: 0.1, h: 1.7, tone: "iron", onGround: true })),
-    { u: [-268.6, -258.2], w: [83.22, 83.3], y0: 1.72, h: 0.05, tone: "iron", onGround: true },
-    // Far-end fence with a gate opening between the hoops zone.
-    ...Array.from({ length: 7 }, (_, i): Slab => ({ u: [-258.15, -258.05], w: [66.5 + i * 0.9, 66.56 + i * 0.9], y0: 0.1, h: 1.7, tone: "iron", onGround: true })),
-    ...Array.from({ length: 9 }, (_, i): Slab => ({ u: [-258.15, -258.05], w: [74.9 + i * 0.9, 74.96 + i * 0.9], y0: 0.1, h: 1.7, tone: "iron", onGround: true })),
-    { u: [-258.12, -258.08], w: [66.4, 72.6], y0: 1.72, h: 0.05, tone: "iron", onGround: true },
-    { u: [-258.12, -258.08], w: [74.9, 83.2], y0: 1.72, h: 0.05, tone: "iron", onGround: true },
-    // See-through covered pavilion at the far end of the court: six dark posts, open bays, dark sloped solid roof.
-    ...([[-256.9, 70.9], [-256.9, 74.3], [-256.9, 77.7], [-253.9, 70.9], [-253.9, 74.3], [-253.9, 77.7]] as [number, number][]).map(([u, w]): Slab => ({ u: [u - 0.09, u + 0.09], w: [w - 0.09, w + 0.09], y0: 0.1, h: 2.5, tone: "iron" })),
-    { u: [-257.6, -253.2], w: [70.3, 78.3], y0: 2.6, h: 0.14, tone: "lambdaSlate" },
-    { u: [-257.2, -253.6], w: [70.9, 77.7], y0: 2.74, h: 0.34, tone: "lambdaSlate" },
+    // Courtyard east of the rear mass, Dec 2026 frames IMG_5830-5832 and the verifier court crop:
+    // two plain concrete court levels separated by the continuous brick retaining wall with pale cap,
+    // a black portable hoop unit on the lower court, a second hoop at the upper court, black perimeter
+    // fencing with gate openings, and the long see-through colonnade of light posts under a dark roof.
+    // Lower court, plain concrete, no painted lines.
+    { u: [-268.8, -264.6], w: [66.1, 83.5], h: 0.14, tone: "patio", onGround: true },
+    // Continuous brick retaining wall with pale cap separating the lower and upper courts.
+    { u: [-264.55, -264.0], w: [66.1, 83.5], h: 1.05, tone: "brick", cap: true, capTone: "lambdaStone", onGround: true },
+    // Upper court, plain concrete.
+    { u: [-263.9, -258.3], w: [66.1, 83.5], h: 0.14, tone: "patio", onGround: true },
+    // Black portable hoop unit on the lower court: weighted base, angled black post, white backboard with dark border, rim.
+    { u: [-267.5, -266.9], w: [74.35, 75.05], y0: 0.14, h: 0.55, tone: "iron", onGround: true },
+    { u: [-267.15, -266.95], w: [74.63, 74.77], y0: 0.6, h: 2.6, tone: "iron", onGround: true },
+    { u: [-266.98, -266.86], w: [74.05, 75.35], y0: 2.6, h: 1.0, tone: "white", onGround: true },
+    { u: [-266.99, -266.85], w: [74.0, 75.4], y0: 2.52, h: 0.08, tone: "iron", onGround: true },
+    { u: [-266.99, -266.85], w: [74.0, 75.4], y0: 3.58, h: 0.08, tone: "iron", onGround: true },
+    { u: [-266.9, -266.72], w: [74.55, 74.85], y0: 2.48, h: 0.05, tone: "iron", onGround: true },
+    // Second hoop at the upper court end, black post with white backboard facing down-court.
+    { u: [-259.15, -259.0], w: [74.1, 74.24], y0: 0.14, h: 3.0, tone: "iron", onGround: true },
+    { u: [-259.28, -259.16], w: [73.55, 74.79], y0: 2.7, h: 1.0, tone: "white", onGround: true },
+    { u: [-259.29, -259.15], w: [73.5, 74.84], y0: 2.62, h: 0.08, tone: "iron", onGround: true },
+    { u: [-259.29, -259.15], w: [73.5, 74.84], y0: 3.68, h: 0.08, tone: "iron", onGround: true },
+    // Black metal perimeter fencing along both long court edges, with the gate rhythm of the photos.
+    ...Array.from({ length: 13 }, (_, i): Slab => ({ u: [-268.5 + i * 0.86, -268.42 + i * 0.86], w: [66.28, 66.4], y0: 0.14, h: 1.7, tone: "iron", onGround: true })),
+    { u: [-268.7, -258.2], w: [66.32, 66.4], y0: 1.76, h: 0.05, tone: "iron", onGround: true },
+    ...Array.from({ length: 13 }, (_, i): Slab => ({ u: [-268.5 + i * 0.86, -268.42 + i * 0.86], w: [83.2, 83.32], y0: 0.14, h: 1.7, tone: "iron", onGround: true })),
+    { u: [-268.7, -258.2], w: [83.22, 83.3], y0: 1.76, h: 0.05, tone: "iron", onGround: true },
+    // Long see-through colonnade at the upper court end: repeated light posts, open bays, thin dark roof with fascia.
+    ...Array.from({ length: 8 }, (_, i): Slab => ({ u: [-256.7, -256.45], w: [68.3 + i * 1.85, 68.48 + i * 1.85], y0: 0.14, h: 2.55, tone: "white", onGround: true })),
+    ...Array.from({ length: 8 }, (_, i): Slab => ({ u: [-255.0, -254.75], w: [68.3 + i * 1.85, 68.48 + i * 1.85], y0: 0.14, h: 2.55, tone: "white", onGround: true })),
+    { u: [-257.1, -254.35], w: [67.9, 81.9], y0: 2.69, h: 0.12, tone: "slate" },
+    { u: [-257.16, -254.29], w: [67.84, 81.96], y0: 2.62, h: 0.07, tone: "iron" },
     // small dark exterior sconces verified on the entrance piers
     ...[LAMBDA_NOTCH[0] + 0.35, LAMBDA_WC - 1.1, LAMBDA_WC + 1.1, LAMBDA_NOTCH[1] - 0.35].map((w): Slab => ({ u: [LAMBDA_FRONT - 0.38, LAMBDA_FRONT - 0.28], w: [w - 0.08, w + 0.08], y0: 1.85, h: 0.34, tone: "iron" })),
   ],
