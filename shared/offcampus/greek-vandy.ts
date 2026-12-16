@@ -306,11 +306,11 @@ const KA_STEP = 19;
 const KA_G = 2.7; // grade along the porch front above base (2.8 to 3.1)
 const KA_DECK = KA_G + 0.9; // porch floor about 0.9 m over the walk
 const KA_PORCH_EDGE = KA_FRONT + 2.75;
-const KA_ROOF = "slateBlue" as const;
+const KA_ROOF = "stadiumCharcoal" as const;
 const kaVolume = (v: Volume): Volume => painted({ ...v, facade: "greek_ka_paint", bands: [] });
 const kaWindow = (u: number, w: number, y: number, width: number, height: number, columns = 2, paneRows = 4): FeatureWindow => ({
   u, w, y, width, height, columns, paneRows, trim: 0.07, recessed: 0.12,
-  trimTone: "white", glassTone: "glass", muntinTone: "white", muntinWidth: 0.035,
+  trimTone: "white", glassTone: "towerGlassPale", muntinTone: "white", muntinWidth: 0.035,
 });
 const kaSideWindow = (u: number, w: number, y: number, flip: boolean, width = 0.85, height = 1.65): FeatureWindow => ({
   ...kaWindow(u, w, y, width, height, 2, 3), axis: "w", flip,
@@ -378,16 +378,16 @@ const kaFenceU = (u0: number, u1: number, w: number): Slab[] => {
 const KA: Override = house("greek_ka_paint", {
   grid: 59.4, baseH: 0.5, closedEaves: true,
   volumes: [
-    kaVolume({ u: [-347, -321], w: [14.3, 29.5], eave: 7.05, roof: "gable", ridge: 2.35, ridgeAlong: "u", roofColor: KA_ROOF, roofSoffit: true }),
-    kaVolume({ u: [-325, KA_FRONT], w: [14.3, 29.5], eave: 6.95, roof: "gable", ridge: 2.05, ridgeAlong: "w", roofColor: KA_ROOF, roofSoffit: true }),
-    kaVolume({ u: [-328, -320.5], w: [13.1, 31], eave: 6.95, roof: "hip", ridge: 1.8, roofColor: KA_ROOF, roofSoffit: true }),
-    kaVolume({ u: [-346.5, -339.7], w: [10.9, 14.3], eave: 6.55, roof: "gable", ridge: 1.45, ridgeAlong: "u", roofColor: KA_ROOF, roofSoffit: true }),
-    kaVolume({ u: [-343.5, -332.0], w: [28.65, 30.15], eave: 6.6, roof: "gable", ridge: 1.35, ridgeAlong: "u", roofColor: KA_ROOF, roofSoffit: true }),
-    { u: [KA_FRONT - 0.15, KA_PORCH_EDGE + 0.1], w: [15.1, 28.9], y0: KA_DECK + 2.95, eave: KA_DECK + 3.3, roof: "hip", ridge: 0.55, ridgeAlong: "u", solidWall: "white", roofColor: KA_ROOF, roofSoffit: true },
+    kaVolume({ u: [-347, -321], w: [14.3, 29.5], eave: 7.05, roof: "gable", ridge: 2.35, ridgeAlong: "u", roofColor: KA_ROOF, roofSoffit: true, smoothRoof: true }),
+    kaVolume({ u: [-325, KA_FRONT], w: [14.3, 29.5], eave: 6.95, roof: "gable", ridge: 2.05, ridgeAlong: "w", roofColor: KA_ROOF, roofSoffit: true, smoothRoof: true }),
+    kaVolume({ u: [-328, -320.5], w: [13.1, 31], eave: 6.95, roof: "hip", ridge: 1.8, roofColor: KA_ROOF, roofSoffit: true, smoothRoof: true }),
+    kaVolume({ u: [-346.5, -339.7], w: [10.9, 14.3], eave: 6.55, roof: "gable", ridge: 1.45, ridgeAlong: "u", roofColor: KA_ROOF, roofSoffit: true, smoothRoof: true }),
+    kaVolume({ u: [-343.5, -332.0], w: [28.65, 30.15], eave: 6.6, roof: "gable", ridge: 1.35, ridgeAlong: "u", roofColor: KA_ROOF, roofSoffit: true, smoothRoof: true }),
+    { u: [KA_FRONT - 0.15, KA_PORCH_EDGE + 0.1], w: [15.1, 28.9], y0: KA_DECK + 2.95, eave: KA_DECK + 3.3, roof: "hip", ridge: 0.55, ridgeAlong: "u", solidWall: "white", roofColor: KA_ROOF, roofSoffit: true, smoothRoof: true },
   ],
   porticos: [
-    { u: KA_FRONT, w: 22, width: 14.4, depth: 2.75, base: KA_DECK, eave: KA_DECK + 3.2, ridge: 0, columns: 8, entablature: 0.38, shaftRadius: 0.20, cornice: true, entablatureTone: "white" },
-    { u: KA_FRONT, w: KA_STEP, width: 5.4, depth: 3.25, base: KA_DECK, eave: KA_DECK + 3.2, ridge: 0.9, columns: 2, entablature: 0.38, shaftRadius: 0.23, cornice: true, roofColor: KA_ROOF, gableTone: "white", entablatureTone: "white" },
+    { u: KA_FRONT, w: 22, width: 14.4, depth: 2.75, base: KA_DECK, eave: KA_DECK + 3.2, ridge: 0, columns: 8, entablature: 0.32, shaftRadius: 0.16, cornice: true, entablatureTone: "white" },
+    { u: KA_FRONT, w: KA_STEP, width: 5.4, depth: 3.25, base: KA_DECK, eave: KA_DECK + 3.2, ridge: 0.9, columns: 2, entablature: 0.32, shaftRadius: 0.23, cornice: true, roofColor: KA_ROOF, gableTone: "white", entablatureTone: "white" },
   ],
   featureWindows: [
     kaWindow(KA_FRONT, 16.15, KA_DECK + 0.32, 1.0, 2.05, 2, 4),
@@ -426,10 +426,10 @@ const KA: Override = house("greek_ka_paint", {
     { u: [-347.04, -346.96], w: [14.4, 29.4], y0: 3.52, h: 0.11, tone: "white" },
     { u: [-346.8, -321.0], w: [29.46, 29.56], y0: 3.52, h: 0.11, tone: "white" },
     { u: [-346.8, -321.0], w: [14.24, 14.34], y0: 3.52, h: 0.11, tone: "white" },
-    { u: [KA_FRONT, KA_PORCH_EDGE], w: [15.25, KA_STEP - 1.7], y0: KA_G, h: KA_DECK - KA_G, tone: "white", foundation: true },
-    { u: [KA_FRONT, KA_PORCH_EDGE], w: [KA_STEP + 1.7, 28.75], y0: KA_G, h: KA_DECK - KA_G, tone: "white", foundation: true },
-    { u: [KA_FRONT, KA_PORCH_EDGE], w: [15.08, 15.25], y0: KA_G, h: KA_DECK - KA_G, tone: "white", foundation: true },
-    { u: [KA_FRONT, KA_PORCH_EDGE], w: [28.75, 28.92], y0: KA_G, h: KA_DECK - KA_G, tone: "white", foundation: true },
+    { u: [KA_FRONT, KA_PORCH_EDGE], w: [15.25, KA_STEP - 1.7], y0: KA_G, h: KA_DECK - KA_G, tone: "towerConcrete", foundation: true },
+    { u: [KA_FRONT, KA_PORCH_EDGE], w: [KA_STEP + 1.7, 28.75], y0: KA_G, h: KA_DECK - KA_G, tone: "towerConcrete", foundation: true },
+    { u: [KA_FRONT, KA_PORCH_EDGE], w: [15.08, 15.25], y0: KA_G, h: KA_DECK - KA_G, tone: "towerConcrete", foundation: true },
+    { u: [KA_FRONT, KA_PORCH_EDGE], w: [28.75, 28.92], y0: KA_G, h: KA_DECK - KA_G, tone: "towerConcrete", foundation: true },
     ...kaRailRun(15.35, KA_STEP - 1.75),
     ...kaRailRun(KA_STEP + 1.75, 28.65),
     ...kaRailSide(15.22),
@@ -442,7 +442,7 @@ const KA: Override = house("greek_ka_paint", {
     { u: [-322.32, -321.23], w: [15.13, 16.02], y0: 9.62, h: 0.18, tone: "stone" },
     // Tall front-yard flagpole and restrained low-poly American flag near the entry axis.
     { u: [-311.56, -311.51], w: [18.98, 19.03], y0: KA_G, h: 8.7, tone: "white" },
-    ...[0, 2, 4].map((i): Slab => ({ u: [-311.51, -311.46], w: [19.03, 20.28], y0: KA_G + 6.92 + i * 0.22, h: 0.12, tone: "door" })),
+    ...[0, 2, 4].map((i): Slab => ({ u: [-311.51, -311.46], w: [19.03, 20.28], y0: KA_G + 6.92 + i * 0.22, h: 0.12, tone: "brick" })),
     ...[1, 3, 5].map((i): Slab => ({ u: [-311.51, -311.46], w: [19.03, 20.28], y0: KA_G + 6.92 + i * 0.22, h: 0.12, tone: "white" })),
     { u: [-311.515, -311.455], w: [19.03, 19.58], y0: KA_G + 7.58, h: 0.56, tone: "signBlue" },
     // Rear black metal courtyard fence, with the central gate bay left open.
@@ -462,7 +462,7 @@ const KA: Override = house("greek_ka_paint", {
   ramps: [{ u: [-335.5, -316.8], w: [29.9, 31.25], y: [2.05, KA_DECK], rails: true, railTone: "fenceWeathered", railBalusters: true, tone: "fenceWeathered", canopyThickness: 0.18 }],
   doors: [{ u: KA_FRONT, w: KA_STEP, y: KA_DECK, width: 1.45, height: 2.25, glazed: true, storefront: "ivory", dividedLights: true, sidelightWidth: 0.32, paleGlass: true, paint: "navy" }],
   signs: [
-    { u: KA_PORCH_EDGE + 0.035, w: KA_STEP + 0.25, y0: KA_DECK + 2.73, width: 5.15, height: 0.32, text: "KAPPA ALPHA ORDER", bg: "transparent", fg: "#34342f", fontScale: 0.72, transparent: true },
+    { u: KA_FRONT + 3.285, w: KA_STEP + 0.25, y0: KA_DECK + 2.73, width: 5.15, height: 0.32, text: "KAPPA ALPHA ORDER", bg: "transparent", fg: "#34342f", fontScale: 0.72, transparent: true },
     { u: KA_FRONT + 0.04, w: KA_STEP - 1.05, y0: KA_DECK + 1.15, width: 0.68, height: 0.18, text: "2400D", bg: "transparent", fg: "#34342f", fontScale: 0.72, transparent: true },
   ],
 });
