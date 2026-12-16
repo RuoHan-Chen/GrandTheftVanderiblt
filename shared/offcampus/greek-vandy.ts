@@ -289,7 +289,7 @@ const thetaMegaPanel = (w: number, y0: number, h: number, width = 0.46): Slab =>
 });
 const thetaMegaCornice = (): Slab[] => {
   const runs: Slab[] = [];
-  const frontFaces: [number, number][] = [[7.06, 0.18], [7.34, 0.17], [7.62, 0.22]];
+  const frontFaces: [number, number][] = [[7.06, 0.18], [7.34, 0.17], [7.62, 0.28]];
   for (const [y, h] of frontFaces) {
     runs.push(
       { u: [TH_FRONT - 0.13, TH_FRONT + 0.02], w: [29.52, 50.0], y0: y, h, tone: "white" },
@@ -307,6 +307,31 @@ const thetaMegaShrubRun = (start: number, count: number, seed: number) => Array.
   seed: 640 + seed * 53 + i * 19,
   turn: (i % 5) * 3 - 6,
 }));
+const thetaMegaSlimBalconyRail = (w0: number, w1: number): Slab[] => thetaBalconyRail(w0, w1).flatMap((slab, index): Slab[] => {
+  const uc = (slab.u[0] + slab.u[1]) / 2, wc = (slab.w[0] + slab.w[1]) / 2;
+  if (index < 2) return [{ ...slab, u: [uc - 0.026, uc + 0.026], h: Math.min(slab.h, 0.07) }];
+  if ((index - 2) % 2 === 1) return [];
+  return [{ ...slab, u: [uc - 0.014, uc + 0.014], w: [wc - 0.014, wc + 0.014] }];
+});
+const thetaMegaSlimBalconySide = (w: number): Slab[] => thetaBalconySide(w).map((slab, index): Slab => {
+  const uc = (slab.u[0] + slab.u[1]) / 2, wc = (slab.w[0] + slab.w[1]) / 2;
+  const thickness = index < 2 ? 0.024 : 0.014;
+  return { ...slab, u: [uc - Math.min(thickness, (slab.u[1] - slab.u[0]) / 2), uc + Math.min(thickness, (slab.u[1] - slab.u[0]) / 2)], w: [wc - Math.min(thickness, (slab.w[1] - slab.w[0]) / 2), wc + Math.min(thickness, (slab.w[1] - slab.w[0]) / 2)], h: index < 2 ? Math.min(slab.h, 0.07) : slab.h };
+});
+const thetaMegaReliefFretRun = (w0: number, w1: number): Slab[] => thetaFretRun(w0, w1).map((slab): Slab => ({ ...slab, tone: "brickBuff" }));
+const thetaMegaDoorPanel = (w: number, y: number, width: number, height: number): Slab[] => {
+  const face: [number, number] = [TH_FRONT - 0.135, TH_FRONT - 0.09];
+  return [
+    { u: face, w: [w - width / 2, w + width / 2], y0: y, h: 0.032, tone: "woodOrange" },
+    { u: face, w: [w - width / 2, w + width / 2], y0: y + height - 0.032, h: 0.032, tone: "woodOrange" },
+    { u: face, w: [w - width / 2, w - width / 2 + 0.032], y0: y, h: height, tone: "woodOrange" },
+    { u: face, w: [w + width / 2 - 0.032, w + width / 2], y0: y, h: height, tone: "woodOrange" },
+  ];
+};
+const thetaMegaDoorPanels = (): Slab[] => [39.43, 40.17].flatMap((w) => [
+  ...thetaMegaDoorPanel(w, thetaMegaDeck + 0.28, 0.43, 0.68),
+  ...thetaMegaDoorPanel(w, thetaMegaDeck + 1.12, 0.43, 0.68),
+]);
 const thetaMegaRearRail = (u0: number, u1: number, w0: number, w1: number, y: number): Slab[] => [
   { u: [u0, u1], w: [w0, w1], y0: y + 0.82, h: 0.055, tone: "iron" },
   { u: [u0, u1], w: [w0, w1], y0: y + 0.15, h: 0.04, tone: "iron" },
@@ -314,52 +339,58 @@ const thetaMegaRearRail = (u0: number, u1: number, w0: number, w1: number, y: nu
 const THETA: Override = house("brick_theta", {
   grid: 58.8, baseH: 0.25,
   volumes: [
-    thetaVolume({ u: [TH_FRONT, thetaMegaRear], w: [29.6, 49.9], eave: 7.9, roof: "hip", ridge: 2.2, ridgeAlong: "u", roofColor: "bronze", roofSoffit: true }),
+    { ...thetaVolume({ u: [TH_FRONT, thetaMegaRear], w: [29.6, 49.9], eave: 7.9, roof: "hip", ridge: 2.2, ridgeAlong: "u", roofColor: "bronze", roofSoffit: true }), facade: "brick_nphc_buff" },
   ],
-  roofPatches: [{ points: [[-274.6, 35.0], [-263.7, 35.0], [-263.7, 44.5], [-274.6, 44.5]], y: 10.12, tone: "thetaRoofDark" }],
+  roofPatches: [{ points: [[-272.8, 36.5], [-265.4, 36.5], [-265.4, 43.2], [-272.8, 43.2]], y: 10.08, tone: "deck" }],
   porticos: [{ u: TH_FRONT, w: TH_STEP, flip: true, width: 7.9, depth: thetaMegaPorchDepth, base: thetaMegaDeck, eave: thetaMegaBalcony - 0.02, ridge: 0, columns: 2, entablature: 0.55, shaftRadius: 0.21, cornice: true }],
   featureWindows: [
-    thetaMegaFrontWindow(32.9, 0.88, 1.85, 2.42, 3, 5, 0.78),
-    thetaMegaFrontWindow(46.7, 0.88, 1.85, 2.42, 3, 5, 0.78),
-    thetaMegaFrontWindow(32.9, 4.66, 1.8, 1.68, 4, 3),
-    thetaMegaFrontWindow(46.7, 4.66, 1.8, 1.68, 4, 3),
-    thetaMegaFrontWindow(TH_DOOR, 4.42, 1.65, 2.02, 2, 4, 0.76),
+    thetaMegaFrontWindow(32.9, 0.82, 2.08, 2.52, 3, 5, 0.78),
+    thetaMegaFrontWindow(46.7, 0.82, 2.08, 2.52, 3, 5, 0.78),
+    thetaMegaFrontWindow(32.9, 4.42, 1.9, 2.32, 4, 4),
+    thetaMegaFrontWindow(46.7, 4.42, 1.9, 2.32, 4, 4),
+    thetaMegaFrontWindow(TH_DOOR, 4.38, 1.7, 2.18, 2, 4, 0.76),
     ...[-276.2, -268.4, -261.4].flatMap((u, i): FeatureWindow[] => [
-      thetaMegaSideWindow(u, 49.9, 0.86, i === 1 ? 1.8 : 1.35, i === 0 ? 2.35 : 1.85, false, i === 1 ? 3 : 2, i === 0 ? 5 : 4),
-      thetaMegaSideWindow(u, 49.9, 4.7, i === 1 ? 1.45 : 1.1, 1.55, false, 2, 3),
-      thetaMegaSideWindow(u, 29.6, 0.86, i === 1 ? 1.8 : 1.35, i === 0 ? 2.35 : 1.85, true, i === 1 ? 3 : 2, i === 0 ? 5 : 4),
-      thetaMegaSideWindow(u, 29.6, 4.7, i === 1 ? 1.45 : 1.1, 1.55, true, 2, 3),
+      thetaMegaSideWindow(u, 49.9, 0.86, i === 1 ? 2.0 : 1.5, i === 0 ? 2.45 : 2.0, false, i === 1 ? 3 : 2, i === 0 ? 5 : 4),
+      thetaMegaSideWindow(u, 49.9, 4.7, i === 1 ? 1.65 : 1.25, 1.8, false, 2, 3),
+      thetaMegaSideWindow(u, 29.6, 0.86, i === 1 ? 2.0 : 1.5, i === 0 ? 2.45 : 2.0, true, i === 1 ? 3 : 2, i === 0 ? 5 : 4),
+      thetaMegaSideWindow(u, 29.6, 4.7, i === 1 ? 1.65 : 1.25, 1.8, true, 2, 3),
     ]),
     thetaMegaRearWindow(47.4, 0.92, 1.1, 1.55),
     thetaMegaRearWindow(47.4, 4.72, 1.05, 1.45),
     thetaMegaRearWindow(41.2, 0.92, 1.1, 1.55),
   ],
   doors: [
-    { u: TH_FRONT, w: TH_DOOR, y: thetaMegaDeck, width: 1.48, height: 2.2, flip: true, wood: true },
+    { u: TH_FRONT, w: TH_DOOR, y: thetaMegaDeck, width: 1.52, height: 2.08, flip: true, wood: true },
     { u: thetaMegaRear, w: 33.5, y: 0.18, width: 1.28, height: 2.15, wood: true },
   ],
-  walks: [{ points: [[-292.45, 36.2], [-291.3, 36.15], [-290.1, 36.1], [-288.9, 36.05], [-287.7, 35.98], [-286.4, 35.9], [-285.1, 35.82], [-283.8, 35.74], [-282.7, 35.65], [thetaMegaTerraceEdge - 0.15, 35.55]], width: 1.7, tone: "sidewalk" }],
+  walks: [{ points: [[-292.45, 36.2], [-291.1, 36.0], [-289.7, 36.15], [-288.2, 36.75], [-286.7, 37.8], [-285.2, 39.35], [-283.9, 41.25], [-282.95, 43.15], [thetaMegaTerraceEdge - 0.15, 44.35]], width: 1.7, tone: "sidewalk" }],
   groundPaint: [
     { tone: "mulch", layer: 0, points: [[thetaMegaTerraceEdge - 0.15, 29.4], [thetaMegaTerraceEdge - 1.35, 29.4], [thetaMegaTerraceEdge - 1.35, 49.8], [thetaMegaTerraceEdge - 0.15, 49.8]] },
     { tone: "lawn", layer: 0, points: [[-287.2, 29.2], [thetaMegaTerraceEdge - 1.3, 29.2], [thetaMegaTerraceEdge - 1.3, 38.0], [-287.2, 38.0]] },
     { tone: "lawn", layer: 0, points: [[-287.2, 41.7], [thetaMegaTerraceEdge - 1.3, 41.7], [thetaMegaTerraceEdge - 1.3, 50.2], [-287.2, 50.2]] },
   ],
   stairs: [
-    { u: thetaMegaTerraceEdge, w: 35.15, width: 1.45, flip: true, y0: 0, rise: thetaMegaDeck, light: true, rails: true, railTone: "iron", railBalusters: true, risers: 5, bare: true },
-    { u: thetaMegaTerraceEdge, w: 44.65, width: 1.45, flip: true, y0: 0, rise: thetaMegaDeck, light: true, rails: true, railTone: "iron", railBalusters: true, risers: 5, bare: true },
+    { u: thetaMegaTerraceEdge, w: 44.65, width: 1.45, flip: true, y0: 0, rise: thetaMegaDeck, tone: "paving", rails: true, railTone: "iron", railBalusters: true, risers: 5, bare: true },
     { u: -292.6, w: 36.2, width: 3.0, flip: true, rise: 0.9, tone: "paving", risers: 6, follow: [-294.0, 36.2], bare: true },
     { u: -256.65, w: 31.05, width: 1.15, axis: "w", y0: 0.18, rise: 3.15, tone: "iron", rails: true, railTone: "iron", railBalusters: true, risers: 16, tread: 0.24, bare: true },
   ],
+  patioTables: [
+    { u: -280.85, w: 46.25, y: thetaMegaDeck, tone: "iron" },
+    { u: -280.75, w: 33.0, y: thetaMegaDeck, tone: "iron" },
+  ],
+  umbrellas: [{ u: -281.05, w: 48.0 }],
+  umbrellaY: thetaMegaDeck,
+  umbrellaTone: "stadiumCharcoal",
   signs: [
     { u: thetaMegaPorchEdge - 0.12, w: TH_DOOR, y0: thetaMegaBalcony - 0.48, width: 5.15, height: 0.34, flip: true, text: "KAPPA ALPHA THETA", bg: "transparent", fg: "#26332d", fontScale: 0.92 },
     { u: thetaMegaPorchEdge - 0.13, w: TH_DOOR, y0: thetaMegaBalcony - 0.78, width: 0.82, height: 0.18, flip: true, text: "2308C", bg: "transparent", fg: "#26332d", fontScale: 0.78 },
   ],
   slabs: [
     { u: [thetaMegaTerraceEdge, TH_FRONT + 0.02], w: [29.85, 49.75], y0: thetaMegaDeck - 0.14, h: 0.14, tone: "paving", facadeGrade: true },
-    { u: [thetaMegaTerraceEdge - 0.12, thetaMegaTerraceEdge + 0.03], w: [29.9, 49.7], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
-    { u: [thetaMegaTerraceEdge - 0.18, thetaMegaTerraceEdge + 0.07], w: [29.85, 49.75], y0: thetaMegaDeck - 0.06, h: 0.1, tone: "paving" },
-    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [29.72, 29.9], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
-    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [49.7, 49.88], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
+    { u: [thetaMegaTerraceEdge - 0.12, thetaMegaTerraceEdge + 0.03], w: [29.9, 49.7], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_nphc_buff" },
+    { u: [thetaMegaTerraceEdge - 0.18, thetaMegaTerraceEdge + 0.07], w: [29.85, 49.75], y0: thetaMegaDeck - 0.06, h: 0.14, tone: "stone" },
+    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [29.72, 29.9], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_nphc_buff" },
+    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [49.7, 49.88], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_nphc_buff" },
     ...[32.2, 39.8, 47.4].flatMap((w): Slab[] => [
       { u: [thetaMegaTerraceEdge - 0.155, thetaMegaTerraceEdge - 0.105], w: [w - 0.18, w + 0.18], y0: 0.23, h: 0.16, tone: "iron" },
     ]),
@@ -371,28 +402,36 @@ const THETA: Override = house("brick_theta", {
       { u: [TH_FRONT - 1.6, TH_FRONT - 1.27], w: [w - 0.2, w + 0.2], y0: thetaMegaDeck, h: 0.12, tone: "white" },
       { u: [TH_FRONT - 1.6, TH_FRONT - 1.27], w: [w - 0.2, w + 0.2], y0: thetaMegaBalcony - 0.54, h: 0.12, tone: "white" },
     ]),
-    ...thetaBalconyRail(35.95, 43.65),
-    ...thetaBalconySide(35.9),
-    ...thetaBalconySide(43.7),
-    ...thetaMegaRailFront(30.0, 34.35),
+    ...thetaMegaSlimBalconyRail(35.95, 43.65),
+    ...thetaMegaSlimBalconySide(35.9),
+    ...thetaMegaSlimBalconySide(43.7),
+    ...thetaMegaRailFront(30.0, 35.95),
     ...thetaFrontRail(35.95, 43.85),
     ...thetaMegaRailFront(45.45, 49.6),
     ...thetaMegaRailSide(29.98, thetaMegaTerraceEdge, TH_FRONT - 0.05),
     ...thetaMegaRailSide(49.62, thetaMegaTerraceEdge, TH_FRONT - 0.05),
-    ...thetaFretRun(30.15, 35.95),
-    ...thetaFretRun(43.65, 49.45),
+    { u: [TH_FRONT - 0.072, TH_FRONT - 0.025], w: [30.1, 35.98], y0: 3.38, h: 0.45, tone: "brickBuff" },
+    { u: [TH_FRONT - 0.076, TH_FRONT - 0.028], w: [30.1, 35.98], y0: 3.37, h: 0.045, tone: "thetaBrickDark" },
+    { u: [TH_FRONT - 0.076, TH_FRONT - 0.028], w: [30.1, 35.98], y0: 3.8, h: 0.045, tone: "thetaBrickDark" },
+    ...thetaMegaReliefFretRun(30.15, 35.95),
+    { u: [TH_FRONT - 0.072, TH_FRONT - 0.025], w: [43.62, 49.5], y0: 3.38, h: 0.45, tone: "brickBuff" },
+    { u: [TH_FRONT - 0.076, TH_FRONT - 0.028], w: [43.62, 49.5], y0: 3.37, h: 0.045, tone: "thetaBrickDark" },
+    { u: [TH_FRONT - 0.076, TH_FRONT - 0.028], w: [43.62, 49.5], y0: 3.8, h: 0.045, tone: "thetaBrickDark" },
+    ...thetaMegaReliefFretRun(43.65, 49.45),
     ...thetaMegaCornice(),
     thetaMegaPanel(31.55, 0.86, 2.5),
     thetaMegaPanel(34.25, 0.86, 2.5),
     thetaMegaPanel(45.35, 0.86, 2.5),
     thetaMegaPanel(48.05, 0.86, 2.5),
     ...thetaSidelight(38.18),
-    { u: [TH_FRONT - 0.105, TH_FRONT - 0.04], w: [39.02, 40.58], y0: thetaMegaDeck + 2.24, h: 0.5, tone: "warmGlass" },
-    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [38.96, 40.64], y0: thetaMegaDeck + 2.18, h: 0.06, tone: "white" },
-    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [38.96, 40.64], y0: thetaMegaDeck + 2.72, h: 0.06, tone: "white" },
-    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [39.78, 39.82], y0: thetaMegaDeck + 2.24, h: 0.48, tone: "white" },
-    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [39.02, 39.06], y0: thetaMegaDeck + 2.24, h: 0.5, tone: "white" },
-    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [40.54, 40.58], y0: thetaMegaDeck + 2.24, h: 0.5, tone: "white" },
+    ...thetaMegaDoorPanels(),
+    { u: [TH_FRONT - 0.14, TH_FRONT - 0.09], w: [TH_DOOR - 0.018, TH_DOOR + 0.018], y0: thetaMegaDeck + 0.08, h: 1.95, tone: "iron" },
+    { u: [TH_FRONT - 0.105, TH_FRONT - 0.04], w: [39.02, 40.58], y0: thetaMegaDeck + 2.12, h: 0.42, tone: "warmGlass" },
+    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [38.96, 40.64], y0: thetaMegaDeck + 2.06, h: 0.06, tone: "white" },
+    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [38.96, 40.64], y0: thetaMegaDeck + 2.52, h: 0.06, tone: "white" },
+    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [39.78, 39.82], y0: thetaMegaDeck + 2.12, h: 0.4, tone: "white" },
+    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [39.02, 39.06], y0: thetaMegaDeck + 2.12, h: 0.42, tone: "white" },
+    { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [40.54, 40.58], y0: thetaMegaDeck + 2.12, h: 0.42, tone: "white" },
     { u: [thetaMegaRear - 0.09, thetaMegaRear - 0.02], w: [30.5, 36.5], y0: 0.15, h: 6.45, tone: "iron" },
     { u: [thetaMegaRear, thetaMegaRearEdge], w: [30.0, 37.0], y0: 0.02, h: 0.14, tone: "patio", facadeGrade: true },
     { u: [thetaMegaRearEdge - 0.2, thetaMegaRearEdge + 0.12], w: [30.25, 30.82], y0: 0, h: 6.9, tone: "white" },
