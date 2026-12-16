@@ -311,7 +311,7 @@ const thetaMegaShrubRun = (start: number, count: number, seed: number) => Array.
 }));
 const thetaMegaBaluster = (u: number, w: number): Slab[] => [
   { u: [u - 0.012, u + 0.012], w: [w - 0.012, w + 0.012], y0: TH_BALCONY + 0.17, h: 0.18, tone: "white" },
-  { u: [u - 0.04, u + 0.04], w: [w - 0.038, w + 0.038], y0: TH_BALCONY + 0.31, h: 0.28, tone: "white" },
+  { u: [u - 0.032, u + 0.032], w: [w - 0.031, w + 0.031], y0: TH_BALCONY + 0.31, h: 0.28, tone: "white" },
   { u: [u - 0.011, u + 0.011], w: [w - 0.011, w + 0.011], y0: TH_BALCONY + 0.55, h: 0.28, tone: "white" },
 ];
 const thetaMegaSlimBalconyRail = (w0: number, w1: number): Slab[] => {
@@ -321,7 +321,7 @@ const thetaMegaSlimBalconyRail = (w0: number, w1: number): Slab[] => {
     { ...source[0]!, u: [edge - 0.027, edge + 0.027], h: 0.07 },
     { ...source[1]!, u: [edge - 0.025, edge + 0.025], h: 0.06 },
   ];
-  const count = Math.max(1, Math.round((w1 - w0) / 0.32));
+  const count = Math.max(1, Math.round((w1 - w0) / 0.42));
   for (let i = 1; i < count; i++) pieces.push(...thetaMegaBaluster(edge, w0 + (w1 - w0) * i / count));
   return pieces;
 };
@@ -377,13 +377,13 @@ const THETA: Override = house("brick_theta", {
     ] as [number, number][][]).map((points) => ({ points: points as [number, number][], y: 10.09, tone: "thetaRoofDark" as const })),
   ],
   porticos: [{ u: TH_FRONT, w: thetaMegaPorticoCenter, flip: true, width: 6.8, depth: thetaMegaPorchDepth, base: thetaMegaDeck, eave: thetaMegaBalcony - 0.02, ridge: 0, columns: 0, entablature: 0.45, cornice: true }],
-  classicalColumns: [38.85, 44.35].map((w) => ({ u: TH_FRONT - thetaMegaPorchDepth + 0.65, w, base: thetaMegaDeck, height: 2.66, radius: 0.24, tone: "white" as const, capitalTone: "white" as const })),
+  classicalColumns: [38.85, 44.35].map((w) => ({ u: TH_FRONT - thetaMegaPorchDepth + 0.65, w, base: thetaMegaDeck, height: 2.66, radius: 0.21, tone: "white" as const, capitalTone: "white" as const })),
   featureWindows: [
-    thetaMegaFrontWindow(32.4, 0.82, 2.0, 2.55, 3, 5, 0.78),
-    thetaMegaFrontWindow(47.6, 0.82, 2.0, 2.55, 3, 5, 0.78),
-    thetaMegaFrontWindow(32.4, 4.4, 1.9, 2.48, 4, 4),
-    thetaMegaFrontWindow(47.6, 4.4, 1.9, 2.48, 4, 4),
-    thetaMegaFrontWindow(thetaMegaEntry, 4.42, 1.55, 2.26, 2, 4, 0.76),
+    thetaMegaFrontWindow(32.4, 0.82, 2.55, 2.48, 4, 5, 0.78),
+    thetaMegaFrontWindow(47.6, 0.82, 2.55, 2.48, 4, 5, 0.78),
+    thetaMegaFrontWindow(32.4, 4.4, 2.35, 2.38, 4, 4),
+    thetaMegaFrontWindow(47.6, 4.4, 2.35, 2.38, 4, 4),
+    thetaMegaFrontWindow(thetaMegaEntry, 4.42, 1.8, 2.26, 3, 4, 0.76),
     ...[-276.2, -268.4, -261.4].flatMap((u, i): FeatureWindow[] => [
       thetaMegaSideWindow(u, 49.9, 0.86, i === 1 ? 2.0 : 1.5, i === 0 ? 2.45 : 2.0, false, i === 1 ? 3 : 2, i === 0 ? 5 : 4),
       thetaMegaSideWindow(u, 49.9, 4.7, i === 1 ? 1.65 : 1.25, 1.8, false, 2, 3),
@@ -413,6 +413,9 @@ const THETA: Override = house("brick_theta", {
     { u: -280.85, w: 46.25, y: thetaMegaDeck, tone: "iron" },
     { u: -280.75, w: 33.0, y: thetaMegaDeck, tone: "iron" },
   ],
+  umbrellas: [{ u: -280.85, w: 46.25 }],
+  umbrellaY: thetaMegaDeck,
+  umbrellaTone: "stadiumCharcoal",
   signs: [
     { u: thetaMegaPorchEdge - 0.12, w: thetaMegaEntry, y0: thetaMegaBalcony - 0.48, width: 4.7, height: 0.34, flip: true, text: "KAPPA ALPHA THETA", bg: "transparent", fg: "#26332d", fontScale: 0.92 },
     { u: thetaMegaPorchEdge - 0.13, w: thetaMegaEntry, y0: thetaMegaBalcony - 0.78, width: 0.82, height: 0.18, flip: true, text: "2308C", bg: "transparent", fg: "#26332d", fontScale: 0.78 },
@@ -462,11 +465,6 @@ const THETA: Override = house("brick_theta", {
     ...thetaSidelight(39.98),
     ...thetaMegaDoorPanels(),
     { u: [TH_FRONT - 0.14, TH_FRONT - 0.09], w: [thetaMegaEntry - 0.018, thetaMegaEntry + 0.018], y0: thetaMegaDeck + 0.08, h: 1.95, tone: "iron" },
-    { u: [-280.82, -280.76], w: [46.27, 46.33], y0: thetaMegaDeck, h: 1.98, tone: "iron" },
-    { u: [-281.75, -279.81], w: [45.33, 47.27], y0: thetaMegaDeck + 1.76, h: 0.05, tone: "stadiumCharcoal" },
-    { u: [-281.52, -280.04], w: [45.55, 47.05], y0: thetaMegaDeck + 1.9, h: 0.06, tone: "stadiumCharcoal" },
-    { u: [-281.29, -280.27], w: [45.77, 46.83], y0: thetaMegaDeck + 2.04, h: 0.06, tone: "stadiumCharcoal" },
-    { u: [-281.05, -280.51], w: [46.02, 46.58], y0: thetaMegaDeck + 2.18, h: 0.06, tone: "stadiumCharcoal" },
     { u: [TH_FRONT - 0.105, TH_FRONT - 0.04], w: [40.82, 42.38], y0: thetaMegaDeck + 2.12, h: 0.42, tone: "warmGlass" },
     { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [40.76, 42.44], y0: thetaMegaDeck + 2.06, h: 0.06, tone: "white" },
     { u: [TH_FRONT - 0.115, TH_FRONT - 0.035], w: [40.76, 42.44], y0: thetaMegaDeck + 2.52, h: 0.06, tone: "white" },
