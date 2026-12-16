@@ -95,7 +95,7 @@ const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): S
 };
 
 const betaMegaPier = (u: number, w: number): Slab[] => [
-  { u: [u - 0.27, u + 0.27], w: [w - 0.27, w + 0.27], y0: 0.08, h: 3.08, tone: "lambdaBrick" },
+  { u: [u - 0.27, u + 0.27], w: [w - 0.27, w + 0.27], y0: 0.08, h: 3.08, tone: "brick" },
   { u: [u - 0.31, u + 0.31], w: [w - 0.31, w + 0.31], y0: 0.02, h: 0.18, tone: "stone" },
 ];
 
@@ -115,7 +115,7 @@ const betaMegaTerraceWall = (cu: number, cw: number, radius: number, a0: number,
   return points.slice(1).map(([bu, bw], i): Slab => {
     const [au, aw] = points[i]!;
     const u = (au + bu) / 2, w = (aw + bw) / 2, half = Math.hypot(bu - au, bw - aw) / 2 + 0.08;
-    return { u: [u - half, u + half], w: [w - 0.11, w + 0.11], h: 0.58, turn: Math.atan2(bw - aw, bu - au) * 180 / Math.PI, tone: "cobble2", cap: true, capTone: "limestone", ashlar: true, onGround: true };
+    return { u: [u - half, u + half], w: [w - 0.11, w + 0.11], h: 0.40, turn: Math.atan2(bw - aw, bu - au) * 180 / Math.PI, tone: "cobble2", cap: true, capTone: "limestone", ashlar: true, onGround: true };
   });
 };
 
@@ -282,6 +282,10 @@ const BETA: Override = house(58.6, {
     { u: [-270.22, -260.28], w: [110.36, 112.78], y0: 3.11, h: 0.11, tone: "lambdaSlate" },
     { u: [-270.18, -270.04], w: [110.42, 112.72], y0: 3.15, h: 0.095, tone: "white" },
     { u: [-260.50, -260.36], w: [110.42, 112.72], y0: 3.15, h: 0.095, tone: "white" },
+    { u: [-270.04, -269.94], w: [110.55, 112.50], y0: 0.38, h: 2.62, tone: "lambdaBrick" },
+    { u: [-260.62, -260.52], w: [110.55, 112.50], y0: 0.38, h: 2.62, tone: "lambdaBrick" },
+    { u: [-269.95, -267.42], w: [110.52, 110.59], y0: 0.38, h: 2.55, tone: "lambdaBrick" },
+    { u: [-267.42, -264.20], w: [110.51, 110.57], y0: 2.50, h: 0.42, tone: "lambdaBrick" },
     // Dark solid timber double door, centre stile, panel lines and narrow side glazing.
     { u: [-266.73, -265.84], w: [110.54, 110.63], y0: BETA_PORCH_FLOOR, h: 2.05, tone: "woodOrange" },
     { u: [-265.76, -264.87], w: [110.54, 110.63], y0: BETA_PORCH_FLOOR, h: 2.05, tone: "woodOrange" },
@@ -294,9 +298,9 @@ const BETA: Override = house(58.6, {
     { u: [-264.74, -264.32], w: [110.53, 110.64], y0: BETA_PORCH_FLOOR + 0.12, h: 1.78, tone: "towerGlass" },
     // Thin black handrails flanking the shallow porch step.
     ...[-267.55, -264.05].flatMap((u): Slab[] => [
-      { u: [u - 0.025, u + 0.025], w: [111.10, 112.40], y0: 0.92, h: 0.035, tone: "iron" },
-      betaPost(u, 111.18, 0.78, 0.035, "iron", 0.28),
-      betaPost(u, 112.28, 0.78, 0.035, "iron", 0.28),
+      { u: [u - 0.025, u + 0.025], w: [111.10, 112.48], y0: 0.98, h: 0.055, tone: "iron" },
+      betaPost(u, 111.18, 0.88, 0.048, "iron", 0.28),
+      betaPost(u, 112.28, 0.88, 0.048, "iron", 0.28),
     ]),
     // Dark timber benches below the large front window groups.
     ...betaMegaBench(-262.15, 110.64, 2.35),
@@ -308,11 +312,11 @@ const BETA: Override = house(58.6, {
     // Small black wall pack over the blank street gable letters.
     { u: [-275.55, -275.15], w: [112.37, 112.52], y0: 2.98, h: 0.16, tone: "iron" },
     // Simplified colorful shield crest below the applied letters.
-    { u: [-274.92, -274.38], w: [112.39, 112.49], y0: 1.24, h: 0.68, tone: "white" },
-    { u: [-274.92, -274.74], w: [112.40, 112.50], y0: 1.24, h: 0.68, tone: "brickDeep" },
-    { u: [-274.56, -274.38], w: [112.40, 112.50], y0: 1.24, h: 0.68, tone: "brickDeep" },
-    { u: [-274.83, -274.47], w: [112.41, 112.51], y0: 1.48, h: 0.16, tone: "signBlue" },
-    { u: [-274.80, -274.50], w: [112.41, 112.51], y0: 1.94, h: 0.18, tone: "bronze" },
+    { u: [-275.02, -274.30], w: [112.39, 112.50], y0: 1.18, h: 0.78, tone: "white" },
+    { u: [-275.02, -274.78], w: [112.40, 112.51], y0: 1.18, h: 0.78, tone: "brickDeep" },
+    { u: [-274.54, -274.30], w: [112.40, 112.51], y0: 1.18, h: 0.78, tone: "brickDeep" },
+    { u: [-274.89, -274.43], w: [112.41, 112.52], y0: 1.48, h: 0.20, tone: "signBlue" },
+    { u: [-274.86, -274.46], w: [112.41, 112.52], y0: 1.98, h: 0.20, tone: "bronze" },
     // Small masonry chimney and modest roof vents visible over the rear and east roof planes.
     { u: [-252.3, -251.75], w: [101.75, 102.30], y0: 4.56, h: 0.82, facade: "stone_law_base" },
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
@@ -368,7 +372,7 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.10, width: 4.05, height: 1.00, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#d2d0c7", fontScale: 0.92, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.10, width: 4.05, height: 1.00, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#e3e1d8", fontScale: 0.92, transparent: true },
     { u: -265.8, w: 112.76, y0: 3.12, width: 1.08, height: 0.22, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 0.62, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
