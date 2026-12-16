@@ -249,15 +249,15 @@ const thetaMegaTerraceEdge = TH_PORCH_EDGE;
 const thetaMegaRear = -258.1;
 const thetaMegaRearEdge = -254.3;
 const thetaMegaFrontWindow = (w: number, y: number, width: number, height: number, columns: number, paneRows: number, transomFraction?: number): FeatureWindow => ({
-  ...thetaWindow(w, y, width, height, paneRows), columns, transomFraction, trim: 0.11, recessed: 0.16, glassTone: "villageGlass", muntinWidth: 0.045,
+  ...thetaWindow(w, y, width, height, paneRows), columns, transomFraction, trim: 0.11, recessed: 0.16, glassTone: "towerGlassPale", muntinWidth: 0.045,
 });
 const thetaMegaRearWindow = (w: number, y: number, width: number, height: number, columns = 2, paneRows = 3): FeatureWindow => ({
   u: thetaMegaRear, w, y, width, height, columns, paneRows, trim: 0.075, recessed: 0.12,
-  trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.042,
+  trimTone: "white", glassTone: "towerGlassPale", muntinTone: "white", muntinWidth: 0.042,
 });
 const thetaMegaSideWindow = (u: number, w: number, y: number, width: number, height: number, flip: boolean, columns = 2, paneRows = 3): FeatureWindow => ({
   u, w, y, width, height, columns, paneRows, axis: "w", flip, trim: 0.075, recessed: 0.12,
-  trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.042,
+  trimTone: "white", glassTone: "towerGlassPale", muntinTone: "white", muntinWidth: 0.042,
 });
 const thetaMegaRailFront = (w0: number, w1: number): Slab[] => {
   const edge = thetaMegaTerraceEdge;
@@ -320,14 +320,14 @@ const thetaMegaSlimBalconyRail = (w0: number, w1: number): Slab[] => {
     { ...source[1]!, u: [edge - 0.025, edge + 0.025], h: 0.06 },
   ];
   const count = Math.max(1, Math.round((w1 - w0) / 0.25));
-  for (let i = 0; i <= count; i++) pieces.push(...thetaMegaBaluster(edge, w0 + (w1 - w0) * i / count));
+  for (let i = 1; i < count; i++) pieces.push(...thetaMegaBaluster(edge, w0 + (w1 - w0) * i / count));
   return pieces;
 };
 const thetaMegaSlimBalconySide = (w: number): Slab[] => {
   const source = thetaBalconySide(w);
   const pieces: Slab[] = source.slice(0, 2).map((slab): Slab => ({ ...slab, h: Math.min(slab.h, 0.07) }));
   const u0 = TH_PORCH_EDGE - 0.02, u1 = TH_FRONT + 0.05;
-  for (let i = 0; i <= 9; i++) pieces.push(...thetaMegaBaluster(u0 + (u1 - u0) * i / 9, w));
+  for (let i = 1; i <= 9; i++) pieces.push(...thetaMegaBaluster(u0 + (u1 - u0) * i / 9, w));
   return pieces;
 };
 const thetaMegaReliefFretRun = (w0: number, w1: number): Slab[] => thetaFretRun(w0, w1).map((slab): Slab => ({ ...slab, y0: (slab.y0 ?? 0) + 0.28, tone: "thetaBrickDark" }));
