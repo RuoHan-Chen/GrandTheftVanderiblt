@@ -431,12 +431,6 @@ const THETA: Override = house("brick_theta", {
       { u: [thetaMegaTerraceEdge - 0.155, thetaMegaTerraceEdge - 0.105], w: [w - 0.18, w + 0.18], y0: 0.23, h: 0.16, tone: "iron" },
     ]),
     { u: [thetaMegaPorchEdge - 0.1, TH_FRONT + 0.03], w: [38.15, 45.05], y0: thetaMegaBalcony - 0.04, h: 0.18, tone: "white" },
-    { u: [TH_FRONT - 0.17, TH_FRONT - 0.04], w: [39.85, 40.14], y0: thetaMegaDeck + 0.08, h: thetaMegaBalcony - thetaMegaDeck - 0.58, tone: "white" },
-    { u: [TH_FRONT - 0.17, TH_FRONT - 0.04], w: [43.06, 43.35], y0: thetaMegaDeck + 0.08, h: thetaMegaBalcony - thetaMegaDeck - 0.58, tone: "white" },
-    ...[40.0, 43.2].flatMap((w): Slab[] => [
-      { u: [TH_FRONT - 0.2, TH_FRONT - 0.02], w: [w - 0.2, w + 0.2], y0: thetaMegaDeck, h: 0.12, tone: "white" },
-      { u: [TH_FRONT - 0.2, TH_FRONT - 0.02], w: [w - 0.2, w + 0.2], y0: thetaMegaBalcony - 0.54, h: 0.12, tone: "white" },
-    ]),
     ...[38.1, 45.1].flatMap((w): Slab[] => [
       { u: [thetaMegaPorchEdge - 0.09, thetaMegaPorchEdge + 0.01], w: [w - 0.075, w + 0.075], y0: thetaMegaBalcony + 0.1, h: 0.82, tone: "white" },
       { u: [thetaMegaPorchEdge - 0.11, thetaMegaPorchEdge + 0.03], w: [w - 0.1, w + 0.1], y0: thetaMegaBalcony + 0.86, h: 0.08, tone: "white" },
