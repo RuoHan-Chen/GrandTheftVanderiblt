@@ -59,7 +59,7 @@ const VILLAGE_STOREFRONT_SILLS: [number, number][] = [
 ];
 const VILLAGE_STOREFRONT_WINDOWS: FeatureWindow[] = VILLAGE_STOREFRONT_SILLS.map(([localU, y]): FeatureWindow => {
   const [u, w] = villageWest(localU);
-  return { u, w, axis: "w", flip: true, y, width: 4.6, height: 2.15, depth: 0.16, trim: 0.08, columns: 4, rows: 2, mullion: 0.035, trimTone: "iron", glassTone: "towerGlass", muntinTone: "iron", muntinWidth: 0.03 };
+  return { u, w, axis: "w", flip: true, y, width: 3.75, height: 2.15, depth: 0.16, trim: 0.08, columns: 4, rows: 2, mullion: 0.035, trimTone: "iron", glassTone: "towerGlass", muntinTone: "iron", muntinWidth: 0.03 };
 });
 const villageEntry = village.entry("west", [0, -16], 2.13, [[-0.2, -23.9]], 2.5, 3.23, 0);
 const VILLAGE_STOREFRONT_DOORS: FittedDoor[] = [-34, -10, 42].map((localU) => {
@@ -85,7 +85,7 @@ const VILLAGE_STOREFRONT_PIERS: Slab[] = [-50, -36, -31, -13, -7, 4, 34, 39.5, 4
   const [u] = village.point([localU, 0]);
   const [, innerW] = village.point([0, -15.98]);
   const [, outerW] = village.point([0, -16.18]);
-  return { u: [u - 0.28, u + 0.28], w: [outerW, innerW], y0: 0.55, h: 4.08, facade: "brick_village_plain" };
+  return { u: [u - 0.43, u + 0.43], w: [outerW, innerW], y0: 0.55, h: 4.08, facade: "brick_village_plain" };
 });
 const VILLAGE_TERRACE_RAILS: Slab[] = ([[-50, -37], [-31, -13], [-7, 4], [34, 39.5], [44.5, 58]] as [number, number][]).flatMap(([a, b]): Slab[] => {
   const [u0] = village.point([a, 0]);
