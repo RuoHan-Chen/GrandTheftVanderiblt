@@ -23,7 +23,7 @@ const townCenters = (a: number, b: number): number[] => {
 };
 const townWindow = (s: TownSite, localU: number, localW: number, y: number, axis: "u" | "w", flip: boolean, width: number, height: number, door = false): FeatureWindow => {
   const [u, w] = s.point([localU, localW]);
-  return { u, w, y, width, height, axis, flip, columns: 2, rows: door ? 1 : 4, depth: 0.16, trim: 0.11, trimTone: "white", glassTone: door ? "olinGlass" : "towerGlassPale", muntinTone: "white", muntinWidth: 0.035 };
+  return { u, w, y, width, height, axis, flip, columns: 2, rows: door ? 1 : 2, depth: 0.16, trim: 0.11, trimTone: "white", glassTone: door ? "olinGlass" : "towerGlassPale", muntinTone: "white", muntinWidth: 0.035 };
 };
 const townVent = (s: TownSite, localU: number, localW: number, axis: "u" | "w", flip: boolean): FeatureWindow => {
   const [u, w] = s.point([localU, localW]);
@@ -36,9 +36,21 @@ const townBalconyW = (s: TownSite, localU: number, faceW: number, out: -1 | 1, y
   const railW: [number, number] = out > 0 ? [outer - 0.04, outer + 0.04] : [inner - 0.04, inner + 0.04];
   return [
     { u: [cu - 1.55, cu + 1.55], w: [inner, outer], y0: y - 0.15, h: 0.18, tone: "towerConcrete" },
+    ...[-1.25, -0.62, 0, 0.62, 1.25].map((off): Slab => ({ u: [cu + off - 0.025, cu + off + 0.025], w: [inner, outer], y0: y - 0.19, h: 0.055, tone: "iron" })),
     { u: [cu - 1.55, cu + 1.55], w: railW, y0: y + 0.82, h: 0.04, tone: "iron" },
     { u: [cu - 1.55, cu + 1.55], w: railW, y0: y + 0.18, h: 0.028, tone: "iron" },
-    ...[-1.4, -0.7, 0, 0.7, 1.4].map((off): Slab => ({ u: [cu + off - 0.018, cu + off + 0.018], w: railW, y0: y + 0.16, h: 0.7, tone: "iron" })),
+    ...[-1.4, -1.05, -0.7, -0.35, 0, 0.35, 0.7, 1.05, 1.4].map((off): Slab => ({ u: [cu + off - 0.018, cu + off + 0.018], w: railW, y0: y + 0.16, h: 0.7, tone: "iron" })),
+    ...[-1.51, 1.51].flatMap((side): Slab[] => {
+      const u = cu + side;
+      return [
+        { u: [u - 0.018, u + 0.018], w: [inner, outer], y0: y + 0.82, h: 0.04, tone: "iron" },
+        { u: [u - 0.018, u + 0.018], w: [inner, outer], y0: y + 0.18, h: 0.028, tone: "iron" },
+        ...[0.25, 0.5, 0.75].map((t): Slab => {
+          const w = inner + (outer - inner) * t;
+          return { u: [u - 0.018, u + 0.018], w: [w - 0.018, w + 0.018], y0: y + 0.16, h: 0.7, tone: "iron" };
+        }),
+      ];
+    }),
   ];
 };
 const townBalconyU = (s: TownSite, faceU: number, localW: number, out: -1 | 1, y: number): Slab[] => {
@@ -48,9 +60,21 @@ const townBalconyU = (s: TownSite, faceU: number, localW: number, out: -1 | 1, y
   const railU: [number, number] = out > 0 ? [outer - 0.04, outer + 0.04] : [inner - 0.04, inner + 0.04];
   return [
     { u: [inner, outer], w: [cw - 1.55, cw + 1.55], y0: y - 0.15, h: 0.18, tone: "towerConcrete" },
+    ...[-1.25, -0.62, 0, 0.62, 1.25].map((off): Slab => ({ u: [inner, outer], w: [cw + off - 0.025, cw + off + 0.025], y0: y - 0.19, h: 0.055, tone: "iron" })),
     { u: railU, w: [cw - 1.55, cw + 1.55], y0: y + 0.82, h: 0.04, tone: "iron" },
     { u: railU, w: [cw - 1.55, cw + 1.55], y0: y + 0.18, h: 0.028, tone: "iron" },
-    ...[-1.4, -0.7, 0, 0.7, 1.4].map((off): Slab => ({ u: railU, w: [cw + off - 0.018, cw + off + 0.018], y0: y + 0.16, h: 0.7, tone: "iron" })),
+    ...[-1.4, -1.05, -0.7, -0.35, 0, 0.35, 0.7, 1.05, 1.4].map((off): Slab => ({ u: railU, w: [cw + off - 0.018, cw + off + 0.018], y0: y + 0.16, h: 0.7, tone: "iron" })),
+    ...[-1.51, 1.51].flatMap((side): Slab[] => {
+      const w = cw + side;
+      return [
+        { u: [inner, outer], w: [w - 0.018, w + 0.018], y0: y + 0.82, h: 0.04, tone: "iron" },
+        { u: [inner, outer], w: [w - 0.018, w + 0.018], y0: y + 0.18, h: 0.028, tone: "iron" },
+        ...[0.25, 0.5, 0.75].map((t): Slab => {
+          const u = inner + (outer - inner) * t;
+          return { u: [u - 0.018, u + 0.018], w: [w - 0.018, w + 0.018], y0: y + 0.16, h: 0.7, tone: "iron" };
+        }),
+      ];
+    }),
   ];
 };
 const townhomeOpenings = (s: TownSite, volumes: readonly TownVolumeSpec[]): { featureWindows: FeatureWindow[]; slabs: Slab[]; shrubs: NonNullable<Massing["shrubs"]> } => {
