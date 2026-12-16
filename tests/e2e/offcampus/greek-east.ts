@@ -45,8 +45,6 @@ export const GREEK_EAST_VIEWS: View[] = [
   kappaView("top", [-313.5, 110, 58], [-313.5, 110.5, 0]),
   kappaView("rear-nw", [-331, 87, 18], [-314, 105, 5.5]),
   pano("lambdachi-south", 36.1457614, -86.8050381, 0, 5, 60),
-  // Evidence vantage of IMG_5830-5832: upper terrace northwest of the courtyard looking over the courts toward the colonnade.
-  lambdaView("court", [-271.8, 58.8, 4.6], [-261.8, 74.0, 1.4]),
   lambdaView("front", [-299.5, 73.625, 1.7], [-284.2, 73.625, 3.8]),
   lambdaView("entry", [-297.2, 63.2, 1.7], [-283.9, 73.2, 3.0]),
   lambdaView("oblique-sw", [-294, 62.5, 28], [-277.8, 73.6, 5]),
