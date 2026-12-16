@@ -310,16 +310,16 @@ const BETA: Override = house(58.6, {
     // Small black wall pack over the blank street gable letters.
     { u: [-275.55, -275.15], w: [112.37, 112.52], y0: 2.98, h: 0.16, tone: "iron" },
     // Simplified colorful shield crest below the applied letters.
-    { u: [-274.94, -274.38], w: [112.39, 112.51], y0: 1.27, h: 0.48, tone: "white" },
-    { u: [-274.87, -274.45], w: [112.39, 112.51], y0: 1.00, h: 0.27, tone: "white" },
-    { u: [-274.76, -274.56], w: [112.39, 112.51], y0: 0.84, h: 0.16, tone: "white" },
-    { u: [-274.66, -274.38], w: [112.40, 112.52], y0: 1.43, h: 0.30, tone: "brickDeep" },
-    { u: [-274.94, -274.79], w: [112.40, 112.52], y0: 1.08, h: 0.28, tone: "brickDeep" },
-    { u: [-274.88, -274.73], w: [112.41, 112.53], y0: 1.43, h: 0.11, tone: "signBlue" },
-    { u: [-274.78, -274.63], w: [112.41, 112.53], y0: 1.29, h: 0.11, tone: "signBlue" },
-    { u: [-274.68, -274.53], w: [112.41, 112.53], y0: 1.15, h: 0.11, tone: "signBlue" },
-    { u: [-274.76, -274.56], w: [112.41, 112.53], y0: 1.80, h: 0.17, tone: "bronze" },
-    { u: [-274.69, -274.59], w: [112.42, 112.54], y0: 1.96, h: 0.12, tone: "bronze" },
+    { u: [-275.01, -274.31], w: [112.39, 112.51], y0: 1.27, h: 0.48, tone: "white" },
+    { u: [-274.93, -274.39], w: [112.39, 112.51], y0: 1.00, h: 0.27, tone: "white" },
+    { u: [-274.80, -274.52], w: [112.39, 112.51], y0: 0.84, h: 0.16, tone: "white" },
+    { u: [-274.66, -274.31], w: [112.40, 112.52], y0: 1.43, h: 0.30, tone: "brickDeep" },
+    { u: [-275.01, -274.82], w: [112.40, 112.52], y0: 1.08, h: 0.28, tone: "brickDeep" },
+    { u: [-274.93, -274.76], w: [112.41, 112.53], y0: 1.43, h: 0.11, tone: "signBlue" },
+    { u: [-274.81, -274.64], w: [112.41, 112.53], y0: 1.29, h: 0.11, tone: "signBlue" },
+    { u: [-274.69, -274.52], w: [112.41, 112.53], y0: 1.15, h: 0.11, tone: "signBlue" },
+    { u: [-274.80, -274.52], w: [112.41, 112.53], y0: 1.80, h: 0.17, tone: "bronze" },
+    { u: [-274.71, -274.61], w: [112.42, 112.54], y0: 1.96, h: 0.12, tone: "bronze" },
     // Small masonry chimney and modest roof vents visible over the rear and east roof planes.
     { u: [-252.3, -251.75], w: [101.75, 102.30], y0: 4.56, h: 0.82, facade: "stone_law_base" },
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
@@ -391,7 +391,7 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.35, width: 3.15, height: 0.68, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#c9c7bd", fontScale: 0.95, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.35, width: 3.45, height: 0.78, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#d8d6cc", fontScale: 1.05, transparent: true },
     { u: -265.8, w: 112.83, y0: 3.07, width: 1.70, height: 0.30, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 1.00, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
