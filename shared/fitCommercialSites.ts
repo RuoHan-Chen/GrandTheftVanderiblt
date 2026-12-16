@@ -92,13 +92,13 @@ const VILLAGE_TERRACE_RAILS: Slab[] = ([[-50, -37], [-31, -13], [-7, 4], [34, 39
   const [u1] = village.point([b, 0]);
   const [, railW] = village.point([0, -19.42]);
   const range = [Math.min(u0, u1), Math.max(u0, u1)] as [number, number];
-  const posts = Array.from({ length: Math.floor((b - a) / 1.55) + 1 }, (_, i) => a + i * 1.55);
+  const posts = Array.from({ length: Math.floor((b - a) / 0.78) + 1 }, (_, i) => a + i * 0.78);
   return [
-    { u: range, w: [railW - 0.018, railW + 0.018], y0: 2.86, h: 0.04, tone: "white" },
-    { u: range, w: [railW - 0.014, railW + 0.014], y0: 2.42, h: 0.028, tone: "white" },
+    { u: range, w: [railW - 0.022, railW + 0.022], y0: 2.86, h: 0.045, tone: "white" },
+    { u: range, w: [railW - 0.018, railW + 0.018], y0: 2.42, h: 0.032, tone: "white" },
     ...posts.map((localU): Slab => {
       const [u] = village.point([localU, 0]);
-      return { u: [u - 0.014, u + 0.014], w: [railW - 0.014, railW + 0.014], y0: 1.98, h: 0.92, tone: "white" };
+      return { u: [u - 0.018, u + 0.018], w: [railW - 0.018, railW + 0.018], y0: 1.98, h: 0.92, tone: "white" };
     }),
   ];
 });
