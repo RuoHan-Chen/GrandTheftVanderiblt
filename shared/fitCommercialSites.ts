@@ -13,7 +13,7 @@ const VILLAGE_GABLES: ParapetGable[] = VILLAGE_BAYS.map((localU) => {
   const [u, w] = villageWest(localU);
   return { u, w, axis: "w", flip: true, width: 12.0, eave: 14.62, rise: 2.7, above: 0.5, apex: 1.0, kneeler: [3.0, 1.0], foot: 0.2, tone: "brick" };
 });
-const VILLAGE_ARCH_BAYS = [-34, 2, 38];
+const VILLAGE_ARCH_BAYS = [-34, -16, 2, 20, 38];
 const VILLAGE_ARCH_WINDOWS: FeatureWindow[] = VILLAGE_ARCH_BAYS.map((localU) => {
   const [u, w] = villageWest(localU);
   const central = localU === 20;
@@ -26,8 +26,8 @@ const VILLAGE_GABLE_VENTS: FeatureWindow[] = VILLAGE_BAYS.map((localU) => {
 // Upper openings follow the close Street View rhythm: tall narrow lights beside each arch and a few broad
 // horizontal ribbon windows between them, not an even grid of small punched windows.
 const VILLAGE_UPPER_NARROW = VILLAGE_ARCH_BAYS.flatMap((arch) => [arch - 5.0, arch + 5.0]);
-const VILLAGE_UPPER_WIDE = [-16];
-const VILLAGE_UPPER_INFILL = [-24, -10, 14, 26];
+const VILLAGE_UPPER_WIDE: number[] = [];
+const VILLAGE_UPPER_INFILL = [-25, -7, 11, 29, 47];
 const villageRectWindow = (localU: number, y: number, width: number, height: number, columns = 2, rows = 2): FeatureWindow => {
   const [u, w] = villageWest(localU);
   return { u, w, axis: "w", flip: true, y, width, height, columns, rows, depth: 0.12, trim: 0.08, trimTone: "white", glassTone: "towerGlass", muntinTone: "white", muntinWidth: 0.035 };
@@ -48,28 +48,53 @@ const VILLAGE_RECT_WINDOWS: FeatureWindow[] = [
     villageRectWindow(localU, 10.25, 4.8, 2.25, 3, 1),
     villageRectWindow(localU, 12.9, 4.6, 1.35, 3, 1),
   ]),
-  villageRectWindow(20, 7.15, 5.8, 2.35, 4, 1),
-  villageRectWindow(20, 10.25, 5.8, 2.25, 4, 1),
-  villageRectWindow(20, 12.9, 5.2, 1.35, 4, 1),
 ];
 
-const VILLAGE_STOREFRONT_SILLS: [number, number, number, number][] = [
-  [-42, 2.46, 12.0, 5], [-22, 2.07, 13.0, 6], [-7, 2.1, 12.0, 5], [46, 2.4, 16.0, 7],
-];
-const VILLAGE_STOREFRONT_WINDOWS: FeatureWindow[] = VILLAGE_STOREFRONT_SILLS.map(([localU, y, width, columns]): FeatureWindow => {
+// Storefront counts come from the January 2025 west-frontage evidence brief. Negative localU
+// south of the passage is the raised terrace: a recessed seating bay, then tenant bays 1510,
+// 1512, 1514, and 1516. Positive localU is at grade with three smaller glazed assemblies.
+const villageStorefrontWindow = (localU: number, y: number, width: number, columns: number): FeatureWindow => {
   const [u, w] = villageWest(localU);
-  return { u, w, axis: "w", flip: true, y, width, height: 2.15, depth: 0.16, trim: 0.08, columns, rows: 2, mullion: 0.035, trimTone: "iron", glassTone: "towerGlass", muntinTone: "iron", muntinWidth: 0.03 };
+  return { u, w, axis: "w", flip: true, y, width, height: 2.25, depth: 0.16, trim: 0.07, columns, rows: 2, mullion: 0.03, trimTone: "iron", glassTone: "towerGlass", muntinTone: "iron", muntinWidth: 0.028 };
+};
+// Fixed panes are split around the single-leaf doors so the renderer does not discard the glazed
+// assemblies as overlapping openings. Counting each door leaf as one vertical bay gives Dunkin ten
+// bays, 1512 five, 1514 three, 1516 three, and the three north assemblies three, two, and four.
+const VILLAGE_STOREFRONT_WINDOWS: FeatureWindow[] = [
+  villageStorefrontWindow(5, 2.08, 5.2, 3),
+  villageStorefrontWindow(-5.05, 2.08, 5.9, 7),
+  villageStorefrontWindow(0.85, 2.08, 2.3, 2),
+  villageStorefrontWindow(-14.3, 2.08, 2.4, 2),
+  villageStorefrontWindow(-9.9, 2.08, 2.8, 2),
+  villageStorefrontWindow(-20.88, 2.08, 2.25, 1),
+  villageStorefrontWindow(-17.23, 2.08, 1.95, 1),
+  villageStorefrontWindow(-27.2, 2.08, 1.6, 1),
+  villageStorefrontWindow(-23.8, 2.08, 1.4, 1),
+  villageStorefrontWindow(36.65, 0.72, 1.3, 1),
+  villageStorefrontWindow(39.35, 0.72, 1.3, 1),
+  villageStorefrontWindow(43.0, 0.72, 1.6, 1),
+  villageStorefrontWindow(47.35, 0.72, 2.2, 2),
+  villageStorefrontWindow(51.0, 0.72, 1.4, 1),
+];
+const VILLAGE_SERVICE_OPENINGS: FeatureWindow[] = [34.4].map((localU): FeatureWindow => {
+  const [u, w] = villageWest(localU);
+  return { u, w, axis: "w", flip: true, y: 0.66, width: 1.45, height: 2.05, depth: 0.2, trim: 0.04, columns: 1, rows: 1, trimTone: "iron", glassTone: "iron" };
 });
 const villageEntry = village.entry("west", [0, -16], 2.13, [[-0.2, -23.9]], 2.5, 3.23, 0);
-const VILLAGE_STOREFRONT_DOORS: FittedDoor[] = [-42.5, -4.2].map((localU) => {
+const villageStorefrontDoor = (localU: number, y: number): FittedDoor => {
   const [u, w] = villageWest(localU);
-  return { u, w, axis: "w", flip: true, y: 2.08, width: 2.1, height: 2.2, glazed: true, storefront: true, sidelightWidth: 0.55 };
-});
-const VILLAGE_STOREFRONT_STAIRS: Stair[] = [0.2].map((localU): Stair => {
+  return { u, w, axis: "w", flip: true, y, width: 1.05, height: 2.2, glazed: true, storefront: true };
+};
+const VILLAGE_STOREFRONT_DOORS: FittedDoor[] = [
+  ...[-1.2, -12.2, -19.1, -25.5].map((localU) => villageStorefrontDoor(localU, 2.08)),
+  ...[38, 42.0, 49.4].map((localU) => villageStorefrontDoor(localU, 0.68)),
+];
+const VILLAGE_STOREFRONT_STAIRS: Stair[] = ([[5.8, 4.6, 1.53, 8], [-26.2, 3.6, 1.53, 8], [34.4, 1.6, 0.24, 2]] as [number, number, number, number][]).map(([localU, width, rise, risers]): Stair => {
   const [u, w] = villageWest(localU);
-  return { u, w, axis: "w", flip: true, width: 5.2, y0: 0.55, rise: 1.53, risers: 8, tread: 0.32, tone: "patio", rails: true, railTone: "white" };
+  return { u, w, axis: "w", flip: true, width, y0: 0.55, rise, risers, tread: 0.32, tone: "patio", rails: risers > 2, railTone: "white", brickCheeks: risers > 2 };
 });
-const VILLAGE_RETAINING_WALLS: Slab[] = ([[-50, -2.8], [3.2, 4], [34, 58]] as [number, number][]).flatMap(([a, b]): Slab[] => {
+const VILLAGE_RETAINING_RANGES: [number, number][] = [[7.4, 9.4], [-24.2, 3.8], [-51.5, -28.2]];
+const VILLAGE_RETAINING_WALLS: Slab[] = VILLAGE_RETAINING_RANGES.flatMap(([a, b]): Slab[] => {
   const [u0] = village.point([a, 0]);
   const [u1] = village.point([b, 0]);
   const [, innerW] = village.point([0, -18.95]);
@@ -80,20 +105,21 @@ const VILLAGE_RETAINING_WALLS: Slab[] = ([[-50, -2.8], [3.2, 4], [34, 58]] as [n
     { u: range, w: [outerW - 0.04, innerW + 0.04], y0: 1.98, h: 0.12, tone: "limestone" },
   ];
 });
-const VILLAGE_STOREFRONT_PIERS: Slab[] = [-50, -35, -14, 4, 34, 58].map((localU): Slab => {
+const VILLAGE_STOREFRONT_PIERS: Slab[] = [9, 2, -8, -16, -23, -29, 32, 36, 40, 45, 53].map((localU): Slab => {
   const [u] = village.point([localU, 0]);
   const [, innerW] = village.point([0, -15.98]);
   const [, outerW] = village.point([0, -16.18]);
   return { u: [u - 0.43, u + 0.43], w: [outerW, innerW], y0: 0.55, h: 4.08, facade: "brick_village_plain" };
 });
-const VILLAGE_TERRACE_RAILS: Slab[] = ([[-50, -2.8], [3.2, 4], [34, 58]] as [number, number][]).flatMap(([a, b]): Slab[] => {
+const VILLAGE_TERRACE_RAILS: Slab[] = ([[-7.8, 3.8], [-15.8, -8.3], [-23.8, -16.3]] as [number, number][]).flatMap(([a, b]): Slab[] => {
   const [u0] = village.point([a, 0]);
   const [u1] = village.point([b, 0]);
   const [, railW] = village.point([0, -19.42]);
   const range = [Math.min(u0, u1), Math.max(u0, u1)] as [number, number];
-  const posts = Array.from({ length: Math.floor((b - a) / 0.78) + 1 }, (_, i) => a + i * 0.78);
+  const posts = Array.from({ length: Math.floor((b - a) / 0.38) + 1 }, (_, i) => a + i * 0.38);
   return [
     { u: range, w: [railW - 0.022, railW + 0.022], y0: 2.86, h: 0.045, tone: "white" },
+    { u: range, w: [railW - 0.018, railW + 0.018], y0: 2.64, h: 0.032, tone: "white" },
     { u: range, w: [railW - 0.018, railW + 0.018], y0: 2.42, h: 0.032, tone: "white" },
     ...posts.map((localU): Slab => {
       const [u] = village.point([localU, 0]);
@@ -101,19 +127,69 @@ const VILLAGE_TERRACE_RAILS: Slab[] = ([[-50, -2.8], [3.2, 4], [34, 58]] as [num
     }),
   ];
 });
-const VILLAGE_TERRACE_HEDGES: Slab[] = ([[-48, -14], [-12, -1], [35, 57]] as [number, number][]).map(([a, b]): Slab => {
+const VILLAGE_TERRACE_HEDGES: Slab[] = ([[7.4, 9.2], [-24.2, 3.6], [-50.5, -28.4]] as [number, number][]).map(([a, b]): Slab => {
   const [u0] = village.point([a, 0]);
   const [u1] = village.point([b, 0]);
   const [, innerW] = village.point([0, -18.25]);
   const [, outerW] = village.point([0, -18.82]);
   return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 1.98, h: 0.55, tone: "hedgeGreen" };
 });
-const VILLAGE_STOREFRONT_CANOPIES: Slab[] = VILLAGE_STOREFRONT_SILLS.map(([localU, y, width]): Slab => {
-  const [a] = village.point([localU - width / 2 - 0.35, 0]);
-  const [b] = village.point([localU + width / 2 + 0.35, 0]);
+const VILLAGE_STOREFRONT_CANOPIES: Slab[] = ([[-3, 10.8]] as [number, number][]).map(([localU, width]): Slab => {
+  const [a] = village.point([localU - width / 2, 0]);
+  const [b] = village.point([localU + width / 2, 0]);
   const [, innerW] = village.point([0, -16.08]);
   const [, outerW] = village.point([0, -16.68]);
-  return { u: [Math.min(a, b), Math.max(a, b)], w: [outerW, innerW], y0: y + 2.25, h: 0.16, tone: "iron" };
+  return { u: [Math.min(a, b), Math.max(a, b)], w: [outerW, innerW], y0: 4.36, h: 0.16, tone: "iron" };
+});
+const VILLAGE_DRUM_CENTER: [number, number] = [-47, -8];
+const VILLAGE_DRUM_RADIUS = 8.2;
+const villageDrumLocal = (thetaDeg: number, radius: number): [number, number] => {
+  const theta = thetaDeg * Math.PI / 180;
+  return [VILLAGE_DRUM_CENTER[0] - radius * Math.cos(theta), VILLAGE_DRUM_CENTER[1] + radius * Math.sin(theta)];
+};
+const villageDrumWindow = (thetaDeg: number, y: number, width: number, height: number, rows: number): FeatureWindow => {
+  const [localU, localW] = villageDrumLocal(thetaDeg, VILLAGE_DRUM_RADIUS + 0.16);
+  const [u, w] = village.point([localU, localW]);
+  return { u, w, axis: "u", flip: true, turn: -thetaDeg, y, width, height, depth: 0.13, trim: 0.055, columns: 1, rows, mullion: 0.025, trimTone: "white", glassTone: "towerGlass", muntinTone: "white", muntinWidth: 0.026 };
+};
+// Six fixed panes sit below one curved eyebrow canopy. Five tall narrow upper lights are confirmed;
+// the uncertain partial edge return from the photo evidence is intentionally omitted.
+const VILLAGE_DRUM_WINDOWS: FeatureWindow[] = [
+  ...[-78, -64, -50, -36, -22, -8].map((theta) => villageDrumWindow(theta, 2.08, 1.12, 1.8, 2)),
+  ...[-70, -52, -34, -16, 2].map((theta) => villageDrumWindow(theta, 6.55, 0.96, 3.25, 3)),
+];
+const villageDrumSlab = (thetaDeg: number, radius: number, halfLength: number, halfThickness: number, y0: number, h: number, tone: Slab["tone"], facade?: Slab["facade"]): Slab => {
+  const [localU, localW] = villageDrumLocal(thetaDeg, radius);
+  const [u, w] = village.point([localU, localW]);
+  return { u: [u - halfThickness, u + halfThickness], w: [w - halfLength, w + halfLength], turn: -thetaDeg, y0, h, tone, facade };
+};
+const VILLAGE_DRUM_FOOTPRINT: [number, number][] = [
+  villageDrumLocal(-90, VILLAGE_DRUM_RADIUS),
+  ...Array.from({ length: 35 }, (_, i): [number, number] => villageDrumLocal(-85 + i * 5, VILLAGE_DRUM_RADIUS)),
+  villageDrumLocal(90, VILLAGE_DRUM_RADIUS),
+];
+const VILLAGE_DRUM_CANOPY: Slab[] = [-75, -63, -51, -39, -27, -15, -3, 9].map((theta): Slab => villageDrumSlab(theta, VILLAGE_DRUM_RADIUS + 0.58, 1.05, 0.65, 4.02, 0.28, "iron"));
+const villageDrumRetainingSlab = (thetaDeg: number): Slab => ({
+  ...villageDrumSlab(thetaDeg, VILLAGE_DRUM_RADIUS + 3.0, 1.15, 0.28, 0, 1.65, "brick"),
+  cap: true,
+  capTone: "limestone",
+});
+const VILLAGE_DRUM_RETAINING: Slab[] = [-80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80].map((theta): Slab => villageDrumRetainingSlab(theta));
+const VILLAGE_DRUM_PLANTING: Slab[] = [-75, -65, -55, -45, -35, -25, -15, -5, 5, 15, 25, 35, 45, 55, 65, 75].map((theta): Slab => villageDrumSlab(theta, VILLAGE_DRUM_RADIUS + 2.35, 1.05, 0.24, 1.42, 0.56, "hedgeGreen"));
+const VILLAGE_STREET_TREES: [number, number, number, boolean][] = [
+  [1.2, -21.0, 3.8, true],
+  [-9.8, -21.0, 3.9, true],
+  [-18.5, -21.0, 3.7, true],
+  [-31.5, -21.0, 4.0, true],
+  [31.4, -18.4, 3.2, false],
+];
+const VILLAGE_STREET_TREE_TRUNKS: Slab[] = VILLAGE_STREET_TREES.map(([localU, localW]): Slab => {
+  const [u, w] = village.point([localU, localW]);
+  return { u: [u - 0.09, u + 0.09], w: [w - 0.09, w + 0.09], y0: 0.1, h: 1.45, tone: "fenceWeathered" };
+});
+const VILLAGE_STREET_TREE_CANOPIES = VILLAGE_STREET_TREES.map(([localU, localW, height, evergreen], i) => {
+  const [u, w] = village.point([localU, localW]);
+  return { u, w, size: (evergreen ? [1.15, height, 1.15] : [2.35, height, 2.35]) as [number, number, number], kind: (evergreen ? "hedge" : "shrub") as "hedge" | "shrub", seed: 930 + i * 31, y: evergreen ? 0.9 : 1.15 };
 });
 const VILLAGE_PODIUM_CORNICE: Slab[] = ([[-50, 5], [33, 58]] as [number, number][]).map(([a, b]): Slab => {
   const [u0] = village.point([a, 0]);
@@ -203,7 +279,7 @@ export const COMMERCIAL_SITES: Record<string, Override> = {
       village.flat(-47, 9.5, -16, 19, 15.2, { facade: "brick_village_plain", groundFacade: "brick_village_plain", omitBands: true, coping: true, copingWidth: 0.35, roofColor: "slate" }),
       village.flat(30.5, 56, -16, 19, 15.2, { facade: "brick_village_plain", groundFacade: "brick_village_plain", omitBands: true, coping: true, copingWidth: 0.35, roofColor: "slate" }),
       village.flat(9.5, 30.5, -16, 19, 15.2, { y0: 5.45, floors: 3, facade: "brick_village_plain", omitBands: true, coping: true, copingWidth: 0.35, roofColor: "slate" }),
-      village.polygon([[-30, -16], [-30, -20], [-47, -20], [-52, -18], [-55, -15], [-56, -10], [-55, -7], [-52, -4], [-47, -2], [-47, -16]], 13.4, { facade: "brick_village_plain", groundFacade: "brick_village_plain", omitBands: true, roofColor: "slate" }),
+      village.polygon(VILLAGE_DRUM_FOOTPRINT, 13.4, { facade: "brick_village_plain", groundFacade: "brick_village_plain", omitBands: true, roofColor: "slate" }),
       village.plant(-33, -25, 2, 12, 15.2, 16.1),
       village.plant(-12, -4, 4, 15, 15.2, 16),
       village.plant(19, 28, 3, 13, 15.2, 16.2),
@@ -233,11 +309,12 @@ export const COMMERCIAL_SITES: Record<string, Override> = {
       lanterns: [0.28, 0.5, 0.72],
       recesses: [],
     }],
-    dome: { u: -981, w: 347, base: 13.35, radius: 7.15, drum: 0.65, rise: 3.05 },
+    dome: { u: -985, w: 350, base: 13.35, radius: 7.15, drum: 0.65, rise: 3.05 },
     parapetGables: VILLAGE_GABLES,
     stairs: VILLAGE_STOREFRONT_STAIRS,
-    slabs: [...VILLAGE_ROOF_RAILS, ...VILLAGE_STOREFRONT_CANOPIES, ...VILLAGE_RETAINING_WALLS, ...VILLAGE_TERRACE_RAILS, ...VILLAGE_TERRACE_HEDGES, ...VILLAGE_PODIUM_CORNICE, ...VILLAGE_ARCH_PIERS, ...VILLAGE_STOREFRONT_PIERS],
-    featureWindows: [...VILLAGE_ARCH_WINDOWS, ...VILLAGE_GABLE_VENTS, ...VILLAGE_RECT_WINDOWS, ...VILLAGE_STOREFRONT_WINDOWS],
+    slabs: [...VILLAGE_ROOF_RAILS, ...VILLAGE_STOREFRONT_CANOPIES, ...VILLAGE_DRUM_CANOPY, ...VILLAGE_RETAINING_WALLS, ...VILLAGE_DRUM_RETAINING, ...VILLAGE_DRUM_PLANTING, ...VILLAGE_TERRACE_RAILS, ...VILLAGE_TERRACE_HEDGES, ...VILLAGE_PODIUM_CORNICE, ...VILLAGE_ARCH_PIERS, ...VILLAGE_STOREFRONT_PIERS, ...VILLAGE_STREET_TREE_TRUNKS],
+    boulders: VILLAGE_STREET_TREE_CANOPIES,
+    featureWindows: [...VILLAGE_ARCH_WINDOWS, ...VILLAGE_GABLE_VENTS, ...VILLAGE_RECT_WINDOWS, ...VILLAGE_STOREFRONT_WINDOWS, ...VILLAGE_SERVICE_OPENINGS, ...VILLAGE_DRUM_WINDOWS],
     signs: [{ u: VILLAGE_SIGN_U, w: VILLAGE_SIGN_W, y0: 5.66, width: 15.2, height: 0.86, axis: "w", flip: true, text: "THE VILLAGE AT VANDERBILT", bg: "transparent", fg: "#ffffff", fontScale: 1.7 }],
   }),
   "way/544397720": exterior("marriott", "F9", "var_mid_buff", 10, {
