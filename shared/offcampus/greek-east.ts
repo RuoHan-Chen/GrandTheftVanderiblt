@@ -371,10 +371,10 @@ export const AEPI_SIDE_SHRUBS = [-321.05, -320.35, -319.65, -318.98].map((u, i) 
 
 const AEPI_WINDOWS: FeatureWindow[] = [
   // Vanderbilt Pl front: four tall narrow multi-light openings flank the deep entry. The centre bay itself is narrow.
-  { u: -336.45, w: 77.72, y: 1.42, width: 1.15, height: 2.75, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.085, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
-  { u: -329.65, w: 77.72, y: 1.42, width: 1.15, height: 2.75, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.085, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
-  { u: -339.1, w: 77.72, y: 1.45, width: 1.0, height: 2.6, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.08, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
-  { u: -327.0, w: 77.72, y: 1.45, width: 1.0, height: 2.6, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.08, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
+  { u: -336.45, w: 77.72, y: 1.55, width: 1.15, height: 2.05, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.085, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
+  { u: -329.65, w: 77.72, y: 1.55, width: 1.15, height: 2.05, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.085, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
+  { u: -339.1, w: 77.72, y: 1.55, width: 1.0, height: 1.95, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.08, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
+  { u: -327.0, w: 77.72, y: 1.55, width: 1.0, height: 1.95, axis: "w", columns: 3, recessed: 0.11, paneRows: 4, trim: 0.08, glassTone: "warmGlass", trimTone: "white", muntinTone: "white", muntinWidth: 0.05 },
   { u: -333.05, w: 78.02, y: 3.82, width: 1.62, height: 1.62, axis: "w", round: true, plainRound: true, depth: 0.34, trim: 0.03, trimTone: "olinConcrete", glassTone: "olinConcrete" },
   { u: -333.05, w: 78.02, y: 3.97, width: 1.34, height: 1.34, axis: "w", round: true, plainRound: true, depth: 0.38, trim: 0.025, trimTone: "olinShade", glassTone: "olinShade" },
   { u: -333.05, w: 78.02, y: 4.1, width: 1.08, height: 1.08, axis: "w", round: true, plainRound: true, depth: 0.43, trim: 0.02, trimTone: "olinConcrete", glassTone: "olinConcrete" },
@@ -415,7 +415,7 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-331.15, -328.3], w: [70.4, 77.72], eave: 4.45, roof: "flat", roofColor: "weatheredMembrane", coping: "slim", floors: 1, bayWidth: 2.9, bands: [] },
     { u: [-328.3, -325.9], w: [70.4, 77.72], eave: 4.15, roof: "flat", roofColor: "weatheredMembrane", coping: "slim", floors: 1, bayWidth: 2.9, bands: [] },
     { u: [-334.95, -331.15], w: [73.72, 78.0], outline: AEPI_CENTER_RECESS_OUTLINE, eave: 3.65, roof: "flat", roofColor: "weatheredMembrane", floors: 1, bayWidth: 2.9, bands: [] },
-    { u: [-334.95, -331.15], w: [77.25, 78.0], y0: 3.65, eave: 5.55, roof: "flat", roofColor: "weatheredMembrane", coping: "slim", floors: 1, bayWidth: 2.9, bands: [] },
+    { u: [-334.95, -331.15], w: [77.25, 78.0], y0: 3.65, eave: 5.3, roof: "flat", roofColor: "weatheredMembrane", coping: "slim", floors: 1, bayWidth: 2.9, bands: [] },
     // Full-height southwest service stair tower, slightly taller than the adjacent roof.
     { u: [-350.45, -346.45], w: [70.65, 74.15], eave: 6.85, roof: "flat", roofColor: "weatheredMembrane", coping: "slim", floors: 3, bayWidth: 2.9, bands: [] },
   ],
@@ -432,7 +432,7 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-350.6, -346.32], w: [70.52, 74.28], y0: 6.94, h: 0.05, tone: "slate" },
     // Pale stone cap crowning the medallion tower parapet, Dec 2026 photos: slightly overhanging horizontal cap
     // with chamfered upper corners reading as a stepped crown over the circular plaque.
-    { u: [-334.98, -331.12], w: [77.94, 78.16], y0: 5.5, h: 0.13, tone: "limestone" },
+    { u: [-334.98, -331.12], w: [77.94, 78.16], y0: 5.26, h: 0.13, tone: "limestone" },
     // Small roof curbs/penetrations visible in the Oct. 2025 aerial; exact use is unresolved, so they stay low and generic.
     { u: [-338.1, -337.5], w: [65.55, 66.2], y0: 7.0, h: 0.08, tone: "slate" },
     { u: [-330.0, -329.4], w: [65.8, 66.45], y0: 6.7, h: 0.08, tone: "slate" },
@@ -502,6 +502,13 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-340.5, -340.38], w: [77.66, 77.8], y0: 0.4, h: 3.6, tone: "white" },
     { u: [-325.95, -325.83], w: [77.66, 77.8], y0: 0.4, h: 3.6, tone: "white" },
     { u: [-322.85, -322.73], w: [70.3, 70.44], y0: 0.4, h: 5.2, tone: "white" },
+    // Centered pale-framed glazed entry composition, Dec 2026 photos: white surround, transom grid above the
+    // double doors, pale sidelights, reading bright rather than as a dark void.
+    { u: [-334.28, -331.82], w: [76.7, 76.86], y0: 3.15, h: 0.75, tone: "white" },
+    { u: [-334.2, -331.9], w: [76.72, 76.84], y0: 3.22, h: 0.6, tone: "villageGlass" },
+    { u: [-334.28, -334.14], w: [76.7, 76.86], y0: 1.42, h: 2.4, tone: "white" },
+    { u: [-331.96, -331.82], w: [76.7, 76.86], y0: 1.42, h: 2.4, tone: "white" },
+    { u: [-334.14, -331.96], w: [76.72, 76.86], y0: 3.02, h: 0.16, tone: "white" },
     // Molded parapet layering: shallow brick projection courses with thin warm stone caps.
     { u: [-340.42, -337.78], w: [77.68, 77.9], y0: 3.96, h: 0.18, facade: "brick_aepi" },
     { u: [-340.42, -337.78], w: [77.66, 77.92], y0: 4.12, h: 0.08, tone: "limestone" },
@@ -562,11 +569,12 @@ const AEPI: Override = house(AEPI_GRID, {
     { tone: "mulch", points: [[-349.7, 74.95], [-340.8, 74.95], [-340.8, 75.55], [-349.7, 75.55]] },
     // Curved brick-paver walks verified in the Dec 2026 user frames: the plaza walk bends through the frontage
     // and a branch curves toward the entry terrace, with planting beds inside the curve.
-    { tone: "redBrick", points: [[-342.0, 82.3], [-324.0, 82.3], [-323.9, 83.6], [-325.4, 83.5], [-326.9, 84.3], [-329.0, 84.85], [-331.6, 85.0], [-334.3, 84.85], [-336.9, 84.3], [-338.6, 83.6], [-341.8, 83.5], [-342.1, 82.7]] },
-    { tone: "redBrick", points: [[-334.5, 80.6], [-331.6, 80.6], [-332.0, 82.35], [-334.1, 82.35]] },
+    { tone: "patio", points: [[-342.0, 82.3], [-324.0, 82.3], [-323.9, 83.6], [-325.4, 83.5], [-326.9, 84.3], [-329.0, 84.85], [-331.6, 85.0], [-334.3, 84.85], [-336.9, 84.3], [-338.6, 83.6], [-341.8, 83.5], [-342.1, 82.7]] },
+    { tone: "redBrick", points: [[-342.05, 82.25], [-323.95, 82.25], [-323.9, 82.55], [-342.0, 82.55]] },
+    { tone: "patio", points: [[-334.5, 80.6], [-331.6, 80.6], [-332.0, 82.35], [-334.1, 82.35]] },
   ],
   stairs: [{ u: -333.05, w: 78.0, width: 2.4, axis: "w", y0: 0.95, rise: 0.5, risers: 4, rails: true, light: true, bare: true, tread: 0.27 }],
-  signs: [{ u: -333.05, w: 78.5, y0: 4.38, width: 0.72, height: 0.34, axis: "w", tiltDeg: 0, text: "ΑΕΠ", bg: "#a9a196", fg: "#4d4842", fontScale: 0.78 }],
+  signs: [{ u: -333.05, w: 78.52, y0: 4.02, width: 0.95, height: 0.52, axis: "w", tiltDeg: 0, text: "ΑΕΠ", bg: "#c8c2b4", fg: "#3a352e", fontScale: 0.9 }],
   featureWindows: AEPI_WINDOWS,
   doors: [
     { u: -333.05, w: 76.73, y: 1.45, width: 1.35, height: 2.45, axis: "w", storefront: "ivory", dividedLights: true, sidelightWidth: 0.06 },
