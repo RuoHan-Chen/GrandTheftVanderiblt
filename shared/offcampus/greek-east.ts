@@ -79,16 +79,17 @@ const betaMegaWindow = (u: number, w: number, axis: "u" | "w", flip: boolean, wi
 });
 
 const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): Slab[] => {
-  const heights = [0.42, 0.31, 0.48, 0.36, 0.52, 0.33, 0.44, 0.30];
+  const heights = [0.48, 0.28, 0.56, 0.34, 0.46, 0.30, 0.58, 0.26];
   const out: Slab[] = [];
   let y = 0.04;
   for (const [i, h] of heights.entries()) {
     const tone = i % 5 === 2 ? "cobble2" : "lambdaStone";
-    const width = [0.34, 0.52, 0.40, 0.58, 0.32, 0.50, 0.38, 0.55, 0.35][i]!;
+    const width = [0.36, 0.55, 0.43, 0.62, 0.34, 0.53, 0.41, 0.58, 0.37][i]!;
     const depth = [0.035, 0.105, 0.048, 0.088, 0.032, 0.112, 0.052, 0.076, 0.038][i]!;
     const shift = [0.065, -0.075, 0.09, -0.05, 0.08, -0.085, 0.055, -0.065, 0.075][i]!;
-    if (axis === "w") out.push({ u: [u + shift - width / 2, u + shift + width / 2], w: flip ? [w - depth, w + 0.012] : [w - 0.012, w + depth], y0: y, h, tone });
-    else out.push({ u: flip ? [u - depth, u + 0.012] : [u - 0.012, u + depth], w: [w + shift - width / 2, w + shift + width / 2], y0: y, h, tone });
+    const turn = [-1.6, 1.1, -0.8, 1.7, -1.2, 0.9, -1.8, 1.4, -1.0][i]!;
+    if (axis === "w") out.push({ u: [u + shift - width / 2, u + shift + width / 2], w: flip ? [w - depth, w + 0.012] : [w - 0.012, w + depth], y0: y, h, tone, turn });
+    else out.push({ u: flip ? [u - depth, u + 0.012] : [u - 0.012, u + depth], w: [w + shift - width / 2, w + shift + width / 2], y0: y, h, tone, turn });
     y += h + [0.035, 0.055, 0.025, 0.07, 0.04, 0.06, 0.03, 0.05, 0.04][i]!;
   }
   return out;
@@ -207,26 +208,26 @@ const BETA: Override = house(58.6, {
   },
   featureWindows: [
     // Recessed porch back wall: a large grouped window beside the door, not a uniform stock bay.
-    betaMegaWindow(-262.15, 110.59, "w", false, 1.72, 1.30, 1.12, 3),
+    betaMegaWindow(-262.15, 110.59, "w", false, 2.05, 1.42, 1.12, 3),
     betaMegaWindow(-268.42, 110.59, "w", false, 0.62, 1.58, 0.98, 1, 3),
     // Long Vanderbilt Place sunroom elevation: tall grouped white multi-pane windows stepping with the facade rhythm.
-    betaMegaWindow(-257.45, 108.09, "w", false, 1.72, 1.34, 1.32, 3),
-    betaMegaWindow(-253.15, 108.09, "w", false, 1.72, 1.34, 1.34, 3),
-    betaMegaWindow(-249.05, 108.09, "w", false, 1.60, 1.32, 1.38, 3),
-    betaMegaWindow(-246.55, 108.09, "w", false, 1.15, 1.24, 1.44, 3),
+    betaMegaWindow(-257.45, 108.09, "w", false, 2.05, 1.46, 1.32, 3),
+    betaMegaWindow(-253.15, 108.09, "w", false, 2.05, 1.46, 1.34, 3),
+    betaMegaWindow(-249.05, 108.09, "w", false, 1.88, 1.40, 1.38, 3),
+    betaMegaWindow(-246.55, 108.09, "w", false, 1.34, 1.32, 1.44, 3),
     // West side toward 24th Ave: three separated groups with brick between them.
-    betaMegaWindow(-279.39, 98.0, "u", true, 1.16, 1.28, 0.96, 3),
-    betaMegaWindow(-279.39, 103.15, "u", true, 1.22, 1.30, 0.96, 3),
-    betaMegaWindow(-279.39, 108.55, "u", true, 1.22, 1.30, 0.96, 3),
+    betaMegaWindow(-279.39, 98.0, "u", true, 1.48, 1.40, 0.96, 3),
+    betaMegaWindow(-279.39, 103.15, "u", true, 1.52, 1.42, 0.96, 3),
+    betaMegaWindow(-279.39, 108.55, "u", true, 1.52, 1.42, 0.96, 3),
     // Mostly blank east end: only the two small high groups visible in the user photograph.
     betaMegaWindow(-245.39, 102.7, "u", false, 1.05, 1.10, 1.68, 2, 3),
     betaMegaWindow(-245.39, 105.5, "u", false, 1.05, 1.10, 1.68, 2, 3),
     // Rear east wing: large grouped windows separated by service doors and brick bays.
-    betaMegaWindow(-266.2, 96.39, "w", true, 1.68, 1.32, 1.20, 3),
-    betaMegaWindow(-260.7, 96.39, "w", true, 1.68, 1.32, 1.24, 3),
-    betaMegaWindow(-253.4, 96.39, "w", true, 1.68, 1.32, 1.32, 3),
+    betaMegaWindow(-266.2, 96.39, "w", true, 1.92, 1.42, 1.20, 3),
+    betaMegaWindow(-260.7, 96.39, "w", true, 1.92, 1.42, 1.24, 3),
+    betaMegaWindow(-253.4, 96.39, "w", true, 1.92, 1.42, 1.32, 3),
     // Short rear service strip at the west end.
-    betaMegaWindow(-276.2, 92.79, "w", true, 1.24, 1.20, 0.92, 3),
+    betaMegaWindow(-276.2, 92.79, "w", true, 1.44, 1.30, 0.92, 3),
     betaWindow(-272.2, 92.79, "w", true, 0.9, 1.05, 0.95),
   ],
   doors: [
@@ -310,16 +311,16 @@ const BETA: Override = house(58.6, {
     // Small black wall pack over the blank street gable letters.
     { u: [-275.55, -275.15], w: [112.37, 112.52], y0: 2.98, h: 0.16, tone: "iron" },
     // Simplified colorful shield crest below the applied letters.
-    { u: [-275.01, -274.31], w: [112.39, 112.51], y0: 1.27, h: 0.48, tone: "white" },
-    { u: [-274.93, -274.39], w: [112.39, 112.51], y0: 1.00, h: 0.27, tone: "white" },
-    { u: [-274.80, -274.52], w: [112.39, 112.51], y0: 0.84, h: 0.16, tone: "white" },
-    { u: [-274.66, -274.31], w: [112.40, 112.52], y0: 1.43, h: 0.30, tone: "brickDeep" },
-    { u: [-275.01, -274.82], w: [112.40, 112.52], y0: 1.08, h: 0.28, tone: "brickDeep" },
-    { u: [-274.93, -274.76], w: [112.41, 112.53], y0: 1.43, h: 0.11, tone: "signBlue" },
-    { u: [-274.81, -274.64], w: [112.41, 112.53], y0: 1.29, h: 0.11, tone: "signBlue" },
-    { u: [-274.69, -274.52], w: [112.41, 112.53], y0: 1.15, h: 0.11, tone: "signBlue" },
-    { u: [-274.80, -274.52], w: [112.41, 112.53], y0: 1.80, h: 0.17, tone: "bronze" },
-    { u: [-274.71, -274.61], w: [112.42, 112.54], y0: 1.96, h: 0.12, tone: "bronze" },
+    { u: [-275.08, -274.24], w: [112.39, 112.51], y0: 1.22, h: 0.56, tone: "white" },
+    { u: [-274.98, -274.34], w: [112.39, 112.51], y0: 0.93, h: 0.31, tone: "white" },
+    { u: [-274.82, -274.50], w: [112.39, 112.51], y0: 0.76, h: 0.17, tone: "white" },
+    { u: [-274.66, -274.24], w: [112.40, 112.52], y0: 1.43, h: 0.33, tone: "brickDeep" },
+    { u: [-275.08, -274.83], w: [112.40, 112.52], y0: 1.02, h: 0.31, tone: "brickDeep" },
+    { u: [-274.95, -274.77], w: [112.41, 112.53], y0: 1.44, h: 0.12, tone: "signBlue" },
+    { u: [-274.84, -274.66], w: [112.41, 112.53], y0: 1.28, h: 0.12, tone: "signBlue" },
+    { u: [-274.73, -274.55], w: [112.41, 112.53], y0: 1.12, h: 0.12, tone: "signBlue" },
+    { u: [-274.82, -274.50], w: [112.41, 112.53], y0: 1.84, h: 0.19, tone: "bronze" },
+    { u: [-274.73, -274.59], w: [112.42, 112.54], y0: 2.02, h: 0.13, tone: "bronze" },
     // Small masonry chimney and modest roof vents visible over the rear and east roof planes.
     { u: [-252.3, -251.75], w: [101.75, 102.30], y0: 4.56, h: 0.82, facade: "stone_law_base" },
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
@@ -391,7 +392,7 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.35, width: 3.45, height: 0.78, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#d8d6cc", fontScale: 1.05, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.35, width: 4.00, height: 0.95, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#d8d6cc", fontScale: 1.12, transparent: true },
     { u: -265.8, w: 112.83, y0: 3.07, width: 1.70, height: 0.30, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 1.00, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
