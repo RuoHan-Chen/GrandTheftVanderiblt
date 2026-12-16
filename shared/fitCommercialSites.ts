@@ -77,8 +77,8 @@ const VILLAGE_RETAINING_WALLS: Slab[] = ([[-50, -37], [-31, -13], [-7, 4], [34, 
   const [, outerW] = village.point([0, -19.35]);
   const range = [Math.min(u0, u1), Math.max(u0, u1)] as [number, number];
   return [
-    { u: range, w: [outerW, innerW], y0: 0.5, h: 1.28, facade: "brick_village_plain" },
-    { u: range, w: [outerW - 0.04, innerW + 0.04], y0: 1.78, h: 0.12, tone: "limestone" },
+    { u: range, w: [outerW, innerW], y0: 0.5, h: 1.48, facade: "brick_village_plain" },
+    { u: range, w: [outerW - 0.04, innerW + 0.04], y0: 1.98, h: 0.12, tone: "limestone" },
   ];
 });
 const VILLAGE_STOREFRONT_PIERS: Slab[] = [-50, -36, -31, -13, -7, 4, 34, 39.5, 44.5, 58].map((localU): Slab => {
@@ -94,11 +94,11 @@ const VILLAGE_TERRACE_RAILS: Slab[] = ([[-50, -37], [-31, -13], [-7, 4], [34, 39
   const range = [Math.min(u0, u1), Math.max(u0, u1)] as [number, number];
   const posts = Array.from({ length: Math.floor((b - a) / 1.55) + 1 }, (_, i) => a + i * 1.55);
   return [
-    { u: range, w: [railW - 0.018, railW + 0.018], y0: 2.43, h: 0.035, tone: "white" },
-    { u: range, w: [railW - 0.014, railW + 0.014], y0: 2.08, h: 0.024, tone: "white" },
+    { u: range, w: [railW - 0.018, railW + 0.018], y0: 2.86, h: 0.04, tone: "white" },
+    { u: range, w: [railW - 0.014, railW + 0.014], y0: 2.42, h: 0.028, tone: "white" },
     ...posts.map((localU): Slab => {
       const [u] = village.point([localU, 0]);
-      return { u: [u - 0.014, u + 0.014], w: [railW - 0.014, railW + 0.014], y0: 1.82, h: 0.66, tone: "white" };
+      return { u: [u - 0.014, u + 0.014], w: [railW - 0.014, railW + 0.014], y0: 1.98, h: 0.92, tone: "white" };
     }),
   ];
 });
@@ -107,7 +107,7 @@ const VILLAGE_TERRACE_HEDGES: Slab[] = ([[-48, -37], [-31, -14], [-7, 2], [45, 5
   const [u1] = village.point([b, 0]);
   const [, innerW] = village.point([0, -18.25]);
   const [, outerW] = village.point([0, -18.82]);
-  return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 1.78, h: 0.55, tone: "hedgeGreen" };
+  return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 1.98, h: 0.55, tone: "hedgeGreen" };
 });
 const VILLAGE_STOREFRONT_CANOPIES: Slab[] = VILLAGE_STOREFRONT_SILLS.map(([localU, y]): Slab => {
   const [a] = village.point([localU - 2.05, 0]);
