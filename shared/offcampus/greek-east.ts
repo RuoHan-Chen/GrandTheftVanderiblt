@@ -332,11 +332,11 @@ const LAMBDA_CHI: Override = house(59.1, {
     // a black portable hoop unit on the lower court, a second hoop at the upper court, black perimeter
     // fencing with gate openings, and the long see-through colonnade of light posts under a dark roof.
     // Lower court, plain concrete, no painted lines.
-    { u: [-268.8, -264.6], w: [66.1, 83.5], h: 0.14, tone: "patio", onGround: true },
+    { u: [-268.8, -264.6], w: [59.5, 83.5], h: 0.14, tone: "patio", onGround: true },
     // Continuous brick retaining wall with pale cap separating the lower and upper courts.
-    { u: [-264.55, -264.0], w: [66.1, 83.5], h: 1.05, tone: "brick", cap: true, capTone: "lambdaStone", onGround: true },
+    { u: [-264.55, -264.0], w: [59.5, 83.5], h: 1.05, tone: "brick", cap: true, capTone: "lambdaStone", onGround: true },
     // Upper court, plain concrete.
-    { u: [-263.9, -258.3], w: [66.1, 83.5], h: 0.14, tone: "patio", onGround: true },
+    { u: [-263.9, -258.3], w: [59.5, 83.5], h: 0.14, tone: "patio", onGround: true },
     // Black portable hoop unit on the lower court: weighted base, angled black post, white backboard with dark border, rim.
     { u: [-267.5, -266.9], w: [74.35, 75.05], y0: 0.14, h: 0.55, tone: "iron", onGround: true },
     { u: [-267.15, -266.95], w: [74.63, 74.77], y0: 0.6, h: 2.6, tone: "iron", onGround: true },
@@ -350,10 +350,8 @@ const LAMBDA_CHI: Override = house(59.1, {
     { u: [-259.29, -259.15], w: [73.5, 74.84], y0: 2.62, h: 0.08, tone: "iron", onGround: true },
     { u: [-259.29, -259.15], w: [73.5, 74.84], y0: 3.68, h: 0.08, tone: "iron", onGround: true },
     // Black metal perimeter fencing along both long court edges, with the gate rhythm of the photos.
-    ...Array.from({ length: 13 }, (_, i): Slab => ({ u: [-268.5 + i * 0.86, -268.42 + i * 0.86], w: [66.28, 66.4], y0: 0.14, h: 1.7, tone: "iron", onGround: true })),
-    { u: [-268.7, -258.2], w: [66.32, 66.4], y0: 1.76, h: 0.05, tone: "iron", onGround: true },
+    ...Array.from({ length: 13 }, (_, i): Slab => ({ u: [-268.5 + i * 0.86, -268.42 + i * 0.86], w: [59.68, 59.8], y0: 0.14, h: 1.7, tone: "iron", onGround: true })),
     ...Array.from({ length: 13 }, (_, i): Slab => ({ u: [-268.5 + i * 0.86, -268.42 + i * 0.86], w: [83.2, 83.32], y0: 0.14, h: 1.7, tone: "iron", onGround: true })),
-    { u: [-268.7, -258.2], w: [83.22, 83.3], y0: 1.76, h: 0.05, tone: "iron", onGround: true },
     // Long see-through colonnade at the upper court end: repeated light posts, open bays, thin dark roof with fascia.
     ...Array.from({ length: 8 }, (_, i): Slab => ({ u: [-256.7, -256.45], w: [68.3 + i * 1.85, 68.48 + i * 1.85], y0: 0.14, h: 2.55, tone: "white", onGround: true })),
     ...Array.from({ length: 8 }, (_, i): Slab => ({ u: [-255.0, -254.75], w: [68.3 + i * 1.85, 68.48 + i * 1.85], y0: 0.14, h: 2.55, tone: "white", onGround: true })),
