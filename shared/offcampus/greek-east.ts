@@ -84,9 +84,9 @@ const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): S
   let y = 0.04;
   for (const [i, h] of heights.entries()) {
     const tone = i % 5 === 2 ? "cobble2" : "lambdaStone";
-    const width = [0.38, 0.50, 0.43, 0.55, 0.36, 0.49, 0.42, 0.52, 0.39][i]!;
-    const depth = [0.045, 0.082, 0.055, 0.075, 0.045, 0.086, 0.056, 0.070, 0.046][i]!;
-    const shift = [0.045, -0.055, 0.07, -0.035, 0.06, -0.065, 0.04, -0.05, 0.055][i]!;
+    const width = [0.34, 0.52, 0.40, 0.58, 0.32, 0.50, 0.38, 0.55, 0.35][i]!;
+    const depth = [0.035, 0.105, 0.048, 0.088, 0.032, 0.112, 0.052, 0.076, 0.038][i]!;
+    const shift = [0.065, -0.075, 0.09, -0.05, 0.08, -0.085, 0.055, -0.065, 0.075][i]!;
     if (axis === "w") out.push({ u: [u + shift - width / 2, u + shift + width / 2], w: flip ? [w - depth, w + 0.012] : [w - 0.012, w + depth], y0: y, h, tone });
     else out.push({ u: flip ? [u - depth, u + 0.012] : [u - 0.012, u + depth], w: [w + shift - width / 2, w + shift + width / 2], y0: y, h, tone });
     y += h + [0.035, 0.055, 0.025, 0.07, 0.04, 0.06, 0.03, 0.05, 0.04][i]!;
@@ -310,15 +310,16 @@ const BETA: Override = house(58.6, {
     // Small black wall pack over the blank street gable letters.
     { u: [-275.55, -275.15], w: [112.37, 112.52], y0: 2.98, h: 0.16, tone: "iron" },
     // Simplified colorful shield crest below the applied letters.
-    { u: [-275.10, -274.20], w: [112.39, 112.51], y0: 1.00, h: 1.02, tone: "white" },
-    { u: [-275.10, -274.68], w: [112.40, 112.52], y0: 1.55, h: 0.43, tone: "brickDeep" },
-    { u: [-274.64, -274.20], w: [112.40, 112.52], y0: 1.55, h: 0.43, tone: "brickDeep" },
-    { u: [-275.10, -274.68], w: [112.40, 112.52], y0: 1.04, h: 0.47, tone: "signBlue" },
-    { u: [-274.64, -274.20], w: [112.40, 112.52], y0: 1.04, h: 0.47, tone: "white" },
-    { u: [-274.79, -274.53], w: [112.41, 112.53], y0: 1.20, h: 0.62, tone: "white" },
-    { u: [-274.74, -274.58], w: [112.42, 112.54], y0: 1.28, h: 0.18, tone: "signBlue" },
-    { u: [-274.82, -274.50], w: [112.41, 112.53], y0: 2.02, h: 0.20, tone: "bronze" },
-    { u: [-274.72, -274.60], w: [112.42, 112.54], y0: 2.20, h: 0.16, tone: "iron" },
+    { u: [-275.02, -274.30], w: [112.39, 112.51], y0: 1.28, h: 0.62, tone: "white" },
+    { u: [-274.94, -274.38], w: [112.39, 112.51], y0: 0.98, h: 0.30, tone: "white" },
+    { u: [-274.82, -274.50], w: [112.39, 112.51], y0: 0.84, h: 0.14, tone: "white" },
+    { u: [-275.02, -274.68], w: [112.40, 112.52], y0: 1.52, h: 0.34, tone: "brickDeep" },
+    { u: [-274.64, -274.30], w: [112.40, 112.52], y0: 1.52, h: 0.34, tone: "brickDeep" },
+    { u: [-274.94, -274.68], w: [112.40, 112.52], y0: 1.02, h: 0.44, tone: "signBlue" },
+    { u: [-274.64, -274.38], w: [112.40, 112.52], y0: 1.02, h: 0.44, tone: "white" },
+    { u: [-274.78, -274.54], w: [112.41, 112.53], y0: 1.18, h: 0.16, tone: "white" },
+    { u: [-274.82, -274.50], w: [112.41, 112.53], y0: 1.94, h: 0.18, tone: "bronze" },
+    { u: [-274.72, -274.60], w: [112.42, 112.54], y0: 2.10, h: 0.12, tone: "iron" },
     // Small masonry chimney and modest roof vents visible over the rear and east roof planes.
     { u: [-252.3, -251.75], w: [101.75, 102.30], y0: 4.56, h: 0.82, facade: "stone_law_base" },
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
@@ -390,8 +391,8 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.28, width: 3.90, height: 1.00, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#c9c7bd", fontScale: 1.10, transparent: true },
-    { u: -265.8, w: 112.76, y0: 3.07, width: 1.70, height: 0.30, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 1.00, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.35, width: 3.15, height: 0.68, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#c9c7bd", fontScale: 0.95, transparent: true },
+    { u: -265.8, w: 112.83, y0: 3.07, width: 1.70, height: 0.30, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 1.00, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
   boulders: [
