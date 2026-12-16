@@ -339,7 +339,7 @@ const thetaMegaRearRail = (u0: number, u1: number, w0: number, w1: number, y: nu
 const THETA: Override = house("brick_theta", {
   grid: 58.8, baseH: 0.25,
   volumes: [
-    { ...thetaVolume({ u: [TH_FRONT, thetaMegaRear], w: [29.6, 49.9], eave: 7.9, roof: "hip", ridge: 2.2, ridgeAlong: "u", roofColor: "bronze", roofSoffit: true }), facade: "brick_nphc_buff" },
+    { ...thetaVolume({ u: [TH_FRONT, thetaMegaRear], w: [29.6, 49.9], eave: 7.9, roof: "hip", ridge: 2.2, ridgeAlong: "u", roofColor: "bronze", roofSoffit: true }), facade: "brick_theta" },
   ],
   roofPatches: [{ points: [[-272.8, 36.5], [-265.4, 36.5], [-265.4, 43.2], [-272.8, 43.2]], y: 10.08, tone: "deck" }],
   porticos: [{ u: TH_FRONT, w: TH_STEP, flip: true, width: 7.9, depth: thetaMegaPorchDepth, base: thetaMegaDeck, eave: thetaMegaBalcony - 0.02, ridge: 0, columns: 2, entablature: 0.55, shaftRadius: 0.21, cornice: true }],
@@ -378,7 +378,7 @@ const THETA: Override = house("brick_theta", {
     { u: -280.85, w: 46.25, y: thetaMegaDeck, tone: "iron" },
     { u: -280.75, w: 33.0, y: thetaMegaDeck, tone: "iron" },
   ],
-  umbrellas: [{ u: -281.05, w: 48.0 }],
+  umbrellas: [{ u: -281.35, w: 48.75 }],
   umbrellaY: thetaMegaDeck,
   umbrellaTone: "stadiumCharcoal",
   signs: [
@@ -387,10 +387,10 @@ const THETA: Override = house("brick_theta", {
   ],
   slabs: [
     { u: [thetaMegaTerraceEdge, TH_FRONT + 0.02], w: [29.85, 49.75], y0: thetaMegaDeck - 0.14, h: 0.14, tone: "paving", facadeGrade: true },
-    { u: [thetaMegaTerraceEdge - 0.12, thetaMegaTerraceEdge + 0.03], w: [29.9, 49.7], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_nphc_buff" },
+    { u: [thetaMegaTerraceEdge - 0.12, thetaMegaTerraceEdge + 0.03], w: [29.9, 49.7], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
     { u: [thetaMegaTerraceEdge - 0.18, thetaMegaTerraceEdge + 0.07], w: [29.85, 49.75], y0: thetaMegaDeck - 0.06, h: 0.14, tone: "stone" },
-    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [29.72, 29.9], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_nphc_buff" },
-    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [49.7, 49.88], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_nphc_buff" },
+    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [29.72, 29.9], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
+    { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [49.7, 49.88], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
     ...[32.2, 39.8, 47.4].flatMap((w): Slab[] => [
       { u: [thetaMegaTerraceEdge - 0.155, thetaMegaTerraceEdge - 0.105], w: [w - 0.18, w + 0.18], y0: 0.23, h: 0.16, tone: "iron" },
     ]),
@@ -443,6 +443,9 @@ const THETA: Override = house("brick_theta", {
     ...thetaMegaRearRail(-257.85, -256.95, 36.37, 36.45, 3.45),
     { u: [thetaMegaRear - 0.12, thetaMegaRear - 0.06], w: [31.0, 32.4], y0: 3.95, h: 1.4, tone: "glass" },
     { u: [thetaMegaRear - 0.12, thetaMegaRear - 0.06], w: [34.7, 36.1], y0: 3.95, h: 1.4, tone: "glass" },
+    ...([[-270.7, 36.75], [-268.75, 36.9], [-268.3, 39.55], [-266.55, 42.35], [-270.9, 42.0]] as [number, number][]).map(([u, w]): Slab => ({
+      u: [u - 0.16, u + 0.16], w: [w - 0.16, w + 0.16], y0: 10.08, h: 0.16, tone: "white",
+    })),
   ],
   boulders: [...thetaMegaShrubRun(30.55, 12, 0), ...thetaMegaShrubRun(44.15, 13, 1)].map((shrub) => ({ ...shrub, kind: "hedge" as const })),
 });
