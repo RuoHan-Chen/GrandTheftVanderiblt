@@ -249,6 +249,7 @@ const BETA: Override = house(58.6, {
     { tone: "patio", points: [[-270.0, 94.2], [-267.0, 94.2], [-264.0, 88.0], [-266.6, 87.6]], layer: 1 },
     // Rear upper court surface: plain concrete, with painted line work omitted because the current courtyard photos show no bright court grid.
     { tone: "patio", points: [[-276.0, 82.8], [-253.2, 82.8], [-253.2, 90.4], [-276.0, 90.4]], layer: 1 },
+    { tone: "patio", points: [[-276.0, 90.4], [-253.2, 90.4], [-253.2, 94.8], [-276.0, 94.8]], layer: 1 },
   ],
   slabs: [
     // Thin cream fascia lines. These are deliberately narrow; the deep shadow comes from the roof overhang, not a beam.
