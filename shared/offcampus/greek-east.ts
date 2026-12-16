@@ -207,26 +207,26 @@ const BETA: Override = house(58.6, {
   },
   featureWindows: [
     // Recessed porch back wall: a large grouped window beside the door, not a uniform stock bay.
-    betaMegaWindow(-262.15, 110.59, "w", false, 2.05, 1.38, 1.12, 4),
+    betaMegaWindow(-262.15, 110.59, "w", false, 1.72, 1.30, 1.12, 3),
     betaMegaWindow(-268.42, 110.59, "w", false, 0.62, 1.58, 0.98, 1, 3),
     // Long Vanderbilt Place sunroom elevation: tall grouped white multi-pane windows stepping with the facade rhythm.
-    betaMegaWindow(-257.45, 108.09, "w", false, 2.18, 1.48, 1.32, 4),
-    betaMegaWindow(-253.15, 108.09, "w", false, 2.18, 1.48, 1.34, 4),
-    betaMegaWindow(-249.05, 108.09, "w", false, 2.02, 1.44, 1.38, 4),
-    betaMegaWindow(-246.55, 108.09, "w", false, 1.38, 1.34, 1.44, 3),
+    betaMegaWindow(-257.45, 108.09, "w", false, 1.72, 1.34, 1.32, 3),
+    betaMegaWindow(-253.15, 108.09, "w", false, 1.72, 1.34, 1.34, 3),
+    betaMegaWindow(-249.05, 108.09, "w", false, 1.60, 1.32, 1.38, 3),
+    betaMegaWindow(-246.55, 108.09, "w", false, 1.15, 1.24, 1.44, 3),
     // West side toward 24th Ave: three separated groups with brick between them.
-    betaMegaWindow(-279.39, 98.0, "u", true, 1.42, 1.40, 0.96, 3),
-    betaMegaWindow(-279.39, 103.15, "u", true, 1.48, 1.42, 0.96, 3),
-    betaMegaWindow(-279.39, 108.55, "u", true, 1.48, 1.42, 0.96, 3),
+    betaMegaWindow(-279.39, 98.0, "u", true, 1.16, 1.28, 0.96, 3),
+    betaMegaWindow(-279.39, 103.15, "u", true, 1.22, 1.30, 0.96, 3),
+    betaMegaWindow(-279.39, 108.55, "u", true, 1.22, 1.30, 0.96, 3),
     // Mostly blank east end: only the two small high groups visible in the user photograph.
     betaMegaWindow(-245.39, 102.7, "u", false, 1.05, 1.10, 1.68, 2, 3),
     betaMegaWindow(-245.39, 105.5, "u", false, 1.05, 1.10, 1.68, 2, 3),
     // Rear east wing: large grouped windows separated by service doors and brick bays.
-    betaMegaWindow(-266.2, 96.39, "w", true, 2.05, 1.44, 1.20, 4),
-    betaMegaWindow(-260.7, 96.39, "w", true, 2.05, 1.44, 1.24, 4),
-    betaMegaWindow(-253.4, 96.39, "w", true, 2.05, 1.44, 1.32, 4),
+    betaMegaWindow(-266.2, 96.39, "w", true, 1.68, 1.32, 1.20, 3),
+    betaMegaWindow(-260.7, 96.39, "w", true, 1.68, 1.32, 1.24, 3),
+    betaMegaWindow(-253.4, 96.39, "w", true, 1.68, 1.32, 1.32, 3),
     // Short rear service strip at the west end.
-    betaMegaWindow(-276.2, 92.79, "w", true, 1.55, 1.32, 0.92, 3),
+    betaMegaWindow(-276.2, 92.79, "w", true, 1.24, 1.20, 0.92, 3),
     betaWindow(-272.2, 92.79, "w", true, 0.9, 1.05, 0.95),
   ],
   doors: [
@@ -247,7 +247,7 @@ const BETA: Override = house(58.6, {
     { tone: "patio", points: [[-267.8, 110.68], [-260.4, 110.68], [-259.6, 113.35], [-266.6, 113.95]], layer: 1 },
     { tone: "patio", points: [[-280.2, 94.0], [-276.2, 94.0], [-276.2, 108.4], [-280.2, 108.4]], layer: 1 },
     { tone: "patio", points: [[-270.0, 94.2], [-267.0, 94.2], [-264.0, 88.0], [-266.6, 87.6]], layer: 1 },
-    // Rear half-court surface and simple permanent line work verified in the user courtyard photographs and satellite view.
+    // Rear upper court surface: plain concrete, with painted line work omitted because the current courtyard photos show no bright court grid.
     { tone: "patio", points: [[-276.0, 82.8], [-253.2, 82.8], [-253.2, 90.4], [-276.0, 90.4]], layer: 1 },
   ],
   slabs: [
@@ -343,11 +343,11 @@ const BETA: Override = house(58.6, {
     ...betaMegaFenceW(-276.0, 89.4, 90.4, 0.14),
     ...betaMegaFenceW(-253.2, 82.8, 90.4, 0.22),
     ...betaMegaFenceU(-276.0, -253.2, 82.45, 0.14),
-    // Low brick retaining edge at the outer courtyard grade change, with a gate break at the east end.
+    // Continuous brick retaining wall with a pale cap at the strong outer courtyard grade change.
     { u: [-276.2, -253.0], w: [82.02, 82.48], onGround: true, h: 1.05, tone: "lambdaBrick", cap: true, capTone: "limestone" },
     { u: [-276.15, -275.95], w: [87.50, 87.74], onGround: true, h: 1.58, tone: "iron" },
     { u: [-276.15, -275.95], w: [89.28, 89.52], onGround: true, h: 1.58, tone: "iron" },
-    // Permanent backyard basketball hoops.
+    // Black portable backyard basketball unit on the upper court.
     ...betaMegaHoop(-266.6, 89.15),
     // Utility cabinets at the east end and compact rear mechanical equipment, all permanent fixtures.
     { u: [-244.95, -243.95], w: [101.7, 103.0], onGround: true, h: 1.34, tone: "stadiumCharcoal" },
