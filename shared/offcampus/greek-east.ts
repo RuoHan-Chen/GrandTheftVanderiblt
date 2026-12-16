@@ -367,12 +367,12 @@ export const AEPI_FRONT_SHRUBS = [
 ];
 // Dense evergreen masses immediately before the end-face corners, verified in full-res IMG_5924.
 export const AEPI_END_SHRUBS = [
-  { u: -318.3, w: 63.6, size: [1.7, 0.95, 1.15] as const },
-  { u: -318.15, w: 64.5, size: [1.5, 0.85, 1.0] as const },
-  { u: -318.3, w: 68.9, size: [1.7, 0.95, 1.15] as const },
-  { u: -318.15, w: 69.7, size: [1.45, 0.8, 1.0] as const },
-  { u: -317.5, w: 64.1, size: [1.4, 0.8, 0.95] as const },
-  { u: -317.5, w: 69.2, size: [1.4, 0.8, 0.95] as const },
+  { u: -318.3, w: 63.7, size: [2.1, 1.1, 1.4] as const },
+  { u: -318.1, w: 64.7, size: [1.9, 1.0, 1.25] as const },
+  { u: -318.3, w: 69.3, size: [2.1, 1.1, 1.4] as const },
+  { u: -318.1, w: 70.1, size: [1.85, 0.95, 1.2] as const },
+  { u: -317.4, w: 64.2, size: [1.8, 0.95, 1.15] as const },
+  { u: -317.4, w: 69.8, size: [1.8, 0.95, 1.15] as const },
 ];
 export const AEPI_SIDE_SHRUBS = [-321.05, -320.35, -319.65, -318.98].map((u, i) => ({
   u, w: 74.02, size: [0.95, 0.5 + (i % 2) * 0.07, 0.62] as const,
@@ -547,13 +547,18 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-334.97, -331.13], w: [77.97, 78.1], y0: 5.39, h: 0.07, tone: "brick" },
     // Low stone seat wall with pale cap at the plaza edge, verified in the Dec 2026 frames: large ashlar courses
     // forming a long sitting edge inside the curved walk.
-    { onGround: true, u: [-327.5, -316.4], w: [60.5, 60.95], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
+    { onGround: true, u: [-327.5, -320.4], w: [60.5, 60.95], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
+    { onGround: true, u: [-320.6, -315.9], w: [61.4, 61.85], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
             // Brick terrace retaining cheeks, mostly hidden by planting but exposed at the central steps.
     { u: [-340.9, -334.7], w: [61.32, 61.5], y0: 0.88, h: 0.57, facade: "brick_aepi" },
     { u: [-331.4, -325.25], w: [61.32, 61.5], y0: 0.88, h: 0.57, facade: "brick_aepi" },
     // Continuous clipped evergreen cores underneath the irregular boulder foliage, preventing separated beads.
     { onGround: true, u: [-340.9, -334.7], w: [60.82, 61.37], h: 0.43, tone: "hedgeGreen" },
     { onGround: true, u: [-331.4, -325.25], w: [60.82, 61.37], h: 0.43, tone: "hedgeGreen" },
+    // Continuous dense evergreen cores immediately before the end-face corners, verified in full-res IMG_5924:
+    // large overlapping masses covering the corners rather than separated beads.
+    { onGround: true, u: [-318.9, -317.2], w: [63.2, 65.3], h: 0.95, tone: "hedgeGreen" },
+    { onGround: true, u: [-318.9, -317.2], w: [68.5, 70.6], h: 0.95, tone: "hedgeGreen" },
     // Thin mulch bed visible below the front planting in the 2015/2021 front references.
     { onGround: true, rise: 0.02, u: [-340.9, -334.7], w: [60.98, 61.34], h: 0.035, tone: "mulch" },
     { onGround: true, rise: 0.02, u: [-331.4, -325.25], w: [60.98, 61.34], h: 0.035, tone: "mulch" },
