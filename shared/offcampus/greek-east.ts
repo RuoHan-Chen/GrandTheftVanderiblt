@@ -73,9 +73,9 @@ const BETA_PERGOLA_W: [number, number] = [102.45, 108.55];
 const BETA_PERGOLA_RIDGE_W = (BETA_PERGOLA_W[0] + BETA_PERGOLA_W[1]) / 2;
 const BETA_PORCH_FLOOR = 0.38;
 
-const betaMegaWindow = (u: number, w: number, axis: "u" | "w", flip: boolean, width: number, height: number, y: number, columns: number, rows = 4): FeatureWindow => ({
-  u, w, y, width, height, axis, flip, columns, rows, depth: 0.12, trim: 0.06, recessed: 0.035,
-  trimTone: "white", glassTone: "glass", muntinTone: "white", muntinWidth: 0.027,
+const betaMegaWindow = (u: number, w: number, axis: "u" | "w", flip: boolean, width: number, height: number, y: number, columns: number, rows = 2): FeatureWindow => ({
+  u, w, y, width, height, axis, flip, columns, rows, depth: 0.12, trim: 0.085, recessed: 0.035,
+  trimTone: "white", glassTone: "towerGlassPale", muntinTone: "white", muntinWidth: 0.043,
 });
 
 const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): Slab[] => {
@@ -310,16 +310,16 @@ const BETA: Override = house(58.6, {
     // Small black wall pack over the blank street gable letters.
     { u: [-275.55, -275.15], w: [112.37, 112.52], y0: 2.98, h: 0.16, tone: "iron" },
     // Simplified colorful shield crest below the applied letters.
-    { u: [-275.02, -274.30], w: [112.39, 112.51], y0: 1.28, h: 0.62, tone: "white" },
-    { u: [-274.94, -274.38], w: [112.39, 112.51], y0: 0.98, h: 0.30, tone: "white" },
-    { u: [-274.82, -274.50], w: [112.39, 112.51], y0: 0.84, h: 0.14, tone: "white" },
-    { u: [-275.02, -274.68], w: [112.40, 112.52], y0: 1.52, h: 0.34, tone: "brickDeep" },
-    { u: [-274.64, -274.30], w: [112.40, 112.52], y0: 1.52, h: 0.34, tone: "brickDeep" },
-    { u: [-274.94, -274.68], w: [112.40, 112.52], y0: 1.02, h: 0.44, tone: "signBlue" },
-    { u: [-274.64, -274.38], w: [112.40, 112.52], y0: 1.02, h: 0.44, tone: "white" },
-    { u: [-274.78, -274.54], w: [112.41, 112.53], y0: 1.18, h: 0.16, tone: "white" },
-    { u: [-274.82, -274.50], w: [112.41, 112.53], y0: 1.94, h: 0.18, tone: "bronze" },
-    { u: [-274.72, -274.60], w: [112.42, 112.54], y0: 2.10, h: 0.12, tone: "iron" },
+    { u: [-274.94, -274.38], w: [112.39, 112.51], y0: 1.27, h: 0.48, tone: "white" },
+    { u: [-274.87, -274.45], w: [112.39, 112.51], y0: 1.00, h: 0.27, tone: "white" },
+    { u: [-274.76, -274.56], w: [112.39, 112.51], y0: 0.84, h: 0.16, tone: "white" },
+    { u: [-274.66, -274.38], w: [112.40, 112.52], y0: 1.43, h: 0.30, tone: "brickDeep" },
+    { u: [-274.94, -274.79], w: [112.40, 112.52], y0: 1.08, h: 0.28, tone: "brickDeep" },
+    { u: [-274.88, -274.73], w: [112.41, 112.53], y0: 1.43, h: 0.11, tone: "signBlue" },
+    { u: [-274.78, -274.63], w: [112.41, 112.53], y0: 1.29, h: 0.11, tone: "signBlue" },
+    { u: [-274.68, -274.53], w: [112.41, 112.53], y0: 1.15, h: 0.11, tone: "signBlue" },
+    { u: [-274.76, -274.56], w: [112.41, 112.53], y0: 1.80, h: 0.17, tone: "bronze" },
+    { u: [-274.69, -274.59], w: [112.42, 112.54], y0: 1.96, h: 0.12, tone: "bronze" },
     // Small masonry chimney and modest roof vents visible over the rear and east roof planes.
     { u: [-252.3, -251.75], w: [101.75, 102.30], y0: 4.56, h: 0.82, facade: "stone_law_base" },
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
