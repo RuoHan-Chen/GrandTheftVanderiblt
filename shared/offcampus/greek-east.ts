@@ -83,7 +83,7 @@ const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): S
   const out: Slab[] = [];
   let y = 0.04;
   for (const [i, h] of heights.entries()) {
-    const tone = i % 4 === 1 ? "stone" : "lambdaStone";
+    const tone = i % 5 === 2 ? "cobble2" : "lambdaStone";
     const width = [0.25, 0.34, 0.29, 0.36, 0.24, 0.33, 0.27, 0.35, 0.26][i]!;
     const depth = [0.045, 0.075, 0.055, 0.07, 0.045, 0.08, 0.055, 0.065, 0.045][i]!;
     const shift = [0.02, -0.025, 0.035, -0.015, 0.025, -0.03, 0.015, -0.02, 0.03][i]!;
@@ -329,8 +329,10 @@ const BETA: Override = house(58.6, {
     { u: [-256.2, -256.0], w: [99.4, 99.6], y0: 4.34, h: 0.38, tone: "iron" },
     { u: [-267.2, -248.0], w: [102.16, 102.31], y0: 4.88, h: 0.075, tone: "lambdaShadow" },
     { u: [-274.80, -274.65], w: [96.2, 111.2], y0: 5.02, h: 0.075, tone: "lambdaShadow" },
-    { u: [-268.9, -267.8], w: [97.0, 106.9], y0: 4.35, h: 0.055, tone: "lambdaShadow", turn: 13 },
-    { u: [-254.8, -253.7], w: [97.4, 106.7], y0: 4.32, h: 0.055, tone: "lambdaShadow", turn: -11 },
+    { u: [-272.10, -265.90], w: [99.22, 99.36], y0: 4.32, h: 0.055, tone: "lambdaShadow", turn: -69 },
+    { u: [-272.10, -265.90], w: [105.02, 105.16], y0: 4.32, h: 0.055, tone: "lambdaShadow", turn: 69 },
+    { u: [-249.60, -243.40], w: [99.22, 99.36], y0: 4.32, h: 0.055, tone: "lambdaShadow", turn: 69 },
+    { u: [-249.60, -243.40], w: [105.02, 105.16], y0: 4.32, h: 0.055, tone: "lambdaShadow", turn: -69 },
     { u: [-258.35, -258.05], w: [103.65, 103.95], y0: 4.78, h: 0.48, tone: "lambdaShadow" },
     { u: [-263.35, -263.05], w: [99.85, 100.15], y0: 4.82, h: 0.38, tone: "iron" },
     // Rear white service doors with narrow vertical slit glazing.
@@ -396,7 +398,7 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.10, width: 4.65, height: 1.28, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#f0eee7", fontScale: 0.92, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.10, width: 4.65, height: 1.28, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#f0eee7", fontScale: 1.15, transparent: true },
     { u: -265.8, w: 112.76, y0: 3.12, width: 1.08, height: 0.22, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 0.62, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
