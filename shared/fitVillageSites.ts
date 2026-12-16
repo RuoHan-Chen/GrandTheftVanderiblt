@@ -355,6 +355,22 @@ const amenityDeck: [number, number][] = [[-929, 523], [-905, 523], [-905, 536], 
 const amenityPoolCoping: [number, number][] = [[-927.8, 526.35], [-927.15, 525.7], [-910.85, 525.7], [-910.2, 526.35], [-910.2, 532.85], [-910.85, 533.5], [-927.15, 533.5], [-927.8, 532.85]];
 const amenityPoolTile: [number, number][] = [[-927.58, 526.42], [-927.12, 525.96], [-910.88, 525.96], [-910.42, 526.42], [-910.42, 532.78], [-910.88, 533.24], [-927.12, 533.24], [-927.58, 532.78]];
 const amenityPoolWater: [number, number][] = [[-927.4, 526.62], [-927.07, 526.12], [-910.93, 526.12], [-910.6, 526.62], [-910.6, 532.58], [-910.93, 533.08], [-927.07, 533.08], [-927.4, 532.58]];
+const poolTileAccentSlabs: Slab[] = [
+  ...Array.from({ length: 38 }, (_, i): Slab[] => {
+    const u0 = -926.95 + i * 0.425;
+    return [526.25, 532.95].map((w): Slab => ({
+      u: [u0, u0 + 0.38], w: [w - 0.09, w + 0.09], y0: amenityDeckY + 0.105, h: 0.018,
+      tone: i % 4 === 0 ? "towerGlassPale" : "villagePoolTile",
+    }));
+  }).flat(),
+  ...Array.from({ length: 13 }, (_, i): Slab[] => {
+    const w0 = 526.65 + i * 0.43;
+    return [-927.32, -910.68].map((u): Slab => ({
+      u: [u - 0.09, u + 0.09], w: [w0, w0 + 0.38], y0: amenityDeckY + 0.105, h: 0.018,
+      tone: i % 4 === 0 ? "towerGlassPale" : "villagePoolTile",
+    }));
+  }).flat(),
+];
 
 const amenityCheekSlabs: Slab[] = Array.from({ length: 10 }, (_, i): Slab[] => {
   const top = 6.22 + i * 0.26;
@@ -369,9 +385,9 @@ const amenityCheekSlabs: Slab[] = Array.from({ length: 10 }, (_, i): Slab[] => {
 
 const amenityDetailSlabs: Slab[] = [
   { u: [-907.86, -907.8], w: [528.82, 530.18], y0: 5.66, h: 2.15, tone: "bensonDark" },
-  { u: [-907.88, -907.78], w: [528.48, 528.82], y0: 5.66, h: 2.6, tone: "sage" },
-  { u: [-907.88, -907.78], w: [530.18, 530.52], y0: 5.66, h: 2.6, tone: "sage" },
-  { u: [-907.88, -907.78], w: [528.48, 530.52], y0: 8.03, h: 0.18, tone: "sage" },
+  { u: [-907.88, -907.78], w: [528.48, 528.82], y0: 5.66, h: 2.6, tone: "white" },
+  { u: [-907.88, -907.78], w: [530.18, 530.52], y0: 5.66, h: 2.6, tone: "white" },
+  { u: [-907.88, -907.78], w: [528.48, 530.52], y0: 8.03, h: 0.18, tone: "white" },
   { u: [-907.96, -907.78], w: [527.15, 531.85], y0: 8.42, h: 0.16, tone: "limestone" },
   { u: [-908.31, -908.25], w: [528.95, 530.05], y0: 8.58, h: 1.12, tone: "glass" },
   { u: [-908.44, -908.34], w: [527.45, 531.55], y0: 8.73, h: 0.06, tone: "iron" },
@@ -464,7 +480,7 @@ const courtBalconyDoor = (u: number, w: number, y: number, flip = false): Featur
 });
 
 const amenityFeatureWindows: FeatureWindow[] = [
-  { u: -907.86, w: 529.5, y: 8.45, width: 3.25, height: 2.6, arch: 1.15, columns: 1, depth: 0.24, trim: 0.14, trimTone: "brick", glassTone: "warmGlass", flip: true },
+  { u: -907.86, w: 529.5, y: 8.45, width: 3.25, height: 2.6, arch: 1.15, columns: 1, depth: 0.24, trim: 0.14, trimTone: "brick", glassTone: "towerGlassPale", flip: true },
   ...[521.8, 524.1, 534.9, 537.2].map((w): FeatureWindow => ({ u: -907.26, w, y: 8.65, width: 1.7, height: 1.65, columns: 2, rows: 2, depth: 0.12, trim: 0.1, trimTone: "white", glassTone: "glass", flip: true })),
 ];
 
@@ -629,11 +645,11 @@ export const VILLAGE_SITES: Record<string, Override> = {
     family: "F3", recipe: "village-north-apartments", levels: 3, wall: "brick_college", trim: "limestone",
     massing: {
       ...apartmentMassing(northApartmentVolumes, northApartmentSlabs, northCourtyardGable),
-      doors: [{ u: -913.69, w: 462, y: 0.35, width: 2.2, height: 2.35, flip: true, glazed: true, storefront: true, sidelightWidth: 0.55, visual: false }, { u: -907.86, w: 529.08, y: 5.66, width: 0.92, height: 2.05, flip: true, paint: "navy" }],
+      doors: [{ u: -913.69, w: 462, y: 0.35, width: 2.2, height: 2.35, flip: true, glazed: true, storefront: true, sidelightWidth: 0.55, visual: false }, { u: -907.86, w: 529.08, y: 5.66, width: 0.92, height: 2.05, flip: true, paint: "navy", visual: false }],
       featureWindows: [...northExteriorDoors, ...northExteriorWindows, ...northCourtWindows, ...northCourtBalconyDoors, northCenterUpperWindow, northGableVent, ...amenityFeatureWindows],
       signs: [{ u: -907.88, w: 531.2, y0: 5.95, width: 1.65, height: 1.7, flip: true, text: "POOL RULES", subtitle: "NO LIFEGUARD", bg: "#f2eee4", fg: "#343638", fontScale: 0.62 }],
       volumes: [...northApartmentVolumes, amenityPavilion, amenityWestWing, amenityEastWing],
-      slabs: [...northApartmentSlabs, ...amenityDetailSlabs, ...amenityCheekSlabs, ...poolLoungeSlabs, ...poolFenceSlabs, ...courtyardBenchSlabs],
+      slabs: [...northApartmentSlabs, ...amenityDetailSlabs, ...amenityCheekSlabs, ...poolLoungeSlabs, ...poolFenceSlabs, ...poolTileAccentSlabs, ...courtyardBenchSlabs],
       ramps: [...poolStairRailRamps, ...poolLoungeRamps],
       boulders: courtyardShrubs,
       pavements: [
