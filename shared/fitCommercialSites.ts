@@ -59,7 +59,7 @@ const VILLAGE_STOREFRONT_SILLS: [number, number][] = [
 ];
 const VILLAGE_STOREFRONT_WINDOWS: FeatureWindow[] = VILLAGE_STOREFRONT_SILLS.map(([localU, y]): FeatureWindow => {
   const [u, w] = villageWest(localU);
-  return { u, w, axis: "w", flip: true, y, width: 4.6, height: 2.15, depth: 0.16, trim: 0.08, columns: 3, rows: 2, mullion: 0.035, trimTone: "iron", glassTone: "villageGlass", muntinTone: "iron", muntinWidth: 0.03 };
+  return { u, w, axis: "w", flip: true, y, width: 4.6, height: 2.15, depth: 0.16, trim: 0.08, columns: 4, rows: 2, mullion: 0.035, trimTone: "iron", glassTone: "towerGlass", muntinTone: "iron", muntinWidth: 0.03 };
 });
 const villageEntry = village.entry("west", [0, -16], 2.13, [[-0.2, -23.9]], 2.5, 3.23, 0);
 const VILLAGE_STOREFRONT_DOORS: FittedDoor[] = [-34, -10, 42].map((localU) => {
