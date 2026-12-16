@@ -242,8 +242,10 @@ const BETA: Override = house(58.6, {
     { tone: "mulch", points: [[-259.8, 108.45], [-245.45, 108.45], [-245.45, 109.8], [-259.8, 109.8]], layer: 1 },
     { tone: "patio", points: [[BETA_PERGOLA_U[0] - 0.25, BETA_PERGOLA_W[0] - 0.2], [BETA_PERGOLA_U[1] + 0.25, BETA_PERGOLA_W[0] - 0.2], [BETA_PERGOLA_U[1] + 0.25, BETA_PERGOLA_W[1] + 0.2], [BETA_PERGOLA_U[0] - 0.25, BETA_PERGOLA_W[1] + 0.2]], layer: 1 },
     { tone: "patio", points: [[-267.8, 110.68], [-260.4, 110.68], [-259.6, 113.35], [-266.6, 113.95]], layer: 1 },
+    { tone: "patio", points: [[-280.2, 94.0], [-276.2, 94.0], [-276.2, 108.4], [-280.2, 108.4]], layer: 1 },
+    { tone: "patio", points: [[-270.0, 94.2], [-267.0, 94.2], [-264.0, 88.0], [-266.6, 87.6]], layer: 1 },
     // Rear half-court surface and simple permanent line work verified in the user courtyard photographs and satellite view.
-    { tone: "towerConcrete", points: [[-276.0, 82.6], [-253.2, 82.6], [-253.2, 93.7], [-276.0, 93.7]], layer: 1 },
+    { tone: "paving", points: [[-276.0, 82.6], [-253.2, 82.6], [-253.2, 93.7], [-276.0, 93.7]], layer: 1 },
     { tone: "recLine", points: [[-264.72, 82.85], [-264.48, 82.85], [-264.48, 93.45], [-264.72, 93.45]], layer: 2 },
     { tone: "recLine", points: [[-275.65, 87.93], [-253.55, 87.93], [-253.55, 88.17], [-275.65, 88.17]], layer: 2 },
     { tone: "recLine", points: [[-271.88, 82.85], [-271.56, 82.85], [-271.56, 93.45], [-271.88, 93.45]], layer: 2 },
@@ -332,14 +334,26 @@ const BETA: Override = house(58.6, {
     ...betaMegaServiceDoor(-269.0, 96.38, "w", true, 0.50),
     ...betaMegaServiceDoor(-256.1, 96.38, "w", true, 0.56),
     ...betaMegaServiceDoor(-274.2, 92.78, "w", true, 0.28),
+    // Covered rear colonnade: a dark low roof on separate white posts, open beneath rather than a solid connector.
+    { u: [-270.1, -245.6], w: [94.78, 96.56], y0: 3.02, h: 0.14, tone: "lambdaSlate" },
+    { u: [-270.1, -245.6], w: [94.72, 94.86], y0: 3.03, h: 0.12, tone: "white" },
+    ...[-269.3, -266.0, -262.6, -259.2, -255.8, -252.4, -248.7, -245.9].map((u): Slab => ({ u: [u - 0.075, u + 0.075], w: [94.91, 95.07], y0: 0.10, h: 2.98, tone: "white" })),
+    ...[-269.3, -266.0, -262.6, -259.2, -255.8, -252.4, -248.7, -245.9].map((u): Slab => ({ u: [u - 0.14, u + 0.14], w: [94.84, 95.14], y0: 2.82, h: 0.18, tone: "white" })),
     // Rear black metal fence on the concrete curb, with gaps left as gates.
     ...betaMegaFenceU(-278.6, -270.0, 94.85, 0.20),
     ...betaMegaFenceU(-267.4, -247.0, 94.85, 0.28),
-    ...betaMegaFenceW(-276.0, 82.6, 93.7, 0.14),
+    ...betaMegaFenceW(-276.0, 82.6, 90.7, 0.14),
+    ...betaMegaFenceW(-276.0, 92.6, 93.7, 0.14),
     ...betaMegaFenceW(-253.2, 82.6, 93.7, 0.22),
-    ...betaMegaFenceU(-276.0, -253.2, 82.45, 0.14),
-    // Low brick retaining edge at the outer courtyard grade change.
-    { u: [-276.2, -253.0], w: [82.10, 82.42], onGround: true, h: 0.72, tone: "lambdaBrick", cap: true, capTone: "stone" },
+    ...betaMegaFenceU(-276.0, -265.0, 82.45, 0.14),
+    ...betaMegaFenceU(-261.8, -253.2, 82.45, 0.14),
+    // Low brick retaining edge at the outer courtyard grade change, with a gate break at the east end.
+    { u: [-276.2, -258.2], w: [82.02, 82.48], onGround: true, h: 0.92, tone: "lambdaBrick", cap: true, capTone: "limestone" },
+    { u: [-255.6, -253.0], w: [82.02, 82.48], onGround: true, h: 0.92, tone: "lambdaBrick", cap: true, capTone: "limestone" },
+    { u: [-276.15, -275.95], w: [90.60, 90.84], onGround: true, h: 1.58, tone: "iron" },
+    { u: [-276.15, -275.95], w: [92.48, 92.72], onGround: true, h: 1.58, tone: "iron" },
+    { u: [-264.95, -264.75], w: [82.34, 82.58], onGround: true, h: 1.58, tone: "iron" },
+    { u: [-261.95, -261.75], w: [82.34, 82.58], onGround: true, h: 1.58, tone: "iron" },
     // Permanent backyard basketball hoops.
     ...betaMegaHoop(-276.35, 88.05, 1),
     ...betaMegaHoop(-252.85, 88.05, -1),
