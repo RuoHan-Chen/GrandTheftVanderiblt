@@ -79,15 +79,17 @@ const betaMegaWindow = (u: number, w: number, axis: "u" | "w", flip: boolean, wi
 });
 
 const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): Slab[] => {
-  const heights = [0.42, 0.31, 0.48, 0.36, 0.52, 0.33, 0.44, 0.38, 0.28];
+  const heights = [0.42, 0.31, 0.48, 0.36, 0.52, 0.33, 0.44, 0.30];
   const out: Slab[] = [];
   let y = 0.04;
   for (const [i, h] of heights.entries()) {
-    const tone = i % 3 === 1 ? "limestone" : "stone";
-    const width = i % 2 ? 0.38 : 0.46;
-    if (axis === "w") out.push({ u: [u - width / 2, u + width / 2], w: flip ? [w - 0.10, w + 0.015] : [w - 0.015, w + 0.10], y0: y, h, tone });
-    else out.push({ u: flip ? [u - 0.10, u + 0.015] : [u - 0.015, u + 0.10], w: [w - width / 2, w + width / 2], y0: y, h, tone });
-    y += h + 0.018;
+    const tone = i % 4 === 1 ? "stone" : "cobble2";
+    const width = [0.34, 0.48, 0.39, 0.52, 0.31, 0.46, 0.37, 0.50, 0.35][i]!;
+    const depth = [0.07, 0.12, 0.08, 0.11, 0.07, 0.13, 0.08, 0.10, 0.07][i]!;
+    const shift = [0.02, -0.025, 0.035, -0.015, 0.025, -0.03, 0.015, -0.02, 0.03][i]!;
+    if (axis === "w") out.push({ u: [u + shift - width / 2, u + shift + width / 2], w: flip ? [w - depth, w + 0.012] : [w - 0.012, w + depth], y0: y, h, tone });
+    else out.push({ u: flip ? [u - depth, u + 0.012] : [u - 0.012, u + depth], w: [w + shift - width / 2, w + shift + width / 2], y0: y, h, tone });
+    y += h + [0.035, 0.055, 0.025, 0.07, 0.04, 0.06, 0.03, 0.05, 0.04][i]!;
   }
   return out;
 };
@@ -119,21 +121,21 @@ const betaMegaTerraceWall = (cu: number, cw: number, radius: number, a0: number,
 
 const betaMegaFenceU = (u0: number, u1: number, w: number, base = 0.16): Slab[] => {
   const pickets: Slab[] = [];
-  for (let u = u0; u <= u1 + 0.01; u += 0.34) pickets.push({ u: [u - 0.018, u + 0.018], w: [w - 0.018, w + 0.018], y0: base, h: 1.26, tone: "iron" });
+  for (let u = u0; u <= u1 + 0.01; u += 0.38) pickets.push({ u: [u - 0.026, u + 0.026], w: [w - 0.018, w + 0.018], y0: base, h: 1.46, tone: "iron" });
   return [
     ...pickets,
-    { u: [u0, u1], w: [w - 0.025, w + 0.025], y0: base + 0.22, h: 0.04, tone: "iron" },
-    { u: [u0, u1], w: [w - 0.025, w + 0.025], y0: base + 1.16, h: 0.05, tone: "iron" },
+    { u: [u0, u1], w: [w - 0.025, w + 0.025], y0: base + 0.22, h: 0.06, tone: "iron" },
+    { u: [u0, u1], w: [w - 0.025, w + 0.025], y0: base + 1.32, h: 0.07, tone: "iron" },
   ];
 };
 
 const betaMegaFenceW = (u: number, w0: number, w1: number, base = 0.16): Slab[] => {
   const pickets: Slab[] = [];
-  for (let w = w0; w <= w1 + 0.01; w += 0.34) pickets.push({ u: [u - 0.018, u + 0.018], w: [w - 0.018, w + 0.018], y0: base, h: 1.26, tone: "iron" });
+  for (let w = w0; w <= w1 + 0.01; w += 0.38) pickets.push({ u: [u - 0.026, u + 0.026], w: [w - 0.018, w + 0.018], y0: base, h: 1.46, tone: "iron" });
   return [
     ...pickets,
-    { u: [u - 0.025, u + 0.025], w: [w0, w1], y0: base + 0.22, h: 0.04, tone: "iron" },
-    { u: [u - 0.025, u + 0.025], w: [w0, w1], y0: base + 1.16, h: 0.05, tone: "iron" },
+    { u: [u - 0.025, u + 0.025], w: [w0, w1], y0: base + 0.22, h: 0.06, tone: "iron" },
+    { u: [u - 0.025, u + 0.025], w: [w0, w1], y0: base + 1.32, h: 0.07, tone: "iron" },
   ];
 };
 
@@ -148,13 +150,13 @@ const betaMegaServiceDoor = (u: number, w: number, axis: "u" | "w", flip: boolea
   return [panel, slit];
 };
 
-const betaMegaChair = (u: number, w: number): Slab[] => [
-  { u: [u - 0.34, u + 0.34], w: [w - 0.28, w + 0.28], y0: 0.34, h: 0.08, tone: "woodOrange" },
-  { u: [u - 0.35, u + 0.35], w: [w - 0.33, w - 0.25], y0: 0.42, h: 0.74, tone: "woodOrange" },
-  { u: [u - 0.43, u - 0.31], w: [w - 0.28, w + 0.28], y0: 0.52, h: 0.07, tone: "woodOrange" },
-  { u: [u + 0.31, u + 0.43], w: [w - 0.28, w + 0.28], y0: 0.52, h: 0.07, tone: "woodOrange" },
-  { u: [u - 0.24, u - 0.16], w: [w - 0.18, w + 0.18], y0: 0.03, h: 0.32, tone: "door" },
-  { u: [u + 0.16, u + 0.24], w: [w - 0.18, w + 0.18], y0: 0.03, h: 0.32, tone: "door" },
+const betaMegaChair = (u: number, w: number, lift = 0): Slab[] => [
+  { u: [u - 0.34, u + 0.34], w: [w - 0.28, w + 0.28], y0: lift + 0.34, h: 0.08, tone: "woodOrange" },
+  { u: [u - 0.35, u + 0.35], w: [w - 0.33, w - 0.25], y0: lift + 0.42, h: 0.74, tone: "woodOrange" },
+  { u: [u - 0.43, u - 0.31], w: [w - 0.28, w + 0.28], y0: lift + 0.52, h: 0.07, tone: "woodOrange" },
+  { u: [u + 0.31, u + 0.43], w: [w - 0.28, w + 0.28], y0: lift + 0.52, h: 0.07, tone: "woodOrange" },
+  { u: [u - 0.24, u - 0.16], w: [w - 0.18, w + 0.18], y0: lift + 0.03, h: 0.32, tone: "door" },
+  { u: [u + 0.16, u + 0.24], w: [w - 0.18, w + 0.18], y0: lift + 0.03, h: 0.32, tone: "door" },
 ];
 
 const betaMegaPergolaRafters = (): Slab[] => {
@@ -174,14 +176,15 @@ const betaMegaPergolaRafters = (): Slab[] => {
   return out;
 };
 
-const betaMegaHoop = (u: number, w: number): Slab[] => [
-  { u: [u - 0.06, u + 0.06], w: [w - 0.06, w + 0.06], onGround: true, h: 3.05, tone: "iron" },
-  { u: [u - 0.035, u + 0.035], w: [w - 0.82, w + 0.82], y0: 2.62, h: 1.02, tone: "towerGlassPale" },
-  { u: [u - 0.055, u + 0.055], w: [w - 0.88, w + 0.88], y0: 3.58, h: 0.07, tone: "white" },
-  { u: [u - 0.055, u + 0.055], w: [w - 0.88, w + 0.88], y0: 2.55, h: 0.07, tone: "white" },
-  { u: [u - 0.055, u + 0.055], w: [w - 0.88, w - 0.81], y0: 2.55, h: 1.10, tone: "white" },
-  { u: [u - 0.055, u + 0.055], w: [w + 0.81, w + 0.88], y0: 2.55, h: 1.10, tone: "white" },
-  { u: [u - 0.24, u + 0.24], w: [w - 0.18, w + 0.18], y0: 2.96, h: 0.045, tone: "iron" },
+const betaMegaHoop = (u: number, w: number, inward: 1 | -1): Slab[] => [
+  { u: [u - 0.075, u + 0.075], w: [w - 0.075, w + 0.075], onGround: true, h: 3.12, tone: "iron" },
+  { u: inward > 0 ? [u, u + 0.58] : [u - 0.58, u], w: [w - 0.045, w + 0.045], y0: 3.22, h: 0.09, tone: "iron" },
+  { u: [u + inward * 0.58 - 0.04, u + inward * 0.58 + 0.04], w: [w - 0.82, w + 0.82], y0: 2.62, h: 1.02, tone: "towerGlassPale" },
+  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w - 0.88, w + 0.88], y0: 3.58, h: 0.07, tone: "white" },
+  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w - 0.88, w + 0.88], y0: 2.55, h: 0.07, tone: "white" },
+  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w - 0.88, w - 0.81], y0: 2.55, h: 1.10, tone: "white" },
+  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w + 0.81, w + 0.88], y0: 2.55, h: 1.10, tone: "white" },
+  { u: [u + inward * 0.58 - 0.24, u + inward * 0.58 + 0.24], w: [w - 0.18, w + 0.18], y0: 2.96, h: 0.045, tone: "iron" },
 ];
 
 const BETA: Override = house(58.6, {
@@ -189,7 +192,7 @@ const BETA: Override = house(58.6, {
   volumes: [
     // Low rear service strip, deep west cross-wing, long east wing and recessed entry back wall.
     { u: [-279.35, -270.1], w: [92.82, 95.0], eave: 3.44, roof: "hip", ridge: 0.82, ridgeAlong: "u", roofColor: "lambdaSlate", floors: 1, omitBands: true, roofSoffit: true, sideOver: 0.48, endOver: 0.48 },
-    { u: [-279.35, -270.1], w: [95.0, 112.3], eave: 3.55, roof: "gable", ridge: 1.56, ridgeAlong: "w", roofColor: "lambdaSlate", floors: 1, omitBands: true, roofSoffit: true, sideOver: 0.64, endOver: 0.64, smoothRoof: true },
+    { u: [-279.35, -270.1], w: [95.0, 112.3], eave: 3.55, roof: "gable", ridge: 1.56, ridgeAlong: "w", roofColor: "lambdaSlate", floors: 1, omitBands: true, roofSoffit: true, sideOver: 0.64, endOver: 0.64 },
     { u: [-270.1, -245.42], w: [96.42, 108.05], eave: 3.46, roof: "flat", omitRoof: true, roofColor: "lambdaSlate", floors: 1, omitBands: true },
     { u: [-270.1, -260.5], w: [108.05, 110.55], eave: 3.34, roof: "flat", omitRoof: true, roofColor: "lambdaSlate", floors: 1, omitBands: true },
   ],
@@ -206,20 +209,21 @@ const BETA: Override = house(58.6, {
     betaMegaWindow(-262.15, 110.59, "w", false, 2.55, 1.48, 1.12, 5),
     betaMegaWindow(-268.42, 110.59, "w", false, 0.62, 1.58, 0.98, 1, 3),
     // Long Vanderbilt Place sunroom elevation: tall grouped white multi-pane windows stepping with the facade rhythm.
-    betaMegaWindow(-257.45, 108.09, "w", false, 2.55, 1.52, 1.38, 5),
-    betaMegaWindow(-253.15, 108.09, "w", false, 2.55, 1.52, 1.42, 5),
-    betaMegaWindow(-249.05, 108.09, "w", false, 1.62, 1.42, 1.48, 3),
+    betaMegaWindow(-257.45, 108.09, "w", false, 2.80, 1.66, 1.32, 5),
+    betaMegaWindow(-253.15, 108.09, "w", false, 2.80, 1.66, 1.34, 5),
+    betaMegaWindow(-249.05, 108.09, "w", false, 2.55, 1.62, 1.38, 5),
+    betaMegaWindow(-246.55, 108.09, "w", false, 1.72, 1.52, 1.44, 3),
     // West side toward 24th Ave: three separated groups with brick between them.
-    betaMegaWindow(-279.39, 98.0, "u", true, 1.55, 1.42, 1.02, 3),
-    betaMegaWindow(-279.39, 103.15, "u", true, 1.65, 1.46, 1.02, 3),
-    betaMegaWindow(-279.39, 108.55, "u", true, 1.65, 1.46, 1.02, 3),
+    betaMegaWindow(-279.39, 98.0, "u", true, 1.75, 1.55, 0.96, 3),
+    betaMegaWindow(-279.39, 103.15, "u", true, 1.85, 1.58, 0.96, 3),
+    betaMegaWindow(-279.39, 108.55, "u", true, 1.85, 1.58, 0.96, 3),
     // Mostly blank east end: only the two small high groups visible in the user photograph.
     betaMegaWindow(-245.39, 102.7, "u", false, 1.05, 1.10, 1.68, 2, 3),
     betaMegaWindow(-245.39, 105.5, "u", false, 1.05, 1.10, 1.68, 2, 3),
     // Rear east wing: large grouped windows separated by service doors and brick bays.
-    betaMegaWindow(-266.2, 96.39, "w", true, 2.35, 1.50, 1.24, 5),
-    betaMegaWindow(-260.7, 96.39, "w", true, 2.35, 1.50, 1.28, 5),
-    betaMegaWindow(-253.4, 96.39, "w", true, 2.35, 1.50, 1.36, 5),
+    betaMegaWindow(-266.2, 96.39, "w", true, 2.60, 1.62, 1.20, 5),
+    betaMegaWindow(-260.7, 96.39, "w", true, 2.60, 1.62, 1.24, 5),
+    betaMegaWindow(-253.4, 96.39, "w", true, 2.60, 1.62, 1.32, 5),
     // Short rear service strip at the west end.
     betaMegaWindow(-276.2, 92.79, "w", true, 1.55, 1.32, 0.92, 3),
     betaWindow(-272.2, 92.79, "w", true, 0.9, 1.05, 0.95),
@@ -239,19 +243,23 @@ const BETA: Override = house(58.6, {
     { tone: "patio", points: [[BETA_PERGOLA_U[0] - 0.25, BETA_PERGOLA_W[0] - 0.2], [BETA_PERGOLA_U[1] + 0.25, BETA_PERGOLA_W[0] - 0.2], [BETA_PERGOLA_U[1] + 0.25, BETA_PERGOLA_W[1] + 0.2], [BETA_PERGOLA_U[0] - 0.25, BETA_PERGOLA_W[1] + 0.2]], layer: 1 },
     { tone: "patio", points: [[-267.8, 110.68], [-260.4, 110.68], [-259.6, 113.35], [-266.6, 113.95]], layer: 1 },
     // Rear half-court surface and simple permanent line work verified in the user courtyard photographs and satellite view.
-    { tone: "recCourt", points: [[-276.0, 82.6], [-253.2, 82.6], [-253.2, 93.7], [-276.0, 93.7]], layer: 1 },
-    { tone: "recLine", points: [[-264.68, 82.85], [-264.52, 82.85], [-264.52, 93.45], [-264.68, 93.45]], layer: 2 },
-    { tone: "recLine", points: [[-275.65, 87.95], [-253.55, 87.95], [-253.55, 88.10], [-275.65, 88.10]], layer: 2 },
-    { tone: "recLine", points: [[-271.8, 82.85], [-271.64, 82.85], [-271.64, 93.45], [-271.8, 93.45]], layer: 2 },
-    { tone: "recLine", points: [[-257.6, 82.85], [-257.44, 82.85], [-257.44, 93.45], [-257.6, 93.45]], layer: 2 },
+    { tone: "towerConcrete", points: [[-276.0, 82.6], [-253.2, 82.6], [-253.2, 93.7], [-276.0, 93.7]], layer: 1 },
+    { tone: "recLine", points: [[-264.72, 82.85], [-264.48, 82.85], [-264.48, 93.45], [-264.72, 93.45]], layer: 2 },
+    { tone: "recLine", points: [[-275.65, 87.93], [-253.55, 87.93], [-253.55, 88.17], [-275.65, 88.17]], layer: 2 },
+    { tone: "recLine", points: [[-271.88, 82.85], [-271.56, 82.85], [-271.56, 93.45], [-271.88, 93.45]], layer: 2 },
+    { tone: "recLine", points: [[-257.72, 82.85], [-257.40, 82.85], [-257.40, 93.45], [-257.72, 93.45]], layer: 2 },
+    { tone: "recLine", points: [[-275.85, 82.72], [-253.35, 82.72], [-253.35, 82.90], [-275.85, 82.90]], layer: 2 },
+    { tone: "recLine", points: [[-275.85, 93.40], [-253.35, 93.40], [-253.35, 93.58], [-275.85, 93.58]], layer: 2 },
+    { tone: "recLine", points: [[-275.90, 82.72], [-275.72, 82.72], [-275.72, 93.58], [-275.90, 93.58]], layer: 2 },
+    { tone: "recLine", points: [[-253.48, 82.72], [-253.30, 82.72], [-253.30, 93.58], [-253.48, 93.58]], layer: 2 },
   ],
   slabs: [
     // Thin cream fascia lines. These are deliberately narrow; the deep shadow comes from the roof overhang, not a beam.
-    { u: [-279.35, -270.1], w: [112.28, 112.42], y0: 3.39, h: 0.14, tone: "white" },
-    { u: [-270.16, -260.44], w: [112.54, 112.72], y0: 3.10, h: 0.17, tone: "white" },
-    { u: [-270.16, -245.42], w: [108.02, 108.16], y0: 3.31, h: 0.13, tone: "white" },
-    { u: [-279.43, -279.29], w: [95.0, 112.3], y0: 3.39, h: 0.13, tone: "white" },
-    { u: [-245.56, -245.42], w: [96.42, 108.05], y0: 3.31, h: 0.13, tone: "white" },
+    { u: [-279.35, -270.1], w: [112.28, 112.42], y0: 3.43, h: 0.075, tone: "white" },
+    { u: [-270.16, -260.44], w: [112.54, 112.72], y0: 3.15, h: 0.095, tone: "white" },
+    { u: [-270.16, -245.42], w: [108.02, 108.16], y0: 3.35, h: 0.075, tone: "white" },
+    { u: [-279.43, -279.29], w: [95.0, 112.3], y0: 3.43, h: 0.075, tone: "white" },
+    { u: [-245.56, -245.42], w: [96.42, 108.05], y0: 3.35, h: 0.075, tone: "white" },
     // Irregular limestone corner blocks on the principal masonry corners.
     ...betaMegaQuoins(-279.23, 112.34, "w", false),
     ...betaMegaQuoins(-270.22, 112.34, "w", false),
@@ -267,22 +275,23 @@ const BETA: Override = house(58.6, {
     betaPost(-247.0, 108.18, 3.18, 0.065, "white", 0.20),
     // Recessed covered front porch: exposed aggregate floor, brick supports, shallow roof deck, ceiling and thin fascia.
     { u: [-270.05, -260.45], w: [110.50, 112.56], y0: 0.26, h: 0.12, tone: "patio", facadeGrade: true, foundation: true },
+    { u: [-267.65, -263.95], w: [112.56, 113.02], y0: 0.15, h: 0.09, tone: "patio", foundation: true },
     ...betaMegaPier(-269.88, 112.08),
     ...betaMegaPier(-260.72, 112.08),
     { u: [-270.14, -260.36], w: [110.42, 112.72], y0: 3.02, h: 0.09, tone: "white" },
     { u: [-270.22, -260.28], w: [110.36, 112.78], y0: 3.11, h: 0.11, tone: "lambdaSlate" },
-    { u: [-270.18, -270.04], w: [110.42, 112.72], y0: 3.10, h: 0.17, tone: "white" },
-    { u: [-260.50, -260.36], w: [110.42, 112.72], y0: 3.10, h: 0.17, tone: "white" },
+    { u: [-270.18, -270.04], w: [110.42, 112.72], y0: 3.15, h: 0.095, tone: "white" },
+    { u: [-260.50, -260.36], w: [110.42, 112.72], y0: 3.15, h: 0.095, tone: "white" },
     // Dark solid timber double door, centre stile, panel lines and narrow side glazing.
-    { u: [-266.73, -265.84], w: [110.54, 110.63], y0: BETA_PORCH_FLOOR, h: 2.05, tone: "door" },
-    { u: [-265.76, -264.87], w: [110.54, 110.63], y0: BETA_PORCH_FLOOR, h: 2.05, tone: "door" },
+    { u: [-266.73, -265.84], w: [110.54, 110.63], y0: BETA_PORCH_FLOOR, h: 2.05, tone: "woodOrange" },
+    { u: [-265.76, -264.87], w: [110.54, 110.63], y0: BETA_PORCH_FLOOR, h: 2.05, tone: "woodOrange" },
     { u: [-265.86, -265.74], w: [110.52, 110.66], y0: BETA_PORCH_FLOOR - 0.02, h: 2.10, tone: "iron" },
     { u: [-266.52, -265.98], w: [110.62, 110.66], y0: 1.12, h: 0.035, tone: "lambdaShadow" },
     { u: [-266.52, -265.98], w: [110.62, 110.66], y0: 1.70, h: 0.035, tone: "lambdaShadow" },
     { u: [-265.62, -265.08], w: [110.62, 110.66], y0: 1.12, h: 0.035, tone: "lambdaShadow" },
     { u: [-265.62, -265.08], w: [110.62, 110.66], y0: 1.70, h: 0.035, tone: "lambdaShadow" },
-    { u: [-267.28, -266.86], w: [110.53, 110.64], y0: BETA_PORCH_FLOOR + 0.12, h: 1.78, tone: "lambdaShadow" },
-    { u: [-264.74, -264.32], w: [110.53, 110.64], y0: BETA_PORCH_FLOOR + 0.12, h: 1.78, tone: "lambdaShadow" },
+    { u: [-267.28, -266.86], w: [110.53, 110.64], y0: BETA_PORCH_FLOOR + 0.12, h: 1.78, tone: "towerGlass" },
+    { u: [-264.74, -264.32], w: [110.53, 110.64], y0: BETA_PORCH_FLOOR + 0.12, h: 1.78, tone: "towerGlass" },
     // Thin black handrails flanking the shallow porch step.
     ...[-267.55, -264.05].flatMap((u): Slab[] => [
       { u: [u - 0.025, u + 0.025], w: [111.10, 112.40], y0: 0.92, h: 0.035, tone: "iron" },
@@ -309,6 +318,8 @@ const BETA: Override = house(58.6, {
     { u: [-252.38, -251.67], w: [101.67, 102.38], y0: 5.38, h: 0.12, tone: "stone" },
     { u: [-263.4, -263.2], w: [98.2, 98.4], y0: 4.28, h: 0.42, tone: "iron" },
     { u: [-256.2, -256.0], w: [99.4, 99.6], y0: 4.34, h: 0.38, tone: "iron" },
+    { u: [-267.2, -248.0], w: [102.16, 102.31], y0: 4.88, h: 0.075, tone: "lambdaShadow" },
+    { u: [-274.80, -274.65], w: [96.2, 111.2], y0: 5.02, h: 0.075, tone: "lambdaShadow" },
     // Rear white service doors with narrow vertical slit glazing.
     ...betaMegaServiceDoor(-269.0, 96.38, "w", true, 0.50),
     ...betaMegaServiceDoor(-256.1, 96.38, "w", true, 0.56),
@@ -322,35 +333,42 @@ const BETA: Override = house(58.6, {
     // Low brick retaining edge at the outer courtyard grade change.
     { u: [-276.2, -253.0], w: [82.10, 82.42], onGround: true, h: 0.72, tone: "lambdaBrick", cap: true, capTone: "stone" },
     // Permanent backyard basketball hoops.
-    ...betaMegaHoop(-274.4, 88.05),
-    ...betaMegaHoop(-254.8, 88.05),
+    ...betaMegaHoop(-276.35, 88.05, 1),
+    ...betaMegaHoop(-252.85, 88.05, -1),
     // Utility cabinets at the east end and compact rear mechanical equipment, all permanent fixtures.
     { u: [-244.95, -243.95], w: [101.7, 103.0], onGround: true, h: 1.34, tone: "stadiumCharcoal" },
     { u: [-244.95, -243.95], w: [104.0, 105.3], onGround: true, h: 1.28, tone: "stadiumCharcoal" },
     { u: [-261.8, -260.6], w: [95.45, 96.05], onGround: true, h: 0.82, tone: "towerConcrete" },
     { u: [-259.8, -258.6], w: [95.45, 96.05], onGround: true, h: 0.82, tone: "towerConcrete" },
     // Cedar pergola posts, beams, knee-brace blocks and open gabled rafter field.
-    ...[-286.55, -283.5, -280.5].flatMap((u): Slab[] => [betaPost(u, 102.8, 2.25, 0.24, "woodOrange"), betaPost(u, 108.2, 2.25, 0.24, "woodOrange")]),
+    ...[-286.55, -283.5, -280.5].flatMap((u): Slab[] => [
+      { u: [u - 0.12, u + 0.12], w: [102.68, 102.92], onGround: true, h: 2.25, tone: "woodOrange" },
+      { u: [u - 0.12, u + 0.12], w: [108.08, 108.32], onGround: true, h: 2.25, tone: "woodOrange" },
+    ]),
     { u: [BETA_PERGOLA_U[0], BETA_PERGOLA_U[1]], w: [102.58, 102.90], y0: 1.83, h: 0.24, tone: "woodOrange" },
     { u: [BETA_PERGOLA_U[0], BETA_PERGOLA_U[1]], w: [108.10, 108.42], y0: 1.83, h: 0.24, tone: "woodOrange" },
     { u: [-286.78, -286.42], w: [BETA_PERGOLA_W[0], BETA_PERGOLA_W[1]], y0: 1.83, h: 0.22, tone: "woodOrange" },
     { u: [-280.62, -280.26], w: [BETA_PERGOLA_W[0], BETA_PERGOLA_W[1]], y0: 1.83, h: 0.22, tone: "woodOrange" },
     { u: [BETA_PERGOLA_U[0] - 0.12, BETA_PERGOLA_U[1] + 0.12], w: [BETA_PERGOLA_RIDGE_W - 0.09, BETA_PERGOLA_RIDGE_W + 0.09], y0: 2.76, h: 0.18, tone: "woodOrange" },
+    ...[-1, 1].flatMap((side): Slab[] => Array.from({ length: 5 }, (_, j): Slab => {
+      const wc = BETA_PERGOLA_RIDGE_W + side * (j + 0.5) * 0.56;
+      return { u: [BETA_PERGOLA_U[0] - 0.10, BETA_PERGOLA_U[1] + 0.10], w: [wc - 0.29, wc + 0.29], y0: 2.79 - Math.abs(wc - BETA_PERGOLA_RIDGE_W) * 0.22, h: 0.055, tone: "door" };
+    })),
     ...betaMegaPergolaRafters(),
-    ...betaMegaChair(-284.9, 104.6),
-    ...betaMegaChair(-282.7, 106.2),
-    ...betaMegaChair(-265.4, 95.2),
-    ...betaChair(-281.7, 104.1),
+    ...betaMegaChair(-284.9, 104.6, -0.36),
+    ...betaMegaChair(-282.7, 106.2, -0.36),
+    ...betaMegaChair(-265.4, 95.2, 0.10),
+    ...betaChair(-281.7, 104.1).map((slab): Slab => ({ ...slab, y0: (slab.y0 ?? 0) - 0.36 })),
+    ...betaFence(-269.9, -267.5, 94.85),
     ...betaFence(-286.65, -283.0, 108.46),
-    ...betaFence(-281.9, -280.35, 108.46),
   ],
   patioTables: [
-    { u: -284.7, w: 105.2, y: 0.03, tone: "door" },
-    { u: -282.3, w: 106.3, y: 0.03, tone: "door" },
+    { u: -284.7, w: 105.2, y: -0.34, tone: "door" },
+    { u: -282.3, w: 106.3, y: -0.34, tone: "door" },
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.18, width: 3.15, height: 0.82, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#b9b8b0", fontScale: 0.92, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.10, width: 4.05, height: 1.00, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#d2d0c7", fontScale: 0.92, transparent: true },
     { u: -265.8, w: 112.76, y0: 3.12, width: 1.08, height: 0.22, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 0.62, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
