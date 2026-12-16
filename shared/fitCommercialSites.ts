@@ -25,7 +25,7 @@ const VILLAGE_GABLE_VENTS: FeatureWindow[] = VILLAGE_BAYS.map((localU) => {
 });
 // Upper openings follow the close Street View rhythm: tall narrow lights beside each arch and a few broad
 // horizontal ribbon windows between them, not an even grid of small punched windows.
-const VILLAGE_UPPER_NARROW = VILLAGE_ARCH_BAYS.flatMap((arch) => [arch - 6.0, arch - 4.0, arch + 4.0, arch + 6.0]);
+const VILLAGE_UPPER_NARROW = VILLAGE_ARCH_BAYS.flatMap((arch) => [arch - 5.0, arch + 5.0]);
 const VILLAGE_UPPER_WIDE = [-16];
 const VILLAGE_UPPER_INFILL = [-24, -10, 14, 26];
 const villageRectWindow = (localU: number, y: number, width: number, height: number, columns = 2, rows = 2): FeatureWindow => {
