@@ -394,7 +394,7 @@ const AEPI_WINDOWS: FeatureWindow[] = [
   { u: -318.93, w: 66.65, y: 1.45, width: 0.55, height: 2.1, axis: "u", columns: 1, paneRows: 4, trim: 0.05, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.04 },
   { u: -318.93, w: 69.35, y: 1.45, width: 0.55, height: 2.1, axis: "u", columns: 1, paneRows: 4, trim: 0.05, trimTone: "white", glassTone: "villageGlass", muntinTone: "white", muntinWidth: 0.04 },
   // Round wall lamps verified flanking the recessed entrance.
-  ...[64.6, 66.6, 69.4, 71.4].map((w) => ({ u: -318.9, w, y: 2.52, width: 0.3, height: 0.3, axis: "u" as const, round: true, plainRound: true as const, trimTone: "bensonTrim" as const, glassTone: "white" as const, depth: 0.05 })),
+  ...[64.6, 66.6, 69.4, 71.4].map((w) => ({ u: -318.86, w, y: 2.52, width: 0.42, height: 0.42, axis: "u" as const, round: true, plainRound: true as const, trimTone: "bensonDark" as const, glassTone: "white" as const, depth: 0.09 })),
   // Broad glazed side bay seen in the renovation-era corner photograph, with more regular sash windows behind it.
   { u: -325.9, w: 75.55, y: 1.25, width: 2.25, height: 2.85, axis: "u", columns: 3, recessed: 0.1, paneRows: 4, trim: 0.11, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
   { u: -318.95, w: 68.0, y: 1.55, width: 1.05, height: 1.65, axis: "u", columns: 2, recessed: 0.09, paneRows: 2, trim: 0.1, trimTone: "olinConcrete", glassTone: "olinGlass", muntinTone: "bensonDark", muntinWidth: 0.045 },
@@ -547,8 +547,9 @@ const AEPI: Override = house(AEPI_GRID, {
     { u: [-334.97, -331.13], w: [77.97, 78.1], y0: 5.39, h: 0.07, tone: "brick" },
     // Low stone seat wall with pale cap at the plaza edge, verified in the Dec 2026 frames: large ashlar courses
     // forming a long sitting edge inside the curved walk.
-    { onGround: true, u: [-327.5, -320.4], w: [60.5, 60.95], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
-    { onGround: true, u: [-320.6, -315.9], w: [61.4, 61.85], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
+    { onGround: true, u: [-327.8, -323.6], w: [60.75, 61.2], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
+    { onGround: true, u: [-323.8, -319.6], w: [61.0, 61.45], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
+    { onGround: true, u: [-319.8, -316.2], w: [61.5, 61.95], h: 0.5, tone: "stone", cap: true, capTone: "limestone", ashlar: true },
             // Brick terrace retaining cheeks, mostly hidden by planting but exposed at the central steps.
     { u: [-340.9, -334.7], w: [61.32, 61.5], y0: 0.88, h: 0.57, facade: "brick_aepi" },
     { u: [-331.4, -325.25], w: [61.32, 61.5], y0: 0.88, h: 0.57, facade: "brick_aepi" },
@@ -586,19 +587,22 @@ const AEPI: Override = house(AEPI_GRID, {
   })),
   pavements: [
     // Raised front terrace. Its foundation walls are needed because the front grade is about a meter above the low rear base.
-    { tone: "patio", points: [[-318.9, 64.2], [-315.6, 64.2], [-315.6, 68.8], [-318.9, 68.8]] },
+    { tone: "terraceBrick", points: [[-318.9, 65.4], [-316.9, 65.4], [-316.9, 70.4], [-318.9, 70.4]] },
     // Irregular service parking/drive patch resurveyed from the z19 aerial and Feb. 2017 pedestrian photos. It is limited
     // to the service end because the ceremonial-front terrace boundary remains visually distinct in the aerial.
     { tone: "asphalt", points: [[-350.0, 75.55], [-341.0, 75.55], [-338.8, 82.6], [-346.8, 84.4], [-350.4, 83.2]] },
     { tone: "mulch", points: [[-349.7, 74.95], [-340.8, 74.95], [-340.8, 75.55], [-349.7, 75.55]] },
     // Curved brick-paver walks verified in the Dec 2026 user frames: the plaza walk bends through the frontage
     // and a branch curves toward the entry terrace, with planting beds inside the curve.
-    { tone: "patio", points: [[-342.0, 55.9], [-318.5, 55.9], [-317.9, 59.2], [-320.4, 59.4], [-321.9, 58.9], [-323.4, 59.7], [-325.5, 60.25], [-328.1, 60.4], [-330.8, 60.25], [-333.4, 59.7], [-335.1, 59.0], [-338.3, 58.9], [-342.1, 58.4]] },
+    { tone: "terraceBrick", points: [[-342.0, 57.0], [-318.9, 57.0], [-318.6, 59.3], [-320.4, 59.4], [-321.9, 58.9], [-323.4, 59.7], [-325.5, 60.25], [-328.1, 60.4], [-330.8, 60.25], [-333.4, 59.7], [-335.1, 59.0], [-338.3, 58.9], [-342.1, 58.5]] },
     { tone: "redBrick", points: [[-342.05, 57.65], [-320.45, 57.65], [-320.4, 57.95], [-342.0, 57.95]] },
-    { tone: "patio", points: [[-320.6, 59.8], [-317.4, 60.4], [-316.9, 64.8], [-319.6, 64.4]] },
+    { tone: "terraceBrick", points: [[-320.3, 59.8], [-318.2, 60.2], [-317.7, 65.2], [-319.9, 64.8]] },
   ],
   stairs: [{ u: -318.9, w: 68.0, width: 2.4, axis: "u", y0: 1.15, rise: 0.3, risers: 2, rails: false, light: true, bare: true, tread: 0.27 }],
-  signs: [{ u: -318.7, w: 68.0, y0: 4.42, width: 0.72, height: 0.42, axis: "u", tiltDeg: 0, text: "ΑΕΠ", bg: "transparent", fg: "#3a352e", fontScale: 0.8 }],
+  // Letters omitted: transparent-background signs do not render legible text on the disc at gameplay distance
+  // after multiple placements, and a rectangular backing plate contradicts the evidence. The circular pale
+  // medallion itself carries the identity. Documented limitation, not an invention.
+  signs: [],
   featureWindows: AEPI_WINDOWS,
   doors: [
     { u: -318.95, w: 68.0, y: 1.45, width: 1.35, height: 2.1, axis: "u", storefront: "ivory", dividedLights: true, sidelightWidth: 0.06 },
