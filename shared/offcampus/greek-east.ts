@@ -176,15 +176,16 @@ const betaMegaPergolaRafters = (): Slab[] => {
   return out;
 };
 
-const betaMegaHoop = (u: number, w: number, inward: 1 | -1): Slab[] => [
-  { u: [u - 0.075, u + 0.075], w: [w - 0.075, w + 0.075], onGround: true, h: 3.12, tone: "iron" },
-  { u: inward > 0 ? [u, u + 0.58] : [u - 0.58, u], w: [w - 0.045, w + 0.045], y0: 3.22, h: 0.09, tone: "iron" },
-  { u: [u + inward * 0.58 - 0.04, u + inward * 0.58 + 0.04], w: [w - 0.82, w + 0.82], y0: 2.62, h: 1.02, tone: "towerGlassPale" },
-  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w - 0.88, w + 0.88], y0: 3.58, h: 0.07, tone: "white" },
-  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w - 0.88, w + 0.88], y0: 2.55, h: 0.07, tone: "white" },
-  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w - 0.88, w - 0.81], y0: 2.55, h: 1.10, tone: "white" },
-  { u: [u + inward * 0.58 - 0.055, u + inward * 0.58 + 0.055], w: [w + 0.81, w + 0.88], y0: 2.55, h: 1.10, tone: "white" },
-  { u: [u + inward * 0.58 - 0.24, u + inward * 0.58 + 0.24], w: [w - 0.18, w + 0.18], y0: 2.96, h: 0.045, tone: "iron" },
+const betaMegaHoop = (u: number, w: number): Slab[] => [
+  { u: [u - 0.55, u + 0.55], w: [w + 0.18, w + 0.72], onGround: true, h: 0.28, tone: "iron" },
+  { u: [u - 0.07, u + 0.07], w: [w + 0.45, w + 0.59], onGround: true, h: 3.05, tone: "iron" },
+  { u: [u - 0.05, u + 0.05], w: [w + 0.02, w + 0.56], y0: 3.03, h: 0.08, tone: "iron" },
+  { u: [u - 0.72, u + 0.72], w: [w - 0.04, w + 0.04], y0: 2.52, h: 0.92, tone: "glass" },
+  { u: [u - 0.78, u + 0.78], w: [w - 0.055, w + 0.055], y0: 3.40, h: 0.065, tone: "iron" },
+  { u: [u - 0.78, u + 0.78], w: [w - 0.055, w + 0.055], y0: 2.46, h: 0.065, tone: "iron" },
+  { u: [u - 0.78, u - 0.70], w: [w - 0.055, w + 0.055], y0: 2.46, h: 1.00, tone: "iron" },
+  { u: [u + 0.70, u + 0.78], w: [w - 0.055, w + 0.055], y0: 2.46, h: 1.00, tone: "iron" },
+  { u: [u - 0.20, u + 0.20], w: [w - 0.23, w - 0.16], y0: 2.84, h: 0.045, tone: "bronze" },
 ];
 
 const BETA: Override = house(58.6, {
@@ -238,7 +239,6 @@ const BETA: Override = house(58.6, {
     { points: [[-278.8, 95.55], [-246.0, 95.55]], width: 1.65, tone: "sidewalk" },
     { points: [[-244.2, 109.0], [-243.8, 104.0], [-244.0, 98.8], [-246.2, 95.3], [-252.6, 94.2]], width: 1.55, tone: "sidewalk" },
     { points: [[-269.0, 94.8], [-275.8, 94.55], [-279.8, 98.0], [-282.8, 102.6], [-283.5, 106.4]], width: 1.7, tone: "sidewalk" },
-    { points: [[-256.9, 81.7], [-256.9, 84.2], [-259.4, 87.8]], width: 1.45, tone: "sidewalk" },
   ],
   groundPaint: [
     { tone: "mulch", points: [[-279.3, 112.35], [-269.65, 112.35], [-269.65, 113.55], [-279.3, 113.55]], layer: 1 },
@@ -248,15 +248,7 @@ const BETA: Override = house(58.6, {
     { tone: "patio", points: [[-280.2, 94.0], [-276.2, 94.0], [-276.2, 108.4], [-280.2, 108.4]], layer: 1 },
     { tone: "patio", points: [[-270.0, 94.2], [-267.0, 94.2], [-264.0, 88.0], [-266.6, 87.6]], layer: 1 },
     // Rear half-court surface and simple permanent line work verified in the user courtyard photographs and satellite view.
-    { tone: "paving", points: [[-276.0, 82.6], [-253.2, 82.6], [-253.2, 93.7], [-276.0, 93.7]], layer: 1 },
-    { tone: "recLine", points: [[-264.72, 82.85], [-264.48, 82.85], [-264.48, 93.45], [-264.72, 93.45]], layer: 2 },
-    { tone: "recLine", points: [[-275.65, 87.93], [-253.55, 87.93], [-253.55, 88.17], [-275.65, 88.17]], layer: 2 },
-    { tone: "recLine", points: [[-271.88, 82.85], [-271.56, 82.85], [-271.56, 93.45], [-271.88, 93.45]], layer: 2 },
-    { tone: "recLine", points: [[-257.72, 82.85], [-257.40, 82.85], [-257.40, 93.45], [-257.72, 93.45]], layer: 2 },
-    { tone: "recLine", points: [[-275.85, 82.72], [-253.35, 82.72], [-253.35, 82.90], [-275.85, 82.90]], layer: 2 },
-    { tone: "recLine", points: [[-275.85, 93.40], [-253.35, 93.40], [-253.35, 93.58], [-275.85, 93.58]], layer: 2 },
-    { tone: "recLine", points: [[-275.90, 82.72], [-275.72, 82.72], [-275.72, 93.58], [-275.90, 93.58]], layer: 2 },
-    { tone: "recLine", points: [[-253.48, 82.72], [-253.30, 82.72], [-253.30, 93.58], [-253.48, 93.58]], layer: 2 },
+    { tone: "patio", points: [[-276.0, 82.8], [-253.2, 82.8], [-253.2, 90.4], [-276.0, 90.4]], layer: 1 },
   ],
   slabs: [
     // Thin cream fascia lines. These are deliberately narrow; the deep shadow comes from the roof overhang, not a beam.
@@ -347,21 +339,16 @@ const BETA: Override = house(58.6, {
     // Rear black metal fence on the concrete curb, with gaps left as gates.
     ...betaMegaFenceU(-278.6, -270.0, 94.85, 0.20),
     ...betaMegaFenceU(-267.4, -247.0, 94.85, 0.28),
-    ...betaMegaFenceW(-276.0, 82.6, 90.7, 0.14),
-    ...betaMegaFenceW(-276.0, 92.6, 93.7, 0.14),
-    ...betaMegaFenceW(-253.2, 82.6, 93.7, 0.22),
-    ...betaMegaFenceU(-276.0, -258.2, 82.45, 0.14),
-    ...betaMegaFenceU(-255.6, -253.2, 82.45, 0.14),
+    ...betaMegaFenceW(-276.0, 82.8, 87.6, 0.14),
+    ...betaMegaFenceW(-276.0, 89.4, 90.4, 0.14),
+    ...betaMegaFenceW(-253.2, 82.8, 90.4, 0.22),
+    ...betaMegaFenceU(-276.0, -253.2, 82.45, 0.14),
     // Low brick retaining edge at the outer courtyard grade change, with a gate break at the east end.
-    { u: [-276.2, -258.2], w: [82.02, 82.48], onGround: true, h: 0.92, tone: "lambdaBrick", cap: true, capTone: "limestone" },
-    { u: [-255.6, -253.0], w: [82.02, 82.48], onGround: true, h: 0.92, tone: "lambdaBrick", cap: true, capTone: "limestone" },
-    { u: [-276.15, -275.95], w: [90.60, 90.84], onGround: true, h: 1.58, tone: "iron" },
-    { u: [-276.15, -275.95], w: [92.48, 92.72], onGround: true, h: 1.58, tone: "iron" },
-    { u: [-258.30, -258.10], w: [82.34, 82.58], onGround: true, h: 1.58, tone: "iron" },
-    { u: [-255.70, -255.50], w: [82.34, 82.58], onGround: true, h: 1.58, tone: "iron" },
+    { u: [-276.2, -253.0], w: [82.02, 82.48], onGround: true, h: 1.05, tone: "lambdaBrick", cap: true, capTone: "limestone" },
+    { u: [-276.15, -275.95], w: [87.50, 87.74], onGround: true, h: 1.58, tone: "iron" },
+    { u: [-276.15, -275.95], w: [89.28, 89.52], onGround: true, h: 1.58, tone: "iron" },
     // Permanent backyard basketball hoops.
-    ...betaMegaHoop(-276.35, 88.05, 1),
-    ...betaMegaHoop(-252.85, 88.05, -1),
+    ...betaMegaHoop(-266.6, 89.15),
     // Utility cabinets at the east end and compact rear mechanical equipment, all permanent fixtures.
     { u: [-244.95, -243.95], w: [101.7, 103.0], onGround: true, h: 1.34, tone: "stadiumCharcoal" },
     { u: [-244.95, -243.95], w: [104.0, 105.3], onGround: true, h: 1.28, tone: "stadiumCharcoal" },
