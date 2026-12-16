@@ -168,7 +168,7 @@ const betaMegaPergolaRafters = (): Slab[] => {
       for (let j = 0; j < 5; j++) {
         const step = 0.56;
         const wc = BETA_PERGOLA_RIDGE_W + side * (j + 0.5) * step;
-        const y = ridgeY - Math.abs(wc - BETA_PERGOLA_RIDGE_W) * 0.22;
+        const y = ridgeY - Math.abs(wc - BETA_PERGOLA_RIDGE_W) * 0.26;
         out.push({ u: [u - 0.045, u + 0.045], w: [wc - step * 0.47, wc + step * 0.47], y0: y, h: 0.075, tone: "woodOrange" });
       }
     }
@@ -324,6 +324,10 @@ const BETA: Override = house(58.6, {
     { u: [-256.2, -256.0], w: [99.4, 99.6], y0: 4.34, h: 0.38, tone: "iron" },
     { u: [-267.2, -248.0], w: [102.16, 102.31], y0: 4.88, h: 0.075, tone: "lambdaShadow" },
     { u: [-274.80, -274.65], w: [96.2, 111.2], y0: 5.02, h: 0.075, tone: "lambdaShadow" },
+    { u: [-268.9, -267.8], w: [97.0, 106.9], y0: 4.35, h: 0.055, tone: "lambdaShadow", turn: 13 },
+    { u: [-254.8, -253.7], w: [97.4, 106.7], y0: 4.32, h: 0.055, tone: "lambdaShadow", turn: -11 },
+    { u: [-258.35, -258.05], w: [103.65, 103.95], y0: 4.78, h: 0.48, tone: "lambdaShadow" },
+    { u: [-263.35, -263.05], w: [99.85, 100.15], y0: 4.82, h: 0.38, tone: "iron" },
     // Rear white service doors with narrow vertical slit glazing.
     ...betaMegaServiceDoor(-269.0, 96.38, "w", true, 0.50),
     ...betaMegaServiceDoor(-256.1, 96.38, "w", true, 0.56),
@@ -356,7 +360,7 @@ const BETA: Override = house(58.6, {
     { u: [BETA_PERGOLA_U[0] - 0.12, BETA_PERGOLA_U[1] + 0.12], w: [BETA_PERGOLA_RIDGE_W - 0.09, BETA_PERGOLA_RIDGE_W + 0.09], y0: 2.76, h: 0.18, tone: "woodOrange" },
     ...[-1, 1].flatMap((side): Slab[] => Array.from({ length: 5 }, (_, j): Slab => {
       const wc = BETA_PERGOLA_RIDGE_W + side * (j + 0.5) * 0.56;
-      return { u: [BETA_PERGOLA_U[0] - 0.10, BETA_PERGOLA_U[1] + 0.10], w: [wc - 0.29, wc + 0.29], y0: 2.79 - Math.abs(wc - BETA_PERGOLA_RIDGE_W) * 0.22, h: 0.055, tone: "door" };
+      return { u: [BETA_PERGOLA_U[0] - 0.10, BETA_PERGOLA_U[1] + 0.10], w: [wc - 0.29, wc + 0.29], y0: 2.79 - Math.abs(wc - BETA_PERGOLA_RIDGE_W) * 0.26, h: 0.09, tone: "door" };
     })),
     ...betaMegaPergolaRafters(),
     ...betaMegaChair(-284.9, 104.6, -0.36),
