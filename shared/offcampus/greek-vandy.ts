@@ -345,6 +345,25 @@ const thetaMegaDoorPanel = (w: number, y: number, width: number, height: number)
     { u: face, w: [w + width / 2 - 0.045, w + width / 2], y0: y, h: height, tone: "woodOrange" },
   ];
 };
+const thetaMegaUmbrellaU = -280.95;
+const thetaMegaUmbrellaW = 41.8;
+const thetaMegaSquareUmbrella = (): Slab[] => {
+  const pole = 0.025;
+  const pieces: Slab[] = [
+    { u: [thetaMegaUmbrellaU - pole, thetaMegaUmbrellaU + pole], w: [thetaMegaUmbrellaW - pole, thetaMegaUmbrellaW + pole], y0: thetaMegaDeck, h: 2.15, tone: "iron" },
+  ];
+  const layers: [number, number, number, number?][] = [
+    [1.22, 2.02, 0.07, 0],
+    [1.04, 2.08, 0.06, 0],
+    [0.68, 2.13, 0.06, 0],
+    [0.32, 2.18, 0.05, 0],
+  ];
+  for (const [half, dy, h, turn] of layers) {
+    pieces.push({ u: [thetaMegaUmbrellaU - half, thetaMegaUmbrellaU + half], w: [thetaMegaUmbrellaW - half, thetaMegaUmbrellaW + half], y0: thetaMegaDeck + dy, h, turn, tone: "stadiumCharcoal" });
+  }
+  pieces.push({ u: [thetaMegaUmbrellaU - 0.055, thetaMegaUmbrellaU + 0.055], w: [thetaMegaUmbrellaW - 0.055, thetaMegaUmbrellaW + 0.055], y0: thetaMegaDeck + 2.22, h: 0.09, tone: "iron" });
+  return pieces;
+};
 const thetaMegaDoorPanels = (): Slab[] => [thetaMegaEntry - 0.37, thetaMegaEntry + 0.37].flatMap((w) => [
   ...thetaMegaDoorPanel(w, thetaMegaDeck + 0.28, 0.43, 0.68),
   ...thetaMegaDoorPanel(w, thetaMegaDeck + 1.12, 0.43, 0.68),
@@ -428,9 +447,6 @@ const THETA: Override = house("brick_theta", {
     { u: -280.95, w: 41.8, y: thetaMegaDeck, tone: "iron" },
     { u: -280.75, w: 45.7, y: thetaMegaDeck, tone: "iron" },
   ],
-  umbrellas: [{ u: -280.95, w: 41.8 }],
-  umbrellaY: thetaMegaDeck,
-  umbrellaTone: "stadiumCharcoal",
   signs: [
     { u: thetaMegaPorchEdge - 0.12, w: thetaMegaEntry, y0: thetaMegaBalcony - 0.48, width: 4.7, height: 0.34, flip: true, text: "KAPPA ALPHA THETA", bg: "transparent", fg: "#26332d", fontScale: 0.92 },
     { u: thetaMegaPorchEdge - 0.13, w: thetaMegaEntry, y0: thetaMegaBalcony - 0.78, width: 0.82, height: 0.18, flip: true, text: "2308C", bg: "transparent", fg: "#26332d", fontScale: 0.78 },
@@ -440,6 +456,7 @@ const THETA: Override = house("brick_theta", {
     { u: [thetaMegaTerraceEdge - 0.12, thetaMegaTerraceEdge + 0.03], w: [29.9, 49.7], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
     { u: [thetaMegaTerraceEdge - 0.18, thetaMegaTerraceEdge + 0.07], w: [29.85, 49.75], y0: thetaMegaDeck - 0.06, h: 0.14, tone: "stone" },
     ...thetaMegaTerraceBrickJoints(),
+    ...thetaMegaSquareUmbrella(),
     { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [29.72, 29.9], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
     { u: [thetaMegaTerraceEdge - 0.1, TH_FRONT], w: [49.7, 49.88], y0: 0, h: thetaMegaDeck - 0.02, facade: "brick_theta" },
     ...[32.2, 39.8, 47.4].flatMap((w): Slab[] => [
