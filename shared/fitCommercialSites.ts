@@ -114,7 +114,7 @@ const VILLAGE_STOREFRONT_CANOPIES: Slab[] = VILLAGE_STOREFRONT_SILLS.map(([local
   const [b] = village.point([localU + 2.05, 0]);
   const [, innerW] = village.point([0, -16.08]);
   const [, outerW] = village.point([0, -16.68]);
-  return { u: [Math.min(a, b), Math.max(a, b)], w: [outerW, innerW], y0: y + 2.25, h: 0.16, tone: "limestone" };
+  return { u: [Math.min(a, b), Math.max(a, b)], w: [outerW, innerW], y0: y + 2.25, h: 0.16, tone: "iron" };
 });
 const VILLAGE_PODIUM_CORNICE: Slab[] = ([[-50, 5], [33, 58]] as [number, number][]).map(([a, b]): Slab => {
   const [u0] = village.point([a, 0]);
