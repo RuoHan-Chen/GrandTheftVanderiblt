@@ -200,8 +200,8 @@ const apartmentBalconyU = (u: number, w: number, y: number, out: -1 | 1, half = 
 };
 
 
-const southCenterBay: Slab = { u: [-955.1, -954.3], w: [459, 465], y0: 0.45, h: 12.85, facade: "siding_village" };
-const northCenterBay: Slab = { u: [-913.7, -912.9], w: [459, 465], y0: 0.45, h: 13.35, facade: "siding_village" };
+const southCenterBay: Slab = { u: [-955.1, -954.3], w: [459.7, 464.3], y0: 0.45, h: 12.85, facade: "siding_village" };
+const northCenterBay: Slab = { u: [-913.7, -912.9], w: [459.7, 464.3], y0: 0.45, h: 13.35, facade: "siding_village" };
 
 const apartmentBaseStripW = (u0: number, u1: number, wallW: number, out: number): Slab[] => {
   const count = Math.max(1, Math.round((u1 - u0) / 7));
@@ -253,11 +253,11 @@ const northApartmentSlabs: Slab[] = [
   sidingFaceU(-913, [427, 494], 13.65, -1),
   { u: [-913.18, -913.06], w: [427.2, 493.8], y0: 13.55, h: 0.18, tone: "stadiumCharcoal" },
   northCenterBay,
-  { u: [-913.82, -913.74], w: [459.9, 464.1], y0: 3.18, h: 2.28, tone: "glass" },
-  { u: [-913.86, -913.70], w: [459.62, 459.9], y0: 3.08, h: 2.4, tone: "limestone" },
-  { u: [-913.86, -913.70], w: [464.1, 464.38], y0: 3.08, h: 2.4, tone: "limestone" },
-  { u: [-913.86, -913.70], w: [459.62, 464.38], y0: 5.34, h: 0.22, tone: "limestone" },
-  ...[460.9, 462, 463.1].map((w): Slab => ({ u: [-913.86, -913.72], w: [w - 0.025, w + 0.025], y0: 3.18, h: 2.16, tone: "limestone" })),
+  { u: [-913.82, -913.74], w: [460.75, 463.25], y0: 3.18, h: 2.28, tone: "glass" },
+  { u: [-913.86, -913.70], w: [460.45, 460.75], y0: 3.08, h: 2.4, tone: "limestone" },
+  { u: [-913.86, -913.70], w: [463.25, 463.55], y0: 3.08, h: 2.4, tone: "limestone" },
+  { u: [-913.86, -913.70], w: [460.45, 463.55], y0: 5.34, h: 0.22, tone: "limestone" },
+  ...[461.0, 462, 463.0].map((w): Slab => ({ u: [-913.86, -913.72], w: [w - 0.025, w + 0.025], y0: 3.18, h: 2.16, tone: "limestone" })),
   { u: [-913.62, -913.08], w: [458.96, 459.08], y0: 0.45, h: 13.25, tone: "white" },
   { u: [-913.62, -913.08], w: [464.92, 465.04], y0: 0.45, h: 13.25, tone: "white" },
 ];
@@ -452,12 +452,12 @@ const garageDeckSlabs: Slab[] = [1.05, 4, 6.95, 9.9].flatMap((y): Slab[] => [
   { u: [-935.44, -935.34], w: [398.6, 406.8], y0: y, h: 1.35, tone: "iron" },
 ]);
 
-const southCourtyardGable = { u: -954.35, w: 462, width: 6.8, eave: 13.25, rise: 2.25, above: 0.18, apex: 0.05, kneeler: [0.45, 0.2] as [number, number], foot: 0.1, tone: "limestone" as const };
-const northCourtyardGable = { u: -913.65, w: 462, flip: true, width: 6.8, eave: 14.1, rise: 2.25, above: 0.18, apex: 0.05, kneeler: [0.45, 0.2] as [number, number], foot: 0.1, tone: "limestone" as const };
+const southCourtyardGable = { u: -954.35, w: 462, width: 5.8, eave: 13.25, rise: 2.25, above: 0.18, apex: 0.05, kneeler: [0.45, 0.2] as [number, number], foot: 0.1, tone: "limestone" as const };
+const northCourtyardGable = { u: -913.65, w: 462, flip: true, width: 5.8, eave: 14.1, rise: 2.25, above: 0.18, apex: 0.05, kneeler: [0.45, 0.2] as [number, number], foot: 0.1, tone: "limestone" as const };
 
 
 const courtWindow = (u: number, w: number, y: number, width: number, flip = false): FeatureWindow => ({
-  u, w, y, width, height: width < 1 ? 2.05 : width > 1.55 ? 1.48 : 1.72, columns: 2, rows: 1, depth: 0.1, trim: 0.07, trimTone: "white", glassTone: "glass", flip,
+  u, w, y, width, height: width < 1 ? 1.65 : width > 1.55 ? 1.48 : 1.6, columns: 2, rows: 1, depth: 0.1, trim: 0.07, trimTone: "white", glassTone: "glass", flip,
 });
 const courtBalconyDoor = (u: number, w: number, y: number, flip = false): FeatureWindow => ({
   u, w, y: y + 0.06, width: 2.45, height: 2.22, columns: 3, depth: 0.2, trim: 0.12, trimTone: "white", glassTone: "glass", flip,
@@ -476,7 +476,7 @@ const northGableVent: FeatureWindow = { u: -913.69, w: 462, y: 14.12, width: 0.5
 
 const courtyardGroundOpenings = new Set([442, 450, 468, 478, 486]);
 const courtyardSkippedOpenings = new Set(["3.85:438", "3.85:446", "3.85:474", "3.85:482", "7.35:438", "7.35:446", "7.35:468", "7.35:482", "10.85:438", "10.85:446", "10.85:474", "10.85:478"]);
-const courtWidth = (w: number): number => w === 456 || w === 468 ? 0.72 : w === 438 || w === 446 || w === 474 || w === 482 ? 1.36 : 1.04;
+const courtWidth = (w: number): number => w === 456 || w === 468 ? 0.95 : w === 438 || w === 446 || w === 474 || w === 482 ? 1.36 : 1.04;
 const southCourtWindows: FeatureWindow[] = courtyardWindowRows.flatMap((y) => courtyardWindowPositions.flatMap((w) =>
   (courtyardBalconies.has(`${y}:${w}`) || courtyardSkippedOpenings.has(`${y}:${w}`) || (y === 0.8 && !courtyardGroundOpenings.has(w))) ? [] : [courtWindow(-954.86, w, y, courtWidth(w))],
 ));
@@ -493,7 +493,7 @@ const southCourtBalconyDoors: FeatureWindow[] = [
   ...[442, 450, 474, 482].map((w) => courtBalconyDoor(-954.88, w, 10.25)),
 ];
 const courtCenterDoor = (u: number, w: number, y: number): FeatureWindow => ({
-  u, w, y: y + 0.06, width: 4.55, height: 2.22, columns: 4, depth: 0.2, trim: 0.1, trimTone: "white", glassTone: "towerGlassPale", flip: true,
+  u, w, y: y + 0.06, width: 2.55, height: 2.22, columns: 3, depth: 0.2, trim: 0.1, trimTone: "white", glassTone: "towerGlassPale", flip: true,
 });
 const northCourtBalconyDoors: FeatureWindow[] = [
   courtCenterDoor(-913.69, 462, 5.8),
