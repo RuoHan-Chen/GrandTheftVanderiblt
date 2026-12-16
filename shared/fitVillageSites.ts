@@ -203,15 +203,39 @@ const apartmentBalconyU = (u: number, w: number, y: number, out: -1 | 1, half = 
 const southCenterBay: Slab = { u: [-955.1, -954.3], w: [459, 465], y0: 0.45, h: 12.85, facade: "siding_village" };
 const northCenterBay: Slab = { u: [-913.7, -912.9], w: [459, 465], y0: 0.45, h: 13.35, facade: "siding_village" };
 
-const apartmentBaseStripW = (u0: number, u1: number, wallW: number, out: number): Slab[] => {
+const apartmentBaseStripW = (u0: number, u1: number, wallW: number, out: -1 | 1): Slab[] => {
   const count = Math.max(1, Math.round((u1 - u0) / 7));
-  return Array.from({ length: count }, (_, i): Slab => {
+  return Array.from({ length: count }, (_, i): Slab[] => {
     const a = u0 + (u1 - u0) * i / count, b = u0 + (u1 - u0) * (i + 1) / count;
     const inner = out > 0 ? wallW + 0.02 : wallW - 0.16;
     const outer = out > 0 ? wallW + 0.16 : wallW - 0.02;
-    return { u: [a + 0.03, b - 0.03], w: [Math.min(inner, outer), Math.max(inner, outer)], h: 3.0, tone: "limestone" };
-  });
+    const course: [number, number] = out > 0 ? [wallW + 0.16, wallW + 0.18] : [wallW - 0.18, wallW - 0.16];
+    return [
+      { u: [a + 0.03, b - 0.03], w: [Math.min(inner, outer), Math.max(inner, outer)], h: 3.0, tone: "limestone" },
+      ...[0.55, 1.1, 1.65, 2.2, 2.75].map((rise): Slab => ({ u: [a + 0.04, b - 0.04], w: course, onGround: true, rise, h: 0.025, tone: "patio" })),
+    ];
+  }).flat();
 };
+const apartmentUndercroftW = (u: number, wallW: number, out: -1 | 1): Slab[] => {
+  const dark: [number, number] = out > 0 ? [wallW + 0.48, wallW + 0.51] : [wallW - 0.51, wallW - 0.48];
+  const trim: [number, number] = out > 0 ? [wallW + 0.51, wallW + 0.55] : [wallW - 0.55, wallW - 0.51];
+  const depth: [number, number] = out > 0 ? [wallW + 0.16, wallW + 0.55] : [wallW - 0.55, wallW - 0.16];
+  return [
+    { u: [u - 1.32, u + 1.32], w: dark, onGround: true, rise: 0.12, h: 2.08, tone: "bensonDark" },
+    { u: [u - 1.5, u - 1.3], w: depth, onGround: true, h: 2.28, tone: "limestone" },
+    { u: [u + 1.3, u + 1.5], w: depth, onGround: true, h: 2.28, tone: "limestone" },
+    { u: [u - 1.5, u + 1.5], w: depth, onGround: true, rise: 2.24, h: 0.16, tone: "limestone" },
+    { u: [u - 1.48, u - 1.32], w: trim, onGround: true, h: 2.28, tone: "limestone" },
+    { u: [u + 1.32, u + 1.48], w: trim, onGround: true, h: 2.28, tone: "limestone" },
+    { u: [u - 1.48, u + 1.48], w: trim, onGround: true, rise: 2.24, h: 0.16, tone: "limestone" },
+  ];
+};
+const southApartmentUndercroft: Slab[] = [-966, -960, -934].flatMap((u) => apartmentUndercroftW(u, 510, 1));
+const northApartmentUndercroft: Slab[] = [-907, -899].flatMap((u) => apartmentUndercroftW(u, 510, 1));
+const parkingStripe = (u: number): [number, number][] => [[u - 0.035, 511.15], [u + 0.035, 511.15], [u + 0.035, 518.9], [u - 0.035, 518.9]];
+const stripePositions = (u0: number, u1: number): number[] => Array.from({ length: Math.floor((u1 - u0) / 3.05) + 1 }, (_, i) => u0 + i * 3.05);
+const southParkingStripes = stripePositions(-972.5, -926.5).map(parkingStripe);
+const northParkingStripes = stripePositions(-916, -894).map(parkingStripe);
 const southApartmentBase: Slab[] = [
   ...apartmentBaseStripW(-973.8, -925.4, 419, -1),
   ...apartmentBaseStripW(-973.8, -925.4, 510, 1),
@@ -222,6 +246,7 @@ const northApartmentBase: Slab[] = [
 ];
 const southApartmentSlabs: Slab[] = [
   ...southApartmentBase,
+  ...southApartmentUndercroft,
   ...[-954, -947, -940, -933].flatMap((u) => [3.25, 6.75, 10.25].flatMap((y) => apartmentBalcony(u, 419, y))),
   ...[-966, -960, -934].flatMap((u) => [3.25, 6.75, 10.25].flatMap((y) => apartmentBalcony(u, 510.12, y, 1))),
   ...[-958, -944, -930].flatMap((u) => apartmentChimney(u, 419, -1, 15.1)),
@@ -243,6 +268,7 @@ const southApartmentSlabs: Slab[] = [
 ];
 const northApartmentSlabs: Slab[] = [
   ...northApartmentBase,
+  ...northApartmentUndercroft,
   ...[-908, -904, -900].flatMap((u) => [3.25, 6.75, 10.25].flatMap((y) => apartmentBalcony(u, 415, y))),
   ...[-907, -903, -899].flatMap((u) => [3.25, 6.75, 10.25].flatMap((y) => apartmentBalcony(u, 509.12, y, 1))),
   ...[-910, -902, -894].flatMap((u) => apartmentChimney(u, 415, -1, 15.5)),
@@ -268,9 +294,9 @@ const apartmentSlidingDoor = (u: number, w: number, y: number, flip = false): Fe
 const apartmentExteriorWindow = (u: number, w: number, y: number, flip = false, width = 1.35): FeatureWindow => ({
   u, w, y, width, height: 1.48, axis: "w", columns: 2, rows: 2, depth: 0.1, trim: 0.07, trimTone: "white", glassTone: "villageGlass", flip,
 });
-const sparseExteriorWindows = (positions: number[], w: number, flip: boolean): FeatureWindow[] =>
+const sparseExteriorWindows = (positions: number[], w: number, flip: boolean, ground = true): FeatureWindow[] =>
   positions.flatMap((u, i) => [0.85, 4.15, 7.65, 11.15].flatMap((y, row): FeatureWindow[] =>
-    (i + row) % 3 === 1 ? [] : [apartmentExteriorWindow(u, w, y, flip, row === 0 ? 1.5 : 1.28)],
+    (i + row) % 3 === 1 || (!ground && row === 0) ? [] : [apartmentExteriorWindow(u, w, y, flip, row === 0 ? 1.5 : 1.28)],
   ));
 
 const southExteriorDoors: FeatureWindow[] = [
@@ -284,11 +310,11 @@ const northExteriorDoors: FeatureWindow[] = [
 
 const southExteriorWindows: FeatureWindow[] = [
   ...sparseExteriorWindows([-970, -964, -958, -951, -943, -937, -929], 419, true),
-  ...sparseExteriorWindows([-970, -955, -949, -942, -936, -928], 510.05, false),
+  ...sparseExteriorWindows([-970, -955, -949, -942, -936, -928], 510.05, false, false),
 ];
 const northExteriorWindows: FeatureWindow[] = [
   ...sparseExteriorWindows([-911.5, -906, -901.5, -896.5], 415, true),
-  ...sparseExteriorWindows([-911, -905, -901, -896], 509.05, false),
+  ...sparseExteriorWindows([-911, -905, -901, -896], 509.05, false, false),
 ];
 
 const courtyardRect = (u0: number, u1: number, w0: number, w1: number): [number, number][] => [[u0, w0], [u1, w0], [u1, w1], [u0, w1]];
@@ -621,6 +647,7 @@ export const VILLAGE_SITES: Record<string, Override> = {
       ...apartmentMassing(southApartmentVolumes, southApartmentSlabs, southCourtyardGable),
       doors: [{ u: -954.31, w: 462, y: 0.35, width: 2.2, height: 2.35, glazed: true, storefront: true, sidelightWidth: 0.55, visual: false }],
       featureWindows: [...southExteriorDoors, ...southExteriorWindows, ...southCourtWindows, ...southCourtBalconyDoors, southCenterUpperWindow, ...courtyardSideWindows, ...courtyardSideBalconyDoors, southGableVent],
+      pavements: [{ tone: "asphalt" as const, points: [[-974, 510.35], [-925, 510.35], [-925, 519.4], [-974, 519.4]] }, ...southParkingStripes.map((points) => ({ tone: "white" as const, points, layer: 2 }))],
     },
     confidence: "low", needsPhoto: true, parts: [],
     notes: "OSM footprint massing simplified into a U-shaped court block. Red brick outside, pale courtyard siding, black balconies and pale stair strips are verified; exact 3 versus 4 level count remains unresolved. Pool clubhouse geometry is a low-confidence manual aerial digitization.",
@@ -637,6 +664,8 @@ export const VILLAGE_SITES: Record<string, Override> = {
       ramps: [...poolStairRailRamps, ...poolLoungeRamps],
       boulders: courtyardShrubs,
       pavements: [
+        { tone: "asphalt" as const, points: [[-917, 510.35], [-893, 510.35], [-893, 519.4], [-917, 519.4]] },
+        ...northParkingStripes.map((points) => ({ tone: "white" as const, points, layer: 2 })),
         { tone: "paving" as const, points: amenityDeck, y: amenityDeckY, foundation: true as const, finish: "jointed" as const },
         { tone: "redBrick" as const, points: amenityPoolCoping, y: amenityDeckY + 0.08 },
         { tone: "villagePoolTile" as const, points: amenityPoolTile, y: amenityDeckY + 0.09 },
