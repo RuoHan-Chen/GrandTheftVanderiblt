@@ -456,12 +456,16 @@ const kaCurvedWall = (points: readonly (readonly [number, number])[]): Slab[] =>
     const [u0, w0] = points[i]!, [u1, w1] = points[i + 1]!;
     const du = u1 - u0, dw = w1 - w0, len = Math.hypot(du, dw);
     if (len < 0.1) continue;
-    const uc = (u0 + u1) / 2, wc = (w0 + w1) / 2;
-    out.push({
-      u: [uc - thickness / 2, uc + thickness / 2], w: [wc - len / 2, wc + len / 2],
-      turn: Math.atan2(du, dw) * 180 / Math.PI,
-      onGround: true, h: 0.66, tone: "cobble2", cap: true, capTone: "stone", ashlar: true,
-    });
+    const pieces = Math.max(1, Math.round(len / 0.78));
+    for (let j = 0; j < pieces; j++) {
+      const t = (j + 0.5) / pieces, piece = len / pieces;
+      const uc = u0 + du * t, wc = w0 + dw * t;
+      out.push({
+        u: [uc - thickness / 2, uc + thickness / 2], w: [wc - piece / 2 + 0.025, wc + piece / 2 - 0.025],
+        turn: Math.atan2(du, dw) * 180 / Math.PI,
+        onGround: true, h: 0.66, tone: KA_WALL_TONES[(i + j) % KA_WALL_TONES.length], cap: true, capTone: "stone",
+      });
+    }
   }
   return out;
 };
