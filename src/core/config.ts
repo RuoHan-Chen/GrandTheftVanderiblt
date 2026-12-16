@@ -480,6 +480,10 @@ export const CONFIG = {
     // Stevenson courtyard: the survey puts trees on the brick and hides the lower court.
     // Garland Hall north approach (last box): IMG_0901 shows only young planted trees between the curtain wall and the walk.
     clearings: [
+      // Beta: keep the front walk and pavilion gate open.
+      { grid: 58.6, u: [-272.6, -271.6], w: [118.5, 119.5] },
+      { grid: 58.6, u: [-282.3, -281.3], w: [98.4, 99.4] },
+      { grid: 58.6, u: [-286.3, -285.1], w: [84.8, 86] },
       // Phi Psi: open lawn at the glass front, rear service strip and patio edge.
       { grid: 58.9, u: [-361, -343], w: [-14.2, -9.5] },
       { grid: 58.9, u: [-340, -321], w: [-17.1, -15.6] },

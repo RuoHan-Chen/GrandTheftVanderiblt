@@ -1,14 +1,16 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-16",
   "places": [
     {
       "name": "Beta Theta Pi House",
       "buildings": [
-        "way/544597201"
+        "way/544597201",
+        "way/1052259459"
       ],
-      "score": 56,
+      "score": null,
       "pushes": [
-        "Dec 8: PR #28 greek-row"
+        "Dec 8: PR #28 greek-row",
+        "Dec 16: fit/beta-theta-pi fits the brick house, courtyard and open timber pavilion from ground photos."
       ]
     },
     {

@@ -1,3 +1,4 @@
+import { BETA, BETA_PAVILION } from "./beta-theta-pi";
 import type { FittedDoor, Override, Slab } from "../buildingSpecs";
 
 // Keyed by OSM id. Type imports only from buildingSpecs, a value import would be a cycle.
@@ -12,17 +13,6 @@ const house = (grid: number, massing: Omit<NonNullable<Override["massing"]>, "gr
 });
 
 const post = (u: number, w: number, h: number, tone: Slab["tone"] = "white"): Slab => ({ u: [u - 0.13, u + 0.13], w: [w - 0.13, w + 0.13], h, tone });
-
-// Beta Theta Pi: one storey mid-century brick house. OSM says 3.9 m and the lidar agrees (eaves 3 to 3.5 m, ridges 4.3 to 5 m),
-// so the low height is real. West wing runs NNW-SSE with a plain gable end on Vanderbilt Pl, east wing is a long low hip.
-const BETA: Override = house(58.6, {
-  volumes: [
-    { u: [-280.3, -269.7], w: [91.8, 113], eave: 3.3, roof: "gable", ridge: 1.6, ridgeAlong: "w", roofColor: "slate", floors: 1 },
-    { u: [-269.7, -244.2], w: [95, 108.5], eave: 3.0, roof: "hip", ridge: 1.2, ridgeAlong: "u", roofColor: "slate", floors: 1 },
-    { u: [-269.7, -260.1], w: [108.5, 111.5], eave: 2.9, roof: "flat", roofColor: "slate", floors: 1 },
-  ],
-  doors: [{ u: -265, w: 111.5, y: 0, width: 1.0, height: 2.2, axis: "w", glazed: true }],
-}, { levels: 1, floorHeight: 3.0 });
 
 // Lambda Chi Alpha: two storey brick, main gable running NNW-SSE (lidar ridge 10 m at u -279.5) with its gable end toward
 // Vanderbilt Pl. Front to 24th Ave S with a centre entry under a one storey porch roof (lidar 4 m; the OSM recess is not in the lidar), a cross gable
@@ -89,6 +79,7 @@ const KAPPA_SIGMA: Override = house(60.2, {
 
 export const GREEK_EAST: Record<string, Override> = {
   "way/544597201": BETA,
+  "way/1052259459": BETA_PAVILION,
   "way/1052259460": LAMBDA_CHI,
   "way/544597235": AEPI,
   "way/1052134889": KAPPA_SIGMA,
