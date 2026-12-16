@@ -123,13 +123,6 @@ const VILLAGE_PODIUM_CORNICE: Slab[] = ([[-50, 5], [33, 58]] as [number, number]
   const [, outerW] = village.point([0, -16.26]);
   return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 4.42, h: 0.22, tone: "limestone" };
 });
-const VILLAGE_SIGN_FASCIA: Slab[] = ([[9.8, 30.2]] as [number, number][]).map(([a, b]): Slab => {
-  const [u0] = village.point([a, 0]);
-  const [u1] = village.point([b, 0]);
-  const [, innerW] = village.point([0, -15.96]);
-  const [, outerW] = village.point([0, -16.2]);
-  return { u: [Math.min(u0, u1), Math.max(u0, u1)], w: [outerW, innerW], y0: 5.28, h: 1.92, facade: "brick_village_plain" };
-});
 const villageArchFloor = (u: number) => 1.573 + (u - 342) * (2.241 - 1.573) / 35;
 // Passage spans use the bearingOffset-rotated grid, while slabs use the site grid.
 const villageArchSlab = (u: number, w: number, halfU: number, halfW: number, y0: number, h: number, tone: Slab["tone"], facade?: Slab["facade"]): Slab => ({
@@ -137,14 +130,14 @@ const villageArchSlab = (u: number, w: number, halfU: number, halfW: number, y0:
   w: [u - halfU, u + halfU],
   y0, h, tone, facade,
 });
-const VILLAGE_ARCH_PIERS: Slab[] = [350.5, 358.5, 366.5].flatMap((u): Slab[] =>
-  [911.2, 924.8].flatMap((w): Slab[] => {
-    const grade = villageArchFloor(u);
-    return [
-      villageArchSlab(u, w, 0.59, 0.58, grade - 0.04, 3.42, undefined, "brick_village_plain"),
-      villageArchSlab(u, w, 0.71, 0.7, grade + 3.24, 0.14, "limestone"),
-    ];
-  }));
+const VILLAGE_ARCH_PIERS: Slab[] = [350.5, 358.5, 366.5].flatMap((u): Slab[] => {
+  const grade = villageArchFloor(u);
+  return [
+    villageArchSlab(u, 913.2, 0.59, 0.58, grade - 0.04, 3.42, undefined, "brick_village_plain"),
+    villageArchSlab(u, 913.2, 0.69, 0.68, grade + 0.72, 0.13, "limestone"),
+    villageArchSlab(u, 913.2, 0.71, 0.7, grade + 3.24, 0.14, "limestone"),
+  ];
+});
 
 const VILLAGE_ROOF_RAILS: Slab[] = ([[-47, 9.5], [30.5, 56]] as [number, number][]).flatMap(([a, b]): Slab[] => {
   const [u0] = village.point([a, 0]);
@@ -244,9 +237,9 @@ export const COMMERCIAL_SITES: Record<string, Override> = {
     dome: { u: -981, w: 347, base: 13.35, radius: 7.15, drum: 0.65, rise: 3.05 },
     parapetGables: VILLAGE_GABLES,
     stairs: VILLAGE_STOREFRONT_STAIRS,
-    slabs: [...VILLAGE_ROOF_RAILS, ...VILLAGE_STOREFRONT_CANOPIES, ...VILLAGE_RETAINING_WALLS, ...VILLAGE_TERRACE_RAILS, ...VILLAGE_TERRACE_HEDGES, ...VILLAGE_PODIUM_CORNICE, ...VILLAGE_SIGN_FASCIA, ...VILLAGE_ARCH_PIERS, ...VILLAGE_STOREFRONT_PIERS],
+    slabs: [...VILLAGE_ROOF_RAILS, ...VILLAGE_STOREFRONT_CANOPIES, ...VILLAGE_RETAINING_WALLS, ...VILLAGE_TERRACE_RAILS, ...VILLAGE_TERRACE_HEDGES, ...VILLAGE_PODIUM_CORNICE, ...VILLAGE_ARCH_PIERS, ...VILLAGE_STOREFRONT_PIERS],
     featureWindows: [...VILLAGE_ARCH_WINDOWS, ...VILLAGE_GABLE_VENTS, ...VILLAGE_RECT_WINDOWS, ...VILLAGE_STOREFRONT_WINDOWS],
-    signs: [{ u: VILLAGE_SIGN_U, w: VILLAGE_SIGN_W, y0: 5.90, width: 16.4, height: 1.18, axis: "w", flip: true, text: "THE VILLAGE AT VANDERBILT", bg: "#a84f38", fg: "#ffffff", fontScale: 2.0 }],
+    signs: [{ u: VILLAGE_SIGN_U, w: VILLAGE_SIGN_W, y0: 5.66, width: 15.2, height: 0.86, axis: "w", flip: true, text: "THE VILLAGE AT VANDERBILT", bg: "transparent", fg: "#ffffff", fontScale: 1.7 }],
   }),
   "way/544397720": exterior("marriott", "F9", "var_mid_buff", 10, {
     ...marriott.entry("east", [0, 25], 0.56, [[-0.4, 27.4]], 2.8, 3.15, 1.8),
