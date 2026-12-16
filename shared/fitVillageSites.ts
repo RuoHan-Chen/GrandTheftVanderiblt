@@ -355,6 +355,22 @@ const amenityDeck: [number, number][] = [[-929, 523], [-905, 523], [-905, 536], 
 const amenityPoolCoping: [number, number][] = [[-927.8, 526.35], [-927.15, 525.7], [-910.85, 525.7], [-910.2, 526.35], [-910.2, 532.85], [-910.85, 533.5], [-927.15, 533.5], [-927.8, 532.85]];
 const amenityPoolTile: [number, number][] = [[-927.58, 526.42], [-927.12, 525.96], [-910.88, 525.96], [-910.42, 526.42], [-910.42, 532.78], [-910.88, 533.24], [-927.12, 533.24], [-927.58, 532.78]];
 const amenityPoolWater: [number, number][] = [[-927.4, 526.62], [-927.07, 526.12], [-910.93, 526.12], [-910.6, 526.62], [-910.6, 532.58], [-910.93, 533.08], [-927.07, 533.08], [-927.4, 532.58]];
+const poolTileAccentSlabs: Slab[] = [
+  ...Array.from({ length: 38 }, (_, i): Slab[] => {
+    const u0 = -926.95 + i * 0.425;
+    return [526.25, 532.95].map((w): Slab => ({
+      u: [u0, u0 + 0.38], w: [w - 0.09, w + 0.09], y0: amenityDeckY + 0.105, h: 0.018,
+      tone: i % 2 === 0 ? "towerGlassPale" : "villagePoolTile",
+    }));
+  }).flat(),
+  ...Array.from({ length: 13 }, (_, i): Slab[] => {
+    const w0 = 526.65 + i * 0.43;
+    return [-927.32, -910.68].map((u): Slab => ({
+      u: [u - 0.09, u + 0.09], w: [w0, w0 + 0.38], y0: amenityDeckY + 0.105, h: 0.018,
+      tone: i % 2 === 0 ? "villagePoolTile" : "towerGlassPale",
+    }));
+  }).flat(),
+];
 
 const amenityCheekSlabs: Slab[] = Array.from({ length: 10 }, (_, i): Slab[] => {
   const top = 6.22 + i * 0.26;
@@ -633,7 +649,7 @@ export const VILLAGE_SITES: Record<string, Override> = {
       featureWindows: [...northExteriorDoors, ...northExteriorWindows, ...northCourtWindows, ...northCourtBalconyDoors, northCenterUpperWindow, northGableVent, ...amenityFeatureWindows],
       signs: [{ u: -907.88, w: 531.2, y0: 5.95, width: 1.65, height: 1.7, flip: true, text: "POOL RULES", subtitle: "NO LIFEGUARD", bg: "#f2eee4", fg: "#343638", fontScale: 0.62 }],
       volumes: [...northApartmentVolumes, amenityPavilion, amenityWestWing, amenityEastWing],
-      slabs: [...northApartmentSlabs, ...amenityDetailSlabs, ...amenityCheekSlabs, ...poolLoungeSlabs, ...poolFenceSlabs, ...courtyardBenchSlabs],
+      slabs: [...northApartmentSlabs, ...amenityDetailSlabs, ...amenityCheekSlabs, ...poolLoungeSlabs, ...poolFenceSlabs, ...poolTileAccentSlabs, ...courtyardBenchSlabs],
       ramps: [...poolStairRailRamps, ...poolLoungeRamps],
       boulders: courtyardShrubs,
       pavements: [
