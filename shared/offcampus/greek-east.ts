@@ -84,9 +84,9 @@ const betaMegaQuoins = (u: number, w: number, axis: "u" | "w", flip: boolean): S
   let y = 0.04;
   for (const [i, h] of heights.entries()) {
     const tone = i % 5 === 2 ? "cobble2" : "lambdaStone";
-    const width = [0.25, 0.34, 0.29, 0.36, 0.24, 0.33, 0.27, 0.35, 0.26][i]!;
-    const depth = [0.045, 0.075, 0.055, 0.07, 0.045, 0.08, 0.055, 0.065, 0.045][i]!;
-    const shift = [0.02, -0.025, 0.035, -0.015, 0.025, -0.03, 0.015, -0.02, 0.03][i]!;
+    const width = [0.21, 0.30, 0.25, 0.32, 0.20, 0.29, 0.23, 0.31, 0.22][i]!;
+    const depth = [0.035, 0.060, 0.045, 0.058, 0.035, 0.064, 0.044, 0.054, 0.036][i]!;
+    const shift = [0.045, -0.055, 0.07, -0.035, 0.06, -0.065, 0.04, -0.05, 0.055][i]!;
     if (axis === "w") out.push({ u: [u + shift - width / 2, u + shift + width / 2], w: flip ? [w - depth, w + 0.012] : [w - 0.012, w + depth], y0: y, h, tone });
     else out.push({ u: flip ? [u - depth, u + 0.012] : [u - 0.012, u + depth], w: [w + shift - width / 2, w + shift + width / 2], y0: y, h, tone });
     y += h + [0.035, 0.055, 0.025, 0.07, 0.04, 0.06, 0.03, 0.05, 0.04][i]!;
@@ -398,7 +398,7 @@ const BETA: Override = house(58.6, {
   ],
   signs: [
     // Large applied silver-gray letters on the blank street gable.
-    { u: -274.65, w: 112.47, y0: 2.10, width: 4.65, height: 1.28, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#f0eee7", fontScale: 1.15, transparent: true },
+    { u: -274.65, w: 112.47, y0: 2.10, width: 4.90, height: 1.45, axis: "w", text: "ΒΘΠ", bg: "transparent", fg: "#ffffff", fontScale: 1.30, transparent: true },
     { u: -265.8, w: 112.76, y0: 3.12, width: 1.08, height: 0.22, axis: "w", text: "2308A", bg: "transparent", fg: "#2a2118", fontScale: 0.62, transparent: true },
     { u: -279.43, w: 102.4, y0: 2.02, width: 1.10, height: 0.36, axis: "u", flip: true, text: "ΒΘΠ", bg: "#1d3448", fg: "#e6e1d4", fontScale: 0.74 },
   ],
