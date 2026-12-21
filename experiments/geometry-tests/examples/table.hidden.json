@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "object_id": "generic_table",
+  "notes": "Stored outside the builder agent's workspace. Never shown in feedback for any arm.",
+  "hidden_checks": {
+    "C12a_unlabeled_mesh_fidelity": {
+      "reference_glb": "references/generic_table_gt.glb",
+      "chamfer_max_m": 0.02,
+      "hausdorff_p95_max_m": 0.05,
+      "sample_points": 15000
+    },
+    "C12b_non_degenerate_parts": {
+      "min_triangles_per_part": 2,
+      "min_surface_area_m2": 0.005,
+      "min_opening_depth_m": 0.01
+    },
+    "C12d_held_out_distances": [
+      {
+        "from_group": "legs",
+        "from_index": 0,
+        "to_group": "legs",
+        "to_index": 3,
+        "expected_m": 1.1718,
+        "tol_m": 0.03
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/RuoHan-Chen/vggt-research/ruohan/geometry_tests/schemas/parts.schema.json",
+  "title": "Neutral 3D Model Parts Manifest",
+  "description": "Sidecar JSON emitted alongside model.glb. Maps semantic part IDs and roles to named glTF nodes. Geometry is always measured from model.glb, never trusted from this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "units", "up_axis", "front_axis", "parts"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "units": { "type": "string", "const": "meters" },
+    "up_axis": { "type": "string", "const": "+Y" },
+    "front_axis": { "type": "string", "const": "+Z" },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": { "type": "string", "enum": ["threejs", "blender", "hand", "other"] },
+        "script": { "type": "string" }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "node", "role"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "node": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact node name inside model.glb."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "body",
+              "support",
+              "surface",
+              "opening",
+              "roof",
+              "enclosure",
+              "attachment"
+            ]
+          },
+          "subtype": {
+            "type": "string",
+            "description": "Domain refinement, e.g. window, door, flat, gable, hip, leg, top, tread, riser, stringer, railing, portico, wing, chimney."
+          },
+          "parent": {
+            "type": "string",
+            "description": "Optional id of host/parent part (e.g. body_main for a window or tabletop for a leg)."
+          },
+          "face": {
+            "type": "string",
+            "enum": ["+Z", "-Z", "+X", "-X", "+Y", "-Y"],
+            "description": "Outward face normal for face-mounted parts (+Z front, -Z back, +X right, -X left, +Y top, -Y bottom)."
+          }
+        }
+      }
+    }
+  }
+}

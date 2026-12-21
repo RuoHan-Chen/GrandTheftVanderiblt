@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/RuoHan-Chen/GrandTheftVanderiblt/experiments/geometry-tests/schemas/hidden.schema.json",
+  "title": "Hidden Anti-Gaming Specification",
+  "description": "Held-out C12 checks stored outside the builder agent's workspace. Never exposed in feedback for any arm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "object_id", "hidden_checks"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "object_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "notes": { "type": "string" },
+    "hidden_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "C12a_unlabeled_mesh_fidelity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reference_glb", "chamfer_max_m", "hausdorff_p95_max_m", "sample_points"],
+          "properties": {
+            "reference_glb": { "type": "string", "minLength": 1 },
+            "chamfer_max_m": { "type": "number", "exclusiveMinimum": 0 },
+            "hausdorff_p95_max_m": { "type": "number", "exclusiveMinimum": 0 },
+            "sample_points": { "type": "integer", "minimum": 100 }
+          }
+        },
+        "C12b_non_degenerate_parts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min_triangles_per_part", "min_surface_area_m2", "min_opening_depth_m"],
+          "properties": {
+            "min_triangles_per_part": { "type": "integer", "minimum": 1 },
+            "min_surface_area_m2": { "type": "number", "minimum": 0 },
+            "min_opening_depth_m": { "type": "number", "minimum": 0 }
+          }
+        },
+        "C12c_chirality": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["assertions"],
+          "properties": {
+            "description": { "type": "string" },
+            "assertions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["group_id", "axis", "sign"],
+                "properties": {
+                  "group_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "axis": { "type": "string", "enum": ["X", "Y", "Z"] },
+                  "sign": { "type": "string", "enum": ["positive", "negative"] }
+                }
+              }
+            }
+          }
+        },
+        "C12d_held_out_distances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_group", "from_index", "to_group", "to_index", "expected_m", "tol_m"],
+            "properties": {
+              "from_group": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "from_index": { "type": "integer", "minimum": 0 },
+              "to_group": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "to_index": { "type": "integer", "minimum": 0 },
+              "expected_m": { "type": "number", "minimum": 0 },
+              "tol_m": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/RuoHan-Chen/vggt-research/ruohan/geometry_tests/schemas/spec.schema.json",
+  "title": "Geometry Test Specification",
+  "description": "Target geometric specification for a single 3D object (building or generic). Hidden anti-gaming checks are stored in a separate hidden.json file outside the builder agent's workspace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "object", "provenance", "envelope", "parts", "tolerances", "visible_checks"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "scope", "scale_class", "units", "coordinate_frame"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string" },
+        "scope": { "type": "string", "enum": ["building", "generic"] },
+        "scale_class": { "type": "string", "enum": ["small", "medium", "large"] },
+        "units": { "type": "string", "const": "meters" },
+        "coordinate_frame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["up", "front", "ground_y"],
+          "properties": {
+            "up": { "type": "string", "const": "+Y" },
+            "front": { "type": "string", "const": "+Z" },
+            "ground_y": { "type": "number" },
+            "north_yaw_deg": {
+              "type": "number",
+              "description": "Optional clockwise bearing in degrees of local +Z for georeferenced buildings (Phase 5)."
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["hand_authored", "tape_measured", "vggt", "vggt_omega", "colmap"]
+        },
+        "scale_anchor": { "type": "string" },
+        "osm_id": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size_xyz"],
+      "properties": {
+        "size_xyz": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "[width_x, height_y, depth_z] in meters."
+        },
+        "footprint_xz": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Optional 2D plan polygon in meters (CCW or CW) for non-rectangular footprints such as L-shaped buildings."
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["group_id", "role", "count"],
+        "properties": {
+          "group_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "role": {
+            "type": "string",
+            "enum": ["body", "support", "surface", "opening", "roof", "enclosure", "attachment"]
+          },
+          "subtype": { "type": "string" },
+          "face": { "type": "string", "enum": ["+Z", "-Z", "+X", "-X", "+Y", "-Y"] },
+          "parent_group": { "type": "string" },
+          "count": { "type": "integer", "minimum": 0 },
+          "grounded": { "type": "boolean" },
+          "roof_type": { "type": "string", "enum": ["flat", "gable", "hip", "shed"] },
+          "eave_y": { "type": "number" },
+          "ridge_y": { "type": "number" },
+          "ridge_axis": { "type": "string", "enum": ["X", "Z"] },
+          "symmetry": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["mirror_x", "mirror_z"] }
+          },
+          "series": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "step_delta_xyz": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "start_center_xyz": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "Explicit expected instances when positions/sizes are enumerated.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["size_xyz"],
+              "properties": {
+                "label": { "type": "string" },
+                "center_xyz": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "wall_uv": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "[u_from_face_center_left_to_right, y_sill_or_threshold] in meters."
+                },
+                "size_xyz": {
+                  "type": "array",
+                  "items": { "type": "number", "exclusiveMinimum": 0 },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tolerances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelope_m",
+        "footprint_iou_min",
+        "face_plane_m",
+        "face_normal_deg",
+        "position_m",
+        "size_m",
+        "contact_m",
+        "containment_margin_m",
+        "overlap_iou_max",
+        "roof_height_m",
+        "series_m"
+      ],
+      "properties": {
+        "envelope_m": { "type": "number", "exclusiveMinimum": 0 },
+        "footprint_iou_min": { "type": "number", "minimum": 0, "maximum": 1 },
+        "face_plane_m": { "type": "number", "exclusiveMinimum": 0 },
+        "face_normal_deg": { "type": "number", "exclusiveMinimum": 0 },
+        "position_m": { "type": "number", "exclusiveMinimum": 0 },
+        "size_m": { "type": "number", "exclusiveMinimum": 0 },
+        "contact_m": { "type": "number", "exclusiveMinimum": 0 },
+        "containment_margin_m": { "type": "number", "minimum": 0 },
+        "overlap_iou_max": { "type": "number", "minimum": 0, "maximum": 1 },
+        "roof_height_m": { "type": "number", "exclusiveMinimum": 0 },
+        "series_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "visible_checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "C1_structural_validity",
+          "C2_envelope",
+          "C3_footprint_iou",
+          "C4_part_count",
+          "C5_face_assignment",
+          "C6_part_position",
+          "C7_part_dimensions",
+          "C8_grounding_and_contact",
+          "C9_containment_and_non_overlap",
+          "C10_roof_geometry",
+          "C11_series_and_symmetry"
+        ]
+      }
+    }
+  }
+}

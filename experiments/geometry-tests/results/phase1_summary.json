@@ -1,0 +1,797 @@
+{
+  "summary": {
+    "correct_models_tested": 3,
+    "false_failures_part_tests": 0,
+    "false_failures_hidden": 0,
+    "false_failures_distance_report": 0,
+    "false_failures_picture_judge": 0,
+    "injected_total": 16,
+    "caught_part_tests": 16,
+    "caught_distance_report": 12,
+    "caught_distance_centroid_only": 12,
+    "caught_distance_chamfer_only": 6,
+    "caught_picture_judge": 5,
+    "caught_hidden_all": 13,
+    "caught_hidden_no_gt": 8,
+    "building_8_core_injected": 8,
+    "building_8_core_part_tests": 8,
+    "building_8_core_distance_report": 7,
+    "building_8_core_picture_judge": 2
+  },
+  "correct_models": [
+    {
+      "case": "pilot_box_building_correct",
+      "part_tests_caught": false,
+      "failed_visible": [],
+      "hidden_caught": false,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.0,
+      "overall_chamfer_m": 0.0763,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.0
+    },
+    {
+      "case": "pilot_gable_house_correct",
+      "part_tests_caught": false,
+      "failed_visible": [],
+      "hidden_caught": false,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.0,
+      "overall_chamfer_m": 0.0785,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.0
+    },
+    {
+      "case": "generic_table_correct",
+      "part_tests_caught": false,
+      "failed_visible": [],
+      "hidden_caught": false,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.0,
+      "overall_chamfer_m": 0.0065,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.0
+    }
+  ],
+  "building_mutations": [
+    {
+      "case": "box_move_window",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C6_part_position"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.6,
+      "overall_chamfer_m": 0.0765,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.00133
+    },
+    {
+      "case": "box_delete_window",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C4_part_count",
+        "C6_part_position"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 2.6,
+      "overall_chamfer_m": 0.0763,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.00148
+    },
+    {
+      "case": "box_add_window",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C4_part_count",
+        "C6_part_position"
+      ],
+      "hidden_caught": false,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.0,
+      "overall_chamfer_m": 0.0766,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.00163
+    },
+    {
+      "case": "box_wrong_wall",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C4_part_count",
+        "C6_part_position"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 2.6,
+      "overall_chamfer_m": 0.0766,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.00284
+    },
+    {
+      "case": "box_raise_eave",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C2_envelope",
+        "C6_part_position",
+        "C7_part_dimensions",
+        "C10_roof_geometry"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": true,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.8,
+      "overall_chamfer_m": 0.3202,
+      "picture_judge_caught": true,
+      "picture_max_view_diff": 0.02004
+    },
+    {
+      "case": "box_swap_roof_flat_to_gable",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C2_envelope",
+        "C6_part_position",
+        "C7_part_dimensions",
+        "C10_roof_geometry"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": true,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 1.15,
+      "overall_chamfer_m": 0.1696,
+      "picture_judge_caught": true,
+      "picture_max_view_diff": 0.0602
+    },
+    {
+      "case": "box_mirror",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C4_part_count",
+        "C6_part_position"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12c_chirality"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 5.3488,
+      "overall_chamfer_m": 0.0777,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.0076
+    },
+    {
+      "case": "box_rescale_1.12",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C2_envelope",
+        "C3_footprint_iou",
+        "C6_part_position",
+        "C7_part_dimensions",
+        "C10_roof_geometry"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity",
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": true,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.7953,
+      "overall_chamfer_m": 0.5161,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.0
+    },
+    {
+      "case": "gable_swap_roof_to_hip",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C10_roof_geometry"
+      ],
+      "hidden_caught": false,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.0,
+      "overall_chamfer_m": 0.1046,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.00944
+    },
+    {
+      "case": "gable_swap_roof_to_flat",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C2_envelope",
+        "C6_part_position",
+        "C7_part_dimensions",
+        "C10_roof_geometry"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": true,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 1.15,
+      "overall_chamfer_m": 0.1722,
+      "picture_judge_caught": true,
+      "picture_max_view_diff": 0.0602
+    }
+  ],
+  "table_mutations": [
+    {
+      "case": "table_move_leg",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C6_part_position",
+        "C11_series_and_symmetry"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.08,
+      "overall_chamfer_m": 0.0092,
+      "picture_judge_caught": true,
+      "picture_max_view_diff": 0.01657
+    },
+    {
+      "case": "table_delete_leg",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C4_part_count",
+        "C6_part_position",
+        "C11_series_and_symmetry"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity",
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.54,
+      "overall_chamfer_m": 0.0172,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.01001
+    },
+    {
+      "case": "table_add_leg",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C4_part_count",
+        "C6_part_position"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity"
+      ],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.0,
+      "overall_chamfer_m": 0.0169,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.00712
+    },
+    {
+      "case": "table_detach_leg",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C7_part_dimensions",
+        "C8_grounding_and_contact",
+        "C11_series_and_symmetry"
+      ],
+      "hidden_caught": false,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [],
+      "distance_centroid_caught": false,
+      "distance_chamfer_caught": false,
+      "distance_report_caught": false,
+      "max_part_centroid_err_m": 0.025,
+      "overall_chamfer_m": 0.0065,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 8e-05
+    },
+    {
+      "case": "table_raise_top",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C2_envelope",
+        "C6_part_position",
+        "C8_grounding_and_contact"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": false,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": true,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.1,
+      "overall_chamfer_m": 0.055,
+      "picture_judge_caught": true,
+      "picture_max_view_diff": 0.03213
+    },
+    {
+      "case": "table_rescale_1.15",
+      "part_tests_caught": true,
+      "failed_visible": [
+        "C2_envelope",
+        "C3_footprint_iou",
+        "C6_part_position",
+        "C7_part_dimensions"
+      ],
+      "hidden_caught": true,
+      "hidden_no_gt_caught": true,
+      "failed_hidden": [
+        "C12a_unlabeled_mesh_fidelity",
+        "C12d_held_out_distances"
+      ],
+      "distance_centroid_caught": true,
+      "distance_chamfer_caught": true,
+      "distance_report_caught": true,
+      "max_part_centroid_err_m": 0.1088,
+      "overall_chamfer_m": 0.0745,
+      "picture_judge_caught": false,
+      "picture_max_view_diff": 0.0
+    }
+  ],
+  "tolerance_sensitivity": [
+    {
+      "object_id": "pilot_box_building",
+      "mutation": "move_window",
+      "unit": "m shift",
+      "smallest_caught_part_tests": 0.21,
+      "smallest_caught_distance_report": 0.21,
+      "sweep": [
+        {
+          "value": 0.05,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.05,
+          "overall_chamfer_m": 0.0763
+        },
+        {
+          "value": 0.1,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.1,
+          "overall_chamfer_m": 0.0763
+        },
+        {
+          "value": 0.15,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.15,
+          "overall_chamfer_m": 0.0764
+        },
+        {
+          "value": 0.21,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.21,
+          "overall_chamfer_m": 0.0764
+        },
+        {
+          "value": 0.3,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.3,
+          "overall_chamfer_m": 0.0764
+        },
+        {
+          "value": 0.5,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.5,
+          "overall_chamfer_m": 0.0764
+        }
+      ]
+    },
+    {
+      "object_id": "pilot_box_building",
+      "mutation": "raise_eave",
+      "unit": "m raise",
+      "smallest_caught_part_tests": 0.15,
+      "smallest_caught_distance_report": 0.21,
+      "sweep": [
+        {
+          "value": 0.05,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.05,
+          "overall_chamfer_m": 0.084
+        },
+        {
+          "value": 0.15,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.15,
+          "overall_chamfer_m": 0.1018
+        },
+        {
+          "value": 0.21,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.21,
+          "overall_chamfer_m": 0.11
+        },
+        {
+          "value": 0.26,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.26,
+          "overall_chamfer_m": 0.1243
+        },
+        {
+          "value": 0.4,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.4,
+          "overall_chamfer_m": 0.174
+        },
+        {
+          "value": 0.8,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.8,
+          "overall_chamfer_m": 0.3202
+        }
+      ]
+    },
+    {
+      "object_id": "pilot_box_building",
+      "mutation": "rescale",
+      "unit": "scale factor",
+      "smallest_caught_part_tests": 1.02,
+      "smallest_caught_distance_report": 1.05,
+      "sweep": [
+        {
+          "value": 1.01,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.0663,
+          "overall_chamfer_m": 0.0928
+        },
+        {
+          "value": 1.02,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.1325,
+          "overall_chamfer_m": 0.1177
+        },
+        {
+          "value": 1.03,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.1988,
+          "overall_chamfer_m": 0.1386
+        },
+        {
+          "value": 1.05,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.3314,
+          "overall_chamfer_m": 0.2086
+        },
+        {
+          "value": 1.08,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C3_footprint_iou",
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.5302,
+          "overall_chamfer_m": 0.3372
+        },
+        {
+          "value": 1.12,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C3_footprint_iou",
+            "C6_part_position",
+            "C7_part_dimensions",
+            "C10_roof_geometry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.7953,
+          "overall_chamfer_m": 0.5161
+        }
+      ]
+    },
+    {
+      "object_id": "generic_table",
+      "mutation": "move_leg",
+      "unit": "m shift",
+      "smallest_caught_part_tests": 0.02,
+      "smallest_caught_distance_report": 0.035,
+      "sweep": [
+        {
+          "value": 0.01,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.01,
+          "overall_chamfer_m": 0.0066
+        },
+        {
+          "value": 0.02,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C11_series_and_symmetry"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.02,
+          "overall_chamfer_m": 0.0069
+        },
+        {
+          "value": 0.035,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position",
+            "C11_series_and_symmetry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.035,
+          "overall_chamfer_m": 0.0073
+        },
+        {
+          "value": 0.05,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position",
+            "C11_series_and_symmetry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.05,
+          "overall_chamfer_m": 0.0078
+        },
+        {
+          "value": 0.08,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C6_part_position",
+            "C11_series_and_symmetry"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.08,
+          "overall_chamfer_m": 0.0092
+        }
+      ]
+    },
+    {
+      "object_id": "generic_table",
+      "mutation": "detach_leg",
+      "unit": "m gap",
+      "smallest_caught_part_tests": 0.012,
+      "smallest_caught_distance_report": null,
+      "sweep": [
+        {
+          "value": 0.005,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.0025,
+          "overall_chamfer_m": 0.0065
+        },
+        {
+          "value": 0.012,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C8_grounding_and_contact"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.006,
+          "overall_chamfer_m": 0.0065
+        },
+        {
+          "value": 0.025,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C7_part_dimensions",
+            "C8_grounding_and_contact"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.0125,
+          "overall_chamfer_m": 0.0065
+        },
+        {
+          "value": 0.05,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C7_part_dimensions",
+            "C8_grounding_and_contact",
+            "C11_series_and_symmetry"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.025,
+          "overall_chamfer_m": 0.0065
+        }
+      ]
+    },
+    {
+      "object_id": "generic_table",
+      "mutation": "rescale",
+      "unit": "scale factor",
+      "smallest_caught_part_tests": 1.02,
+      "smallest_caught_distance_report": 1.05,
+      "sweep": [
+        {
+          "value": 1.01,
+          "part_tests_caught": false,
+          "failed_visible": [],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.0073,
+          "overall_chamfer_m": 0.0093
+        },
+        {
+          "value": 1.02,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.0145,
+          "overall_chamfer_m": 0.0142
+        },
+        {
+          "value": 1.03,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": false,
+          "max_part_centroid_err_m": 0.0217,
+          "overall_chamfer_m": 0.0195
+        },
+        {
+          "value": 1.05,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C6_part_position",
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.0363,
+          "overall_chamfer_m": 0.0243
+        },
+        {
+          "value": 1.1,
+          "part_tests_caught": true,
+          "failed_visible": [
+            "C2_envelope",
+            "C3_footprint_iou",
+            "C6_part_position",
+            "C7_part_dimensions"
+          ],
+          "distance_report_caught": true,
+          "max_part_centroid_err_m": 0.0725,
+          "overall_chamfer_m": 0.0435
+        }
+      ]
+    }
+  ]
+}
