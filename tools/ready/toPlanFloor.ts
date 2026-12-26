@@ -15,4 +15,4 @@ export const FLOOR: Pick<PlanFloor, "slabs" | "walls" | "rooms"> = ${JSON.string
 `);
 console.log(`wrote ${file}: ${floor.walls.length} walls, ${floor.rooms.length} rooms`);
 console.log("left out:", skipped);
-console.log(`frame: pxPerM ${PX_PER_M}; sheet point (x, y) in meters is pixel (${PX_PER_M}x, ${PX_PER_M}(${(8.5 * plan.metersPerSheetUnit).toFixed(2)} - y))`);
+console.log(`frame: pxPerM ${PX_PER_M}; sheet point (x, y) in meters is pixel (${PX_PER_M}x, ${PX_PER_M}(${((plan.sheetHeight ?? 8.5) * plan.metersPerSheetUnit).toFixed(2)} - y))`);
