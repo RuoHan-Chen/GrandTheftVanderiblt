@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "object": {
+    "id": "pilot_box_building",
+    "name": "Pilot Box Building (Phase 2)",
+    "scope": "building",
+    "scale_class": "large",
+    "units": "meters",
+    "coordinate_frame": {
+      "up": "+Y",
+      "front": "+Z",
+      "ground_y": 0.0
+    }
+  },
+  "provenance": {
+    "source": "hand_authored",
+    "notes": "Single-volume flat-roof box building (10 m x 6 m x 8 m) with one asymmetric front door and five windows across two faces so mirroring, wrong-wall, count, and height errors are all detectable."
+  },
+  "envelope": {
+    "size_xyz": [10.0, 6.2, 8.0],
+    "footprint_xz": [[-5.0, -4.0], [5.0, -4.0], [5.0, 4.0], [-5.0, 4.0]]
+  },
+  "parts": [
+    {
+      "group_id": "body_main",
+      "role": "body",
+      "subtype": "wing",
+      "count": 1,
+      "grounded": true,
+      "items": [
+        { "label": "main_box", "center_xyz": [0.0, 3.0, 0.0], "size_xyz": [10.0, 6.0, 8.0] }
+      ]
+    },
+    {
+      "group_id": "roof_main",
+      "role": "roof",
+      "subtype": "flat",
+      "parent_group": "body_main",
+      "count": 1,
+      "roof_type": "flat",
+      "eave_y": 6.0,
+      "ridge_y": 6.2,
+      "items": [
+        { "label": "flat_roof_cap", "center_xyz": [0.0, 6.1, 0.0], "size_xyz": [10.0, 0.2, 8.0] }
+      ]
+    },
+    {
+      "group_id": "door_front",
+      "role": "opening",
+      "subtype": "door",
+      "face": "+Z",
+      "parent_group": "body_main",
+      "count": 1,
+      "grounded": true,
+      "items": [
+        { "label": "front_entry", "wall_uv": [-1.5, 0.0], "center_xyz": [-1.5, 1.15, 4.0], "size_xyz": [1.2, 2.3, 0.15] }
+      ]
+    },
+    {
+      "group_id": "windows_front",
+      "role": "opening",
+      "subtype": "window",
+      "face": "+Z",
+      "parent_group": "body_main",
+      "count": 3,
+      "items": [
+        { "label": "front_ground_right", "wall_uv": [2.2, 1.0], "center_xyz": [2.2, 1.75, 4.0], "size_xyz": [1.4, 1.5, 0.15] },
+        { "label": "front_upper_left", "wall_uv": [-2.2, 3.6], "center_xyz": [-2.2, 4.35, 4.0], "size_xyz": [1.4, 1.5, 0.15] },
+        { "label": "front_upper_right", "wall_uv": [2.2, 3.6], "center_xyz": [2.2, 4.35, 4.0], "size_xyz": [1.4, 1.5, 0.15] }
+      ]
+    },
+    {
+      "group_id": "windows_right",
+      "role": "opening",
+      "subtype": "window",
+      "face": "+X",
+      "parent_group": "body_main",
+      "count": 2,
+      "items": [
+        { "label": "right_ground", "wall_uv": [0.0, 1.0], "center_xyz": [5.0, 1.75, 0.0], "size_xyz": [0.15, 1.5, 1.4] },
+        { "label": "right_upper", "wall_uv": [0.0, 3.6], "center_xyz": [5.0, 4.35, 0.0], "size_xyz": [0.15, 1.5, 1.4] }
+      ]
+    }
+  ],
+  "tolerances": {
+    "envelope_m": 0.25,
+    "footprint_iou_min": 0.9,
+    "face_plane_m": 0.1,
+    "face_normal_deg": 10.0,
+    "position_m": 0.2,
+    "size_m": 0.15,
+    "contact_m": 0.05,
+    "containment_margin_m": 0.05,
+    "overlap_iou_max": 0.02,
+    "roof_height_m": 0.2,
+    "series_m": 0.05
+  },
+  "visible_checks": [
+    "C1_structural_validity",
+    "C2_envelope",
+    "C3_footprint_iou",
+    "C4_part_count",
+    "C5_face_assignment",
+    "C6_part_position",
+    "C7_part_dimensions",
+    "C8_grounding_and_contact",
+    "C9_containment_and_non_overlap",
+    "C10_roof_geometry"
+  ]
+}

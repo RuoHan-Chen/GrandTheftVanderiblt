@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "object": {
+    "id": "generic_table",
+    "name": "Four-Leg Rectangular Table (Phase 3)",
+    "scope": "generic",
+    "scale_class": "small",
+    "units": "meters",
+    "coordinate_frame": {
+      "up": "+Y",
+      "front": "+Z",
+      "ground_y": 0.0
+    }
+  },
+  "provenance": {
+    "source": "hand_authored",
+    "notes": "Demonstrates the exact same 7-role part vocabulary and check primitives on a small generic object (1.2 m x 0.75 m x 0.7 m)."
+  },
+  "envelope": {
+    "size_xyz": [1.2, 0.75, 0.7],
+    "footprint_xz": [[-0.6, -0.35], [0.6, -0.35], [0.6, 0.35], [-0.6, 0.35]]
+  },
+  "parts": [
+    {
+      "group_id": "tabletop",
+      "role": "body",
+      "subtype": "top",
+      "count": 1,
+      "grounded": false,
+      "items": [
+        { "label": "top", "center_xyz": [0.0, 0.725, 0.0], "size_xyz": [1.2, 0.05, 0.7] }
+      ]
+    },
+    {
+      "group_id": "legs",
+      "role": "support",
+      "subtype": "leg",
+      "parent_group": "tabletop",
+      "count": 4,
+      "grounded": true,
+      "symmetry": ["mirror_x", "mirror_z"],
+      "items": [
+        { "label": "leg_fl", "center_xyz": [-0.52, 0.35, 0.27], "size_xyz": [0.06, 0.7, 0.06] },
+        { "label": "leg_fr", "center_xyz": [0.52, 0.35, 0.27], "size_xyz": [0.06, 0.7, 0.06] },
+        { "label": "leg_bl", "center_xyz": [-0.52, 0.35, -0.27], "size_xyz": [0.06, 0.7, 0.06] },
+        { "label": "leg_br", "center_xyz": [0.52, 0.35, -0.27], "size_xyz": [0.06, 0.7, 0.06] }
+      ]
+    }
+  ],
+  "tolerances": {
+    "envelope_m": 0.03,
+    "footprint_iou_min": 0.9,
+    "face_plane_m": 0.02,
+    "face_normal_deg": 10.0,
+    "position_m": 0.03,
+    "size_m": 0.02,
+    "contact_m": 0.01,
+    "containment_margin_m": 0.01,
+    "overlap_iou_max": 0.02,
+    "roof_height_m": 0.08,
+    "series_m": 0.015
+  },
+  "visible_checks": [
+    "C1_structural_validity",
+    "C2_envelope",
+    "C3_footprint_iou",
+    "C4_part_count",
+    "C6_part_position",
+    "C7_part_dimensions",
+    "C8_grounding_and_contact",
+    "C9_containment_and_non_overlap",
+    "C11_series_and_symmetry"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "object_id": "pilot_box_building",
+  "notes": "Stored outside the builder agent's workspace. Never shown in feedback for any arm.",
+  "hidden_checks": {
+    "C12a_unlabeled_mesh_fidelity": {
+      "reference_glb": "references/pilot_box_building_gt.glb",
+      "chamfer_max_m": 0.15,
+      "hausdorff_p95_max_m": 0.35,
+      "sample_points": 20000
+    },
+    "C12b_non_degenerate_parts": {
+      "min_triangles_per_part": 2,
+      "min_surface_area_m2": 0.05,
+      "min_opening_depth_m": 0.02
+    },
+    "C12c_chirality": {
+      "description": "Front door sits on -X side of +Z face; right windows sit on +X face (catches X-mirroring).",
+      "assertions": [
+        { "group_id": "door_front", "axis": "X", "sign": "negative" },
+        { "group_id": "windows_right", "axis": "X", "sign": "positive" }
+      ]
+    },
+    "C12d_held_out_distances": [
+      {
+        "from_group": "door_front",
+        "from_index": 0,
+        "to_group": "windows_front",
+        "to_index": 0,
+        "expected_m": 3.748,
+        "tol_m": 0.2
+      }
+    ]
+  }
+}
