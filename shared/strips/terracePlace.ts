@@ -16,7 +16,9 @@ function counseling(): Lot {
   return {
     id: "way/544658967", name: "Vanderbilt University Psychological & Counseling Center", side: "S", u, front, depth: D, height: H, wall: "red", cover: 0,
     windows: [2.4, 5, 10.8, 13.4].map((x) => ({ x, y: 0.9, w: 0.95, h: 3.0, ...dark, cols: 1 })), doors: [{ x: W / 2, w: 1.9, h: 2.4, name: "Counseling Center" }],
-    ops: [...k.ops, box(W / 2, H - 0.35, W + 0.3, 0.45, 0.16, "trimWhite"), box(W / 2, 2.75, 5.2, 0.22, 2.0, "brown"), ...[-2.3, 2.3].map((d) => post(W / 2 + d, -1.8, -0.4, 3.2, 0.1, "brown")), ...[-4.6, 4.6].map((d) => unit(W / 2 + d, -0.3, -1.2, 2.6, 0.9, 1.6, "brown"))],
+    ops: [noRoofKit, ...k.ops, ...flatRoof(0, W, 0, D, H, "trimWhite", "fblr", 0.35, "trimWhite"), box(W / 2, H - 0.35, W + 0.3, 0.45, 0.16, "trimWhite"), box(W / 2, 2.75, 5.2, 0.22, 2.0, "brown"), ...[-2.3, 2.3].map((d) => post(W / 2 + d, -1.8, -0.4, 3.2, 0.1, "brown")), ...[-4.6, 4.6].map((d) => unit(W / 2 + d, -0.3, -1.2, 2.6, 0.9, 1.6, "brown")),
+      ...([[5.1, 14.8, 2.5, 1.1, 2.5], [5.1, 27.8, 2.5, 1.1, 2.5], [11.8, 19.4, 3.5, 1.4, 3.5]] as const).map(([x, b, w, h, d]) => unit(x, H + 0.1, b, w, h, d, "roofTin")), unit(5.1, H + 0.12, 21.3, 0.28, 0.22, 17, "steel"),
+      ...([[9.3, 7.5], [11.1, 13.7], [8, 24.2], [6.2, 38.8]] as const).map(([x, b]): Op => ({ k: "tank", x, y: H + 0.1, back: b, r: 0.28, h: 0.75, tone: "steel" }))],
     signs: [plate(W / 2, 3.2, ["COUNSELING CENTER", "come in, it is fine"], 3.8, 0.8, "#4b3427")], ...walls(k),
   };
 }
@@ -31,8 +33,9 @@ function redHouse(): Lot {
     outline: ring("S", u, front, [[W, 0], [W, D], [13.9, D], [13.9, 15.4], [8.9, 15.4], [8.9, 17], [4.6, 17], [4.6, D], [0, D], [0, 0]]), blocks: [{ x: [8.9, 13.9], back: [D, 15.4], top: E - 0.6, wall: "red" }, { x: [4.6, 8.9], back: [D, 17], top: E - 0.6, wall: "red" }],
     windows: [], doors: [{ x: m, w: 1.3, h: 2.4, name: "Terrace Place house" }],
     ops: [noRoofKit, ...k.ops, box(W / 2, 0, W, 0.9, 0.12, "stone"), box(W / 2, E - 0.4, W + 0.3, 0.4, 0.3, "trimWhite"), ...hipped(0, W, 0, D, E, 4.4, "steel", "trimWhite", 0.7), unit(9.3, E - 0.6, 15.2, 9.5, 0.25, 3.9, "trimWhite"),
-      // the dormer: a stepped white gable with a round top
-      unit(m, E + 0.1, 1.6, 2.6, 2.6, 2.4, "trimWhite"), { k: "poly", pts: [[m - 1.7, E + 0.2], [m + 1.7, E + 0.2], [m + 1.7, E + 1.5], [m + 0.95, E + 1.9], [m + 0.95, E + 2.8], [m + 0.5, E + 3.5], [m - 0.5, E + 3.5], [m - 0.95, E + 2.8], [m - 0.95, E + 1.9], [m - 1.7, E + 1.5]], out: 0.1, thick: 0.4, tone: "trimWhite" }, box(m, E + 0.8, 0.9, 1.3, 0.14, "ink"),
+      ...([[10.4, 5.2, E + 2.9], [10.4, 7.3, E + 2.9]] as const).map(([x, b, y]) => unit(x, y, b, 0.8, 0.12, 1.2, "ink")), ...([[2.7, 8.4, E + 2.0], [4.1, 11.2, E + 1.7], [6.3, 8.3, E + 3.2]] as const).map(([x, b, y]): Op => ({ k: "tank", x, y, back: b, r: 0.18, h: 0.45, tone: "trimWhite" })),
+      // the dormer: a shingled body behind a stepped white face with a round top
+      unit(m, E + 0.1, 1.6, 2.6, 2.6, 2.4, "steel"), { k: "poly", pts: [[m - 1.7, E + 0.2], [m + 1.7, E + 0.2], [m + 1.7, E + 1.5], [m + 0.95, E + 1.9], [m + 0.95, E + 2.8], [m + 0.5, E + 3.5], [m - 0.5, E + 3.5], [m - 0.95, E + 2.8], [m - 0.95, E + 1.9], [m - 1.7, E + 1.5]], out: 0.1, thick: 0.4, tone: "trimWhite" }, box(m, E + 0.8, 0.9, 1.3, 0.14, "ink"),
       { k: "awning", x: 9.9, y: 2.75, w: 7.6, h: 0.7, out: 2.4, tone: "steel" }, box(9.9, 2.52, 7.4, 0.25, 2.2, "trimWhite", -2.0), ...[6.4, 8.3, 11, 13.4].map((x) => post(x, -2.1, -0.5, 3.1)), unit(9.9, -1.0, -1.2, 7.6, 1.05, 2.4, "stone"),
       // the fenced yard behind
       ...[[2.6, 26.4, 0.1, 18], [13.8, 26.4, 0.1, 18]].map(([x, b, w, d]) => unit(x!, -2.6, b!, w!, 2.4, d!, "deckWood")), unit(8.2, -2.8, 35.4, 11.3, 2.6, 0.1, "deckWood")],
@@ -49,7 +52,8 @@ function barbizon(): Lot {
   k.left().door(D - 3.2, 1.6, 2.3, "Barbizon Apartments", -0.9); k.left().op(D - 3.2, 1.7, 3.4, 0.25, 1.8, "brown");
   return {
     id: "way/544658974", name: "Barbizon Apartments", side: "S", u, front, depth: D, height: H, wall: "white", outline: ring("S", u, front, [[W, 0], [W, D], [0, D], [0, 0]]), windows: [], doors: [{ x: 6.5, w: 1.4, h: 2.3, name: "Barbizon Apartments, garden door" }],
-    ops: [noRoofKit, ...k.ops, unit(W / 2, H, D / 2, W, 0.2, D, "brown"), ...flatRoof(0, W, 0, D, H, "trimWhite", "fblr", 0.45, "brown").slice(1), unit(6.5, H, D - 5, 3.4, 1.5, 3.0, "brown"), ...[8, 17, 26, 34].map((q, i) => unit(4 + (i % 3) * 2.4, H + 0.2, q, 0.9, 0.7, 0.9)), box(6.5, 2.6, 2.6, 0.2, 1.1, "brown")],
+    ops: [noRoofKit, ...k.ops, unit(W / 2, H, D / 2, W, 0.2, D, "brown"), ...flatRoof(0, W, 0, D, H, "trimWhite", "fblr", 0.45, "brown").slice(1), unit(3.3, H, 42.2, 3.6, 1.5, 4.2, "roofTin"),
+      ...([[2.3, 8.0], [12.8, 4.8], [17.9, 8.4]] as const).map(([q, x]): Op => ({ k: "tank", x, y: H + 0.2, back: q, r: 0.32, h: 0.45, tone: "trimWhite" })), ...([[32.5, 4.8], [32.4, 8.4]] as const).map(([q, x]): Op => ({ k: "tank", x, y: H + 0.2, back: q, r: 0.45, h: 0.55, tone: "trimWhite" })), ...([[6.1, 6.0], [15.5, 5.5], [40.5, 8.0]] as const).map(([q, x]) => unit(x, H + 0.2, q, 0.75, 0.45, 0.75, "roofTin")), box(6.5, 2.6, 2.6, 0.2, 1.1, "brown")],
     signs: [], flank: { at: "left", windows: [], ops: k.side, signs: [{ x: D - 9, y: 11.6, w: 6.4, h: 2.2, lines: ["BARBIZON", "APARTMENTS"], bg: "#2f3338", ink: "#f4f1e8", out: 0.2, neon: 0.7 }] }, extra: { windows: k.windows, doors: k.doors },
     note: "The end by Broadway is cut at an angle on the map and straight here",
   };
