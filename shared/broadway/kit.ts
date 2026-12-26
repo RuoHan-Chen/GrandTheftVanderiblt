@@ -1,6 +1,7 @@
 // Words for describing a storefront on Broadway. A lot is written the way you see it from the street: x runs from its left edge to the right
 // in meters, y is up from the sidewalk at its door, and out is how far something stands off the wall toward you. Pure data: compile.ts turns
 // walls, windows and doors into a building fit, src/world/broadwayTrim.ts draws the rest, src/world/broadwaySigns.ts the neon.
+import type { Volume } from "../buildingSpecs";
 import type { StreetFrame } from "./frame";
 
 export type Side = "N" | "S";
@@ -48,11 +49,13 @@ export interface Lot {
   /** Which covering of CONFIG.broadway.roofs its flat roofs have, when the photos show it. */
   cover?: number;
   id: string; name: string; side: Side; u: readonly [number, number]; /** Front wall, meters from the middle of the street. */ front?: number; depth: number;
-  height: number; wall: Wall; floor?: number;
+  height: number; wall: Wall; floor?: number; /** Solid walls with no automatic window bays, for small blank utility structures. */ solidWall?: Volume["solidWall"];
   /** Extra blocks behind the front one: x range, how far back they start and end, and their top. */
   blocks?: readonly { x: readonly [number, number]; back: readonly [number, number]; y0?: number; top: number; wall: Wall; roof?: "flat" | "gable" | "shed"; }[];
   /** A piece cut out of the front of the ground floor, under the floors above: from where to where, how far back, how high. */
   notch?: { x: readonly [number, number]; back: number; h: number };
+  /** The same kind of opening cut in from the back wall, for open parking bays. */
+  backNotch?: { x: readonly [number, number]; back: number; h: number };
   frontDepth?: number; // where the front block ends when a taller or lower one follows
   windows: readonly Win[]; doors: readonly Door[]; ops: readonly Op[]; signs: readonly Sign[];
   /** The other street wall of a corner lot: windows on the left or right side. x there runs from the front corner back. */

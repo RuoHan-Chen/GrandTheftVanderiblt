@@ -133,8 +133,9 @@ describe("a building with modeledWindows", () => {
     const ground = (): number => 0, gen = generateBuildingChunk(buildings.filter((b) => b.id === id), map, ground, entranceObstacles(buildings, map, ground));
     let step = gen.next();
     while (!step.done) step = gen.next();
-    const built = step.value;
+    const built = step.value, spec = specs.find((s) => s.id === id)!;
     expect(built.walls.map((wall) => wall.id)).not.toContain("brick_ebi/stone");
+    if (!spec.massing!.featureWindows?.length && !built.windows) return;
     const uvs = built.windows!.uvs, columns = new Set<number>();
     for (let i = 0; i < uvs.length; i += 2) columns.add(Math.floor(uvs[i]! * COLUMNS));
     expect(new Set([...columns].map((c) => c % SHADES)).size).toBe(shades ? SHADES : 1);
@@ -149,7 +150,7 @@ describe("a building with modeledWindows", () => {
       if (Math.abs(y1! - y0!) > 1e-4) continue; // a diamond
       panes.push({ x: (x0! + x1!) / 2, z: (z0! + z1!) / 2, tx: (x1! - x0!) / width, tz: (z1! - z0!) / width, half: width / 2, low: y0!, high: P[i * 3 + 7]! });
     }
-    const allArched = specs.find((s) => s.id === id)!.massing!.featureWindows?.every((w) => w.arch) === true; // an arched head makes the whole pane a fan
+    const allArched = spec.massing!.featureWindows?.every((w) => w.arch) === true; // an arched head makes the whole pane a fan
     if (!allArched) expect(panes.length).toBeGreaterThan(0);
     const gap = id === "way/1050096510" ? -0.005 : 0.05; // the front of Kissam is one glass wall, its panes meet at a shared bar
     const stacked = panes.flatMap((a, i) => panes.slice(i + 1).filter((b) => {

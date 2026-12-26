@@ -17,7 +17,7 @@ export function compileLot(lot: Lot): Override {
   const span = (a: number, b: number): [number, number] => (a < b ? [a, b] : [b, a]);
   const block = (x: readonly [number, number], back: readonly [number, number], y0: number, top: number, wall: Wall, roof?: string): Volume => {
     const [u0, w0] = at(x[0], back[0]), [u1, w1] = at(x[1], back[1]);
-    return { u: span(u0, u1), w: span(w0, w1), y0, eave: round(floor + top), floors: wall === "tower" ? Math.round((top - (y0 - (y0 ? floor : 0))) / 4) : 1, facade: wallKind(wall), roofColor: "membrane", ...(roof === "gable" ? { roof: "gable", ridge: 1.6, ridgeAlong: "u" as const } : { roof: "flat" }) };
+    return { u: span(u0, u1), w: span(w0, w1), y0, eave: round(floor + top), floors: wall === "tower" ? Math.round((top - (y0 - (y0 ? floor : 0))) / 4) : 1, facade: wallKind(wall), roofColor: "membrane", ...(lot.solidWall ? { solidWall: lot.solidWall } : {}), ...(roof === "gable" ? { roof: "gable", ridge: 1.6, ridgeAlong: "u" as const } : { roof: "flat" }) };
   };
   const onFront = { axis: "w" as const, ...(s > 0 ? { flip: true } : {}) };
   const flankFace = (side: "left" | "right"): { axis: "u"; flip?: boolean } => ({ axis: "u", ...((side === "right") === (lot.side === "S") ? { flip: true } : {}) });
@@ -44,7 +44,15 @@ export function compileLot(lot: Lot): Override {
 
   /** The front block, in pieces when something is cut out of its ground floor. */
   function main(): Volume[] {
-    const deep = lot.frontDepth ?? lot.depth, n = lot.notch;
+    const deep = lot.frontDepth ?? lot.depth, n = lot.notch, bn = lot.backNotch;
+    if (bn) {
+      const z = Math.max(0, deep - bn.back), parts = [
+        ...(bn.x[0] > 0 ? [block([0, bn.x[0]], [0, deep], 0, lot.height, lot.wall)] : []),
+        ...(bn.x[1] < W ? [block([bn.x[1], W], [0, deep], 0, lot.height, lot.wall)] : []),
+        ...(z > 0 ? [block(bn.x, [0, z], 0, lot.height, lot.wall)] : []),
+      ];
+      return bn.h < lot.height ? [...parts, block(bn.x, [z, deep], round(floor + bn.h), lot.height, lot.wall)] : parts;
+    }
     return n ? [...(n.x[0] > 0 ? [block([0, n.x[0]], [0, n.back], 0, n.h, lot.wall)] : []), block([n.x[1], W], [0, n.back], 0, n.h, lot.wall), block([0, W], [n.back, deep], 0, n.h, lot.wall), block([0, W], [0, deep], round(floor + n.h), lot.height, lot.wall)] : [block([0, W], [0, deep], 0, lot.height, lot.wall)];
   }
   /** Concrete from the curb to the wall with the brick panels of the sidewalk. */
