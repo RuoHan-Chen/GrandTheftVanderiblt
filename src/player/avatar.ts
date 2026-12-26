@@ -23,6 +23,7 @@ type RGB = readonly [number, number, number];
 const PACK: RGB = [0.72, 0.22, 0.15], GLIDER_A: RGB = [0.15, 0.6, 0.65], GLIDER_B: RGB = [0.95, 0.85, 0.3];
 
 // Rig proportions in meters at scale 1, total height about 1.76. Pivots sit at the hip and shoulders. CONFIG.riderBody mirrors these.
+const LIPS = new Vector3(0, 0.128, 0.102); // on the head, of the bodies that have no moving face
 const HIP_Y = 0.85, SHOULDER_Y = 0.5, SHOULDER_X = 0.2, HIP_X = 0.1, NECK_Y = 0.58;
 const THIGH = 0.43, SHIN = 0.34, UPPER_ARM = 0.3; // knee sits THIGH below the hip, ankle SHIN below the knee, elbow UPPER_ARM below the shoulder
 const HAND = 0.36; // fingers below the elbow; the palm centers about riderBody.forearm down
@@ -359,7 +360,7 @@ export class Avatar {
   mouthPos(): Vector3 {
     for (const n of [this.root, this.body, this.torso, this.chest, this.neck, this.head]) n.computeWorldMatrix(true);
     const at = (n: TransformNode): Vector3 => { n.computeWorldMatrix(true); return n.getAbsolutePosition(); };
-    return this.real ? Vector3.Center(at(this.real.get("cornerL")), at(this.real.get("cornerR"))) : at(this.faceRig!.mouth!).clone();
+    return this.real ? Vector3.Center(at(this.real.get("cornerL")), at(this.real.get("cornerR"))) : this.faceRig?.mouth ? at(this.faceRig.mouth).clone() : Vector3.TransformCoordinates(LIPS, this.head.getWorldMatrix());
   }
 
   /** World position of the chest joint, which leans and rides with the body. */

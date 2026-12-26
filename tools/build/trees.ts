@@ -9,6 +9,7 @@ import { inArea } from "../../src/world/groundCover";
 import { KISSAM_FRONT_BENCHES, KISSAM_FRONT_PAVING, KISSAM_GRID, inKissamFront } from "../../shared/kissamFrontFit";
 import { pavementLift } from "../../src/world/buildingPaving";
 import { inPlayZone } from "../../shared/playZone";
+import { fitChaffinTrees } from "./chaffinTrees";
 import { offCommonsWalks } from "./commonsTrees";
 import { moveOntoLawn } from "./lawn";
 import { settle, worldSite } from "./settle";
@@ -106,6 +107,6 @@ if (process.argv[1]?.endsWith("trees.ts")) {
   }
   const settled = settle({ trees, benches }, worldSite());
   mkdirSync("public/world", { recursive: true });
-  writeFileSync("public/world/trees.json", JSON.stringify({ trees: settled.trees, benches: settled.benches }));
+  writeFileSync("public/world/trees.json", JSON.stringify({ trees: fitChaffinTrees(settled.trees), benches: settled.benches }));
   console.log(`${settled.trees.length} trees, ${settled.benches.length} benches written (${settled.moved} moved to open ground, ${settled.dropped} dropped)`);
 }

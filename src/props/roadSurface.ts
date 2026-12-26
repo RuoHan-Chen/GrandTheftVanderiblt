@@ -1,14 +1,15 @@
 // Pure: where the road surface is, and which parts of a line lie on it.
 import { CONFIG } from "../core/config";
 import type { Road } from "./roadMath";
+import { widthAt, type Taper } from "./roadTaper";
 
 type Pt = [number, number];
 const CELL = 24;
 
 /** onRoad(x, z, margin): inside any road at least minWidth wide, grown by margin meters (negative shrinks it). */
-export function roadTest(roads: readonly Road[], minWidth = 0): (x: number, z: number, margin?: number) => boolean {
+export function roadTest(roads: readonly (Road & { tapers?: readonly Taper[] })[], minWidth = 0): (x: number, z: number, margin?: number) => boolean {
   const key = (cx: number, cz: number): number => cx * 100003 + cz;
-  const cells = new Map<number, { ax: number; az: number; bx: number; bz: number; half: number }[]>();
+  const cells = new Map<number, { ax: number; az: number; bx: number; bz: number; half: number; grow: number }[]>();
   for (const r of roads) {
     if (r.width < minWidth) continue;
     const half = r.width / 2;
@@ -17,15 +18,15 @@ export function roadTest(roads: readonly Road[], minWidth = 0): (x: number, z: n
       for (let cx = Math.floor((Math.min(ax, bx) - half - 2) / CELL); cx <= Math.floor((Math.max(ax, bx) + half + 2) / CELL); cx++)
         for (let cz = Math.floor((Math.min(az, bz) - half - 2) / CELL); cz <= Math.floor((Math.max(az, bz) + half + 2) / CELL); cz++) {
           const k = key(cx, cz);
-          (cells.get(k) ?? cells.set(k, []).get(k)!).push({ ax, az, bx, bz, half });
+          (cells.get(k) ?? cells.set(k, []).get(k)!).push({ ax, az, bx, bz, half: widthAt(r, ax, az) / 2, grow: (widthAt(r, bx, bz) - widthAt(r, ax, az)) / 2 });
         }
     }
   }
   return (x, z, margin = 0) => { // everyone on foot asks this every frame, so it makes no garbage
     const near = cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
     if (near) for (let i = 0; i < near.length; i++) {
-      const { ax, az, bx, bz, half } = near[i]!, dx = bx - ax, dz = bz - az, reach = half + margin;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ox = x - ax - dx * t, oz = z - az - dz * t;
+      const { ax, az, bx, bz, half, grow } = near[i]!, dx = bx - ax, dz = bz - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), ox = x - ax - dx * t, oz = z - az - dz * t, reach = half + grow * t + margin;
       if (reach > 0 && ox * ox + oz * oz < reach * reach) return true;
     }
     return false;

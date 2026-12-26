@@ -92,6 +92,7 @@ For flights that are skewed or change direction in an open hall. Example: `TURNI
 ## Glass, braces and the view out
 - A fixture with `surface: "glass"`, or a prism with `glass: true`, is a clear pane that collides. Use it where the framing is drawn by hand.
 - `beams` on a floor: `{ from: [x, y, h], to: [x, y, h], size: [width, depth], color }`, for braces and carved lines. They do not collide.
+- `tubes` on a floor: `{ from, to, radius, endRadius, color }`, for round ducts, cups and lamp shades. `glow: true` on a tube or a beam makes it shine, for neon. Example: `shared/interiors/cookOut.ts`.
 - `backdrop` on the plan is painted scenery outside clear glass: `boxes`, `prisms` and `beams` on the plan's frame, with heights from the ground floor. It is one unlit mesh that goes dark at night. `sun` and `shade` set its painted light. The campus is not loaded indoors, so keep this to flat fronts, ground and a few trees, and put a `sky` box behind them.
 
 ## Matching photos

@@ -58,11 +58,11 @@ export function addKickHud(events: EventBus, dock: HTMLElement, calm: () => bool
   events.on("fieldGoal", ({ what }) => { if (what === "perfect") celebrate(calm()); });
 }
 
-/** Dead center: a big stamp and, unless motion is reduced, confetti. */
-function celebrate(calm: boolean): void {
+/** Dead center, or a game won: a big stamp (words, "" for none) and, unless motion is reduced, confetti. */
+export function celebrate(calm: boolean, words = "PERFECT!"): void {
   const party = el("div", calm ? "u-kick-party calm" : "u-kick-party", "", uiRoot());
   party.setAttribute("aria-hidden", "true"); // the call is read out from the title
-  el("b", "", "PERFECT!", party);
+  if (words) el("b", "", words, party);
   if (!calm) for (let i = 0; i < PARTY; i++) {
     const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * 30, s = el("i", "", "", party).style;
     s.setProperty("--x", `${(Math.cos(a) * r).toFixed(1)}vw`);

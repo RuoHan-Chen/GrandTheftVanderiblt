@@ -1,6 +1,6 @@
 # Multiplayer relay
 
-A Cloudflare Durable Object, one room per name. It tells players who is in the room and passes poses between them (5 Hz per player for up to 10 players, 4 Hz for 11–20, and a 3 Hz floor at 21 or more). Rooms hold up to 16 players. `GET /status?room=lobby` returns `{ online, max }` so the client can distinguish a full lobby from other connection failures.
+A Cloudflare Durable Object, one room per name. It tells players who is in the room and passes poses between them. Clients adapt their send rate by distance to the nearest other real player (8 Hz close, stepped down by 1 Hz per 10 players to a 3 Hz floor; 4 Hz mid; 1 Hz far; 0.5 Hz idle heartbeat). Rooms hold up to 50 players. `GET /status?room=lobby` returns `{ online, max }` so the client can distinguish a full lobby from other connection failures.
 
 The wire format is in `src/net/protocol.ts`, shared with the game.
 

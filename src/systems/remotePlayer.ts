@@ -51,6 +51,7 @@ export class RemotePlayer {
   private mountedAction: MountedAction | undefined;
   private avatar: Avatar;
   private buf: Snap[] = [];
+  private smoothedDelayMs: number | null = null;
   get tourSeat(): number | undefined { return this.buf.at(-1)?.pose.tourSeat; }
   private koT = -1; private punchT = -1; // seconds into a knockdown / a swing, -1 when not
   private phase = 0; private crank = 0; private time = 0; private spin = 0;
@@ -67,7 +68,7 @@ export class RemotePlayer {
   private squirrel: { rig: SquirrelRig; build: number; y: number } | null = null; // their squirrel, while they play as one
   private webTrack = newWebTrack(); private ropeMode = 0; private ropeT = 0; // web poses and flips; rope mode and seconds in it
 
-  constructor(private scene: Scene, private kit: RemoteKit, readonly id: number, readonly name: string, look: object | null, private heightAt: (x: number, z: number) => number = () => 0, private disguise: Disguise = null, readonly mobile = false, readonly bot = false) {
+  constructor(private scene: Scene, private kit: RemoteKit, readonly id: number, readonly name: string, look: object | null, private heightAt: (x: number, z: number, y?: number) => number = () => 0, private disguise: Disguise = null, readonly mobile = false, readonly bot = false) {
     this.avatar = new Avatar(scene, (look ?? undefined) as Look | undefined, true, disguise);
     this.avatar.setVisible(false); // until the first snapshot says where
     this.tag = this.makeTag();
@@ -91,7 +92,7 @@ export class RemotePlayer {
   retire(now: number): NetPose | null {
     const s = this.shown;
     if (!s) return null;
-    const pose = standingPose(s, this.heightAt);
+    const pose = standingPose(s, (x, z) => this.heightAt(x, z, s.y));
     this.anchor = this.sport = null;
     this.hidden = false;
     this.buf = [{ t: now, pose }];
@@ -130,7 +131,10 @@ export class RemotePlayer {
   get upright(): boolean { const s = this.shown; return !!s && !s.ride && !s.down && !s.squirrel && !s.seatHeight && !this.hidden && !this.anchor; }
 
   update(dt: number, now: number, delayMs: number, tourSeat?: (id: number) => FurnitureSeat | undefined): void {
-    const late = this.buf[this.buf.length - 1]?.pose.kart === undefined ? delayMs : Math.min(delayMs, CONFIG.kart.delayMs); // karts send often enough to be drawn nearer now
+    const targetLate = this.buf[this.buf.length - 1]?.pose.kart === undefined ? delayMs : Math.min(delayMs, CONFIG.kart.delayMs); // karts send often enough to be drawn nearer now
+    if (this.smoothedDelayMs === null || this.buf[this.buf.length - 1]?.pose.kart !== undefined) this.smoothedDelayMs = targetLate;
+    else this.smoothedDelayMs += (targetLate - this.smoothedDelayMs) * (1 - Math.exp(-Math.max(0, dt) * N.delayEaseRate));
+    const late = this.smoothedDelayMs;
     let s = sample(this.buf, now - late, N.teleportM, N.stallMs);
     if (!s) return;
     const a = this.anchor?.() ?? null; // riding along: take the driver's pose, sit behind them
@@ -209,9 +213,9 @@ export class RemotePlayer {
     this.drawRope(web, rm);
     this.drawSquirrel(s.squirrel && !a && !this.hidden ? s : null, dt);
     if (this.ride) {
-      const pitch = movingPitch(s.vy, s.speed, !s.grounded) ?? (kind
-        ? hillPitch(s.x, s.z, s.yaw, CONFIG.rideModel[kind].frontZ, CONFIG.rideModel[kind].rearZ, this.heightAt)
-        : hillPitch(s.x, s.z, s.yaw, CONFIG.traffic.axle, -CONFIG.traffic.axle, this.heightAt));
+      const under = (x: number, z: number): number => this.heightAt(x, z, s.y), pitch = movingPitch(s.vy, s.speed, !s.grounded) ?? (kind
+        ? hillPitch(s.x, s.z, s.yaw, CONFIG.rideModel[kind].frontZ, CONFIG.rideModel[kind].rearZ, under)
+        : hillPitch(s.x, s.z, s.yaw, CONFIG.traffic.axle, -CONFIG.traffic.axle, under));
       this.ride.root.position.set(s.x, s.y, s.z);
       this.ride.root.rotation.x = pitch;
       this.ride.root.rotation.y = s.yaw;

@@ -91,6 +91,18 @@ export interface PlanBeam {
   color: Color;
   /** A clear pane, such as sloped roof glazing. */
   glass?: boolean;
+  /** Shines like a lamp: neon tubes. */
+  glow?: boolean;
+}
+/** A round pipe, duct, cup or lamp shade between two points. Radii in meters. It does not collide. */
+export interface PlanTube {
+  from: PlanPoint3;
+  to: PlanPoint3;
+  radius: number;
+  /** At `to`, for a taper. */
+  endRadius?: number;
+  color: Color;
+  glow?: boolean;
 }
 /** Unlit scenery outside clear glass, drawn as one mesh that goes dark at night. Uses the plan's frame and ground floor. */
 export interface PlanBackdrop {
@@ -110,6 +122,7 @@ export interface PlanGuard extends GuardFinish {
 export interface PlanFloor {
   prisms?: readonly PlanPrism[];
   beams?: readonly PlanBeam[];
+  tubes?: readonly PlanTube[];
   guards?: readonly PlanGuard[];
   /** Omit automatic ceilings here. Upper galleries still need their own slab outlines. */
   openAbove?: readonly PlanRect[];

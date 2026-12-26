@@ -1,3 +1,4 @@
+import { worldJson } from "../core/worldJson";
 import type { MapContextJson } from "./mapContextTypes";
 import type { Bounds } from "./mapMath";
 import { blobRadius } from "./mapMath";
@@ -12,20 +13,20 @@ const boxOf = (f: readonly number[]): Box => {
 
 /** Street widths in meters by road class (street, collector, main road, highway). */
 /** Zoomed out to this many pixels per meter or less, the whole area is drawn from one picture painted once, instead of thousands of shapes every frame. */
-const CACHE_PX_PER_M = 0.35; // the picture of the 7 km box stays about 2500 px square
+export const CACHE_PX_PER_M = 0.35; // the picture of the 7 km box stays about 2500 px square
 
 /** Footprints per fill call. */
 const FILL_BATCH = 64;
 
 const ROAD_M = [7, 10, 14, 22] as const;
 
-/** Colors of the wider area: the same night map, a step dimmer than the campus so the play area reads as the focus. */
-export interface ContextTheme { park: string; water: string; building: string; road: string; roadEdge: string; rail: string }
-export const CONTEXT_NIGHT: ContextTheme = { park: "#26332a", water: "#1d2c3d", building: "#3b3e45", road: "#6f7279", roadEdge: "#43464c", rail: "#4a4d54" };
+/** Colors of the wider area: the same as the campus map in mapView.ts, so no outline shows where one meets the other. */
+interface ContextTheme { park: string; water: string; building: string; buildingEdge: string; road: string; roadEdge: string; rail: string }
+const CONTEXT_NIGHT: ContextTheme = { park: "#2d3b2c", water: "#1d2c3d", building: "#4a4e56", buildingEdge: "#80858e", road: "#a4a7ad", roadEdge: "#55595f", rail: "#4a4d54" };
 
 /**
  * The wider area around campus (Centennial Park, Midtown, downtown): buildings, streets, parks and water from OSM, drawn faded
- * behind the full map. It is not playable; the map darkens it and fades its edge into the blurred game.
+ * behind the full map and the minimap. It is the open city: simple, but you can go there.
  */
 export class MapContext {
   readonly bounds: Bounds;
@@ -68,9 +69,9 @@ export class MapContext {
   }
 
   /** Draw the part of the wider area that shows in the view. `at` maps meters to screen pixels; `s` is pixels per meter; (w, h) is the view size. */
-  render(g: CanvasRenderingContext2D, at: (x: number, z: number) => [number, number], s: number, w: number, h: number, base: MapTheme, t: ContextTheme = CONTEXT_NIGHT): void {
+  render(g: CanvasRenderingContext2D, at: (x: number, z: number) => [number, number], s: number, w: number, h: number, base: MapTheme): void {
     if (s <= CACHE_PX_PER_M) { this.drawCached(g, at, w, h, base); return; }
-    this.drawShapes(g, at, s, w, h, base, t);
+    this.drawShapes(g, at, s, w, h, base);
   }
 
   /** The whole area as one picture, drawn scaled. Painted on first use with the same shapes the zoomed in view draws. */
@@ -80,14 +81,15 @@ export class MapContext {
       const c = this.cache = document.createElement("canvas");
       c.width = Math.round((b.maxX - b.minX) * CACHE_PX_PER_M); c.height = Math.round((b.maxZ - b.minZ) * CACHE_PX_PER_M);
       const cg = c.getContext("2d")!;
-      this.drawShapes(cg, (x, z) => [(x - b.minX) * CACHE_PX_PER_M, (b.maxZ - z) * CACHE_PX_PER_M], CACHE_PX_PER_M, c.width, c.height, base, CONTEXT_NIGHT);
+      this.drawShapes(cg, (x, z) => [(x - b.minX) * CACHE_PX_PER_M, (b.maxZ - z) * CACHE_PX_PER_M], CACHE_PX_PER_M, c.width, c.height, base);
     }
     g.fillStyle = base.land; g.fillRect(0, 0, w, h);
     const [x0, y0] = at(b.minX, b.maxZ), [x1, y1] = at(b.maxX, b.minZ);
     g.imageSmoothingQuality = "high"; g.drawImage(this.cache, x0, y0, x1 - x0, y1 - y0);
   }
 
-  private drawShapes(g: CanvasRenderingContext2D, at: (x: number, z: number) => [number, number], s: number, w: number, h: number, base: MapTheme, t: ContextTheme): void {
+  private drawShapes(g: CanvasRenderingContext2D, at: (x: number, z: number) => [number, number], s: number, w: number, h: number, base: MapTheme): void {
+    const t = CONTEXT_NIGHT;
     const pad = 20 / s;
     // Visible world rectangle: the view corners, north-up so no rotation to account for.
     const [wx0, wz1] = invAt(at, 0, 0), [wx1, wz0] = invAt(at, w, h);
@@ -111,12 +113,12 @@ export class MapContext {
       g.strokeStyle = color;
       this.d.roads.forEach((r, i) => { if (seen(this.roadBoxes[i]!)) { g.lineWidth = Math.max(grow === 1.45 ? 1.4 : 0.8, ROAD_M[r.k]! * s * grow); g.beginPath(); trace(r.p, false); g.stroke(); } });
     }
-    g.fillStyle = t.building;
+    g.fillStyle = t.building; g.strokeStyle = t.buildingEdge; g.lineWidth = 0.8;
     const minSide = 1.2 / s; // below this a footprint is under a pixel: skip it
     let nb = 0; // one huge path is slow to fill (about 230 ms for 8000 footprints at full zoom out), so fill in small batches (about 8 ms)
     g.beginPath();
-    this.d.buildings.forEach((f, i) => { const bx = this.buildingBoxes[i]!; if (seen(bx) && (bx[1] - bx[0] > minSide || bx[3] - bx[2] > minSide)) { trace(f, true); if (++nb % FILL_BATCH === 0) { g.fill(); g.beginPath(); } } });
-    g.fill();
+    this.d.buildings.forEach((f, i) => { const bx = this.buildingBoxes[i]!; if (seen(bx) && (bx[1] - bx[0] > minSide || bx[3] - bx[2] > minSide)) { trace(f, true); if (++nb % FILL_BATCH === 0) { g.fill(); g.stroke(); g.beginPath(); } } });
+    g.fill(); g.stroke();
   }
 
   /** Multiply what is drawn so far by the soft outline, so the land fades out toward its edge. `at` maps meters to screen pixels. */
@@ -127,8 +129,7 @@ export class MapContext {
 
   static async load(): Promise<MapContext | null> {
     try {
-      const r = await fetch("/world/map-context.json");
-      return r.ok ? new MapContext((await r.json()) as MapContextJson) : null;
+      return new MapContext(await worldJson<MapContextJson>("map-context.json"));
     } catch { return null; }
   }
 }

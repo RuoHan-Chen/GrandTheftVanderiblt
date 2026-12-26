@@ -7,7 +7,7 @@ import { pointInPolygon, rand01, type PropPoint } from "../props/streetProps";
 
 type Rgba = readonly [number, number, number, number];
 
-export interface GroundArea { kind: string; rings: Pt[][]; planted?: true; open?: true } // outer ring first, then holes. open: shrubs stand further apart
+export interface GroundArea { kind: string; rings: Pt[][]; planted?: true; open?: true; lot?: true } // outer ring first, then holes. lot: asphalt that other roads run across without a curb. open: shrubs stand further apart
 export interface RemovedGroundBox { readonly grid: number; readonly u: readonly [number, number]; readonly w: readonly [number, number] }
 
 /** True if every vertex of a planting ring falls inside one of the suppressed ground-cover grid boxes. */

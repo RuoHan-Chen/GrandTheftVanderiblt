@@ -1,3 +1,4 @@
+import { COOK_OUT } from "./fitCookOut";
 import { CHILDRENS_HOSPITAL } from "./fitChildrensHospital";
 import type { GardenItem } from "./gardenKit";
 import type { GabledWall } from "./gabledWall";
@@ -117,7 +118,7 @@ export interface PathRamp { points: [number, number, number][]; width: number; r
 export interface Ramp { boards?: true; u: [number, number]; w: [number, number]; y: [number, number]; axis?: "u" | "w"; rails?: boolean; tone?: SlabTone; foundation?: true; canopyThickness?: number; /** The underside is lit like the top, for a pale soffit that would otherwise go almost black. */ paleSoffit?: true; turn?: number }
 // Paving follows terrain unless y sets the deck elevation above the building base.
 // gardenPaving, pineStraw, leafLitter, sedgeLawn, planterSoil, gardenGrate: opt-in Garland rock garden ground (CONFIG.massing.garden).
-export type PavementTone = CatTone | HomewoodTone | SportsplexTone | InfinityTone | "signBlue" | "catDark" | "calhounOlive" | "commonsWalk" | "gardenPaving" | "pineStraw" | "leafLitter" | "sedgeLawn" | "planterSoil" | "gardenGrate" | "ivy" | "groundcover" | "deck" | "white" | "paving" | "plaza" | "patio" | "cobble2" | "flagstone" | "promenade" | "promenadeBorder" | "terraceBrick" | "yardBrick" | "redBrick" | "whiteBrick" | "mulch" | "pergolaYellow" | "divinityLanding"; // divinityLanding: opt-in dark stone landing (Divinity School); pergolaYellow: opt-in painted curb (Zerfoss)
+export type PavementTone = CatTone | HomewoodTone | SportsplexTone | InfinityTone | "lotAsphalt" | "signBlue" | "catDark" | "calhounOlive" | "commonsWalk" | "gardenPaving" | "pineStraw" | "leafLitter" | "sedgeLawn" | "planterSoil" | "gardenGrate" | "ivy" | "groundcover" | "deck" | "white" | "paving" | "plaza" | "patio" | "cobble2" | "flagstone" | "promenade" | "promenadeBorder" | "terraceBrick" | "yardBrick" | "redBrick" | "whiteBrick" | "mulch" | "pergolaYellow" | "divinityLanding"; // divinityLanding: opt-in dark stone landing (Divinity School); pergolaYellow: opt-in painted curb (Zerfoss)
 export type Pavement = { points: [number, number][] } & (
   // raise (opt-in, Garland rock garden planters): lifts the draped surface further, meters at the ring's lowest and highest u.
   { y?: number; tone: PavementTone; foundation?: never; raise?: [number, number] } |
@@ -268,6 +269,10 @@ export interface FittedSign {
   border?: string;
   twoSided?: boolean;
   fontScale?: number;
+  /** Lit from inside: full brightness by day and night, in its own mesh. */
+  lit?: true;
+  /** Edge drawn round the letters. */
+  outline?: string;
 }
 // walks[].tone "sidewalk" (opt-in, Calhoun Hall passage): the walk ribbon takes the campus sidewalk colour (CONFIG.paths.colors)
 // instead of the paving tone, so a fitted walk reads as part of the OSM sidewalk it joins.
@@ -862,6 +867,7 @@ const ALUMNI: Massing = {
 
 // Exact OSM names. Recipes are in the guide, section 5. Anything marked needsPhoto still has a plan, but only a family default.
 export const LANDMARKS: Record<string, Override> = {
+  "Cook Out": { family: "F9", recipe: "cook-out", levels: 1, wall: "brick_cook_out", parts: [], confidence: "medium", needsPhoto: false, massing: COOK_OUT },
   "Twenty Fifth Avenue Staff Parking Garage": { family: "F6", recipe: "25th-avenue-garage", levels: 11, floorHeight: 3.12, parts: [], confidence: "medium", needsPhoto: false, massing: HIGHLAND_GARAGE },
   "Kirkland Hall": { family: "F1", recipe: "kirkland", levels: 3, parts: ["P01", "P04", "P05", "P06", "P20", "P31"], confidence: "high", massing: KIRKLAND },
   "Nicolas S. Zeppos College": { family: "F1", recipe: "zeppos", levels: 5, wall: "brick_rothschild", confidence: "high", needsPhoto: false, massing: ZEPPOS },

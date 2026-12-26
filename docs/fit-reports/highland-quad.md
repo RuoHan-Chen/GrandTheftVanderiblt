@@ -40,3 +40,47 @@ The denominator excludes the obscured Lewis far-side landing and east retaining 
 - All 332 unit tests and the production build passed. The build still reports the existing Vite chunk-size warning.
 - A Chromium walking probe used the normal terrain, building and prop collision systems. It started from existing sidewalks, reached all 13 fitted doors, verified each building name in the **B** prompt, entered its generated lobby, exited and returned to the original landing. It also walked up and down the Morgan east and Lewis north stairs and returned to the sidewalk. The final Mayfield court walk passed after two modeled trunks were shifted into the planting strips, for 16 collision-enabled checks in total.
 - The final `fit-highland` camera set includes clean comparison renders and ordinary gameplay views. Laptop frame rate requires the real-device performance check.
+
+## Chaffin refinement, December 25, 2026
+
+Two things made this round possible: a March 2026 Street View spot inside the Chaffin court (36.1410276, -86.8058447), which the earlier rounds had not matched, and the 2026 leaf-off city aerial. Four cameras (`fit-chaffin-place-photo1` to `photo4`) repeat that spot. Block B's corners in the photo land within 0.4 m of the model, so window, pier and concrete positions were measured from it.
+
+The score is rubric-only and **not independent**: the builder also did the checking. It uses the current 100 point rubric against closer references, so it cannot be compared with the 90.3 above. Both columns below use the same rubric and pictures.
+
+| Item | Points | Before | After |
+| --- | ---: | ---: | ---: |
+| Plan and silhouette | 20 | 14 | 14 |
+| Heights | 15 | 14 | 14 |
+| Roof shapes and colors | 10 | 6 | 9 |
+| Facade | 15 | 6 | 12 |
+| Site parts | 25 | 12 | 18 |
+| Colors and materials | 10 | 8 | 9 |
+| No visible defects | 5 | 1 | 5 |
+| **Total** | **100** | **61** | **81** |
+
+What changed:
+- Closed a 0.53 m open slot that ran around every end wall at the height of the concrete band.
+- Townhouses A, B, D and E: mirrored pairs of windows, sidelights and doors in place of an even grid, concrete bands 0.8 m deep that stop at the wide piers, lintels up to the roof edge, waist-high brick screens, and low concrete walls in front of the rear patios.
+- Flats C and F: stacks of recessed balconies with railings, solid brick beside them, and concrete bands that also cover the next window. F's court stair wall is closed brick.
+- Dark metal roof edges on all six, the white coping on F, roof hatches and pipes.
+- Concrete tie beams with arched undersides between A and B, B and C, and C and F.
+- Site: the short stair with timber posts and pipe rails between D and E, E's brick garden wall, the raised bed between A and B, air conditioners, two notice boards.
+
+Doors, storey heights and block positions did not move. With collision on, a headless player walked up to all six doors and got the right prompt.
+
+## Chaffin outlines and grounds, December 25, 2026
+
+- **Outlines.** All six blocks now stand on the Vanderbilt GIS survey (`tools/build/demolished.ts`), within 0.2 m at every corner; the roofs match the city aerials and 92 percent of the lidar roof points fall inside. OpenStreetMap had them up to 4 m off and each at its own angle. C has its west stair bay, F its two stair bays and its inner step. Roof heights are lidar medians, and doors and interiors moved with the walls.
+- **Ground.** Walk grading used to melt every flight into a slope. The surveyed ground now stays inside this block (`terrain.pathGrade.surveyed`), and `CHAFFIN_CUTS` keeps it under every tread.
+- **Flights, ramp, walls, rails** (`shared/chaffinSite.ts`): eleven flights, each placed from the 2017 and 2022 aerials with heights from the 2022 lidar, plus the ramp under the B to C beam, retaining walls, raised beds, garden wall, landing, timber posts and pipe rails, picnic table, air conditioners, wall lights, cameras and the scored paving of the court. Morgan's lawn stair moved 10 m south to its real place and Lewis's 4 m west.
+- **Walks.** The mapped lines cut through beds and walls. They now follow the real paving over the flights (`tools/build/pathCorrections.ts`), so people do too.
+- **Trees** (`tools/build/chaffinTrees.ts`): 26 lidar echoes removed and one sugarberry felled since 2022; every other surveyed trunk is on its surveyed spot.
+- **Checks.** `tests/unit/chaffin-fit.test.ts` pins base heights, outlines, doors and every flight. `npx tsx tests/e2e/chaffinWalk.ts` walks the real player up and down all eleven flights and the ramp and to all six doors: 30 of 30.
+- Not re-scored: the 81 above describes the model before this round.
+
+## Still open
+
+- **Chaffin site:** the riser counts are read from aerials, good to about one step. The brick or concrete of the walls by Morgan and Lewis, the rails outside the court and the west ends of the two raised beds are estimates: only the court has a photo from the ground.
+- **Chaffin ramps:** one built ramp, between B and C. The other step free ways are plain sloped walks, and no switchback shows in any aerial.
+- **Chaffin sides hidden by trees or shade in every picture:** the street sides of C and F, the garage sides of A and B, and the south fronts of A, D and E. Their openings follow the pattern of the visible walls.
+- **Chaffin small parts:** the stair slots of F and of C's east end follow the two seen in the court. The garage blocks the `u1` camera, and Morgan blocks most of `sw`.

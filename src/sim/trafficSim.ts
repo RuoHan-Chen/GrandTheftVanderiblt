@@ -2,13 +2,17 @@
 // runs in the solo game (via systems/traffic.ts) and on a multiplayer server. Units are meters and seconds.
 import { CONFIG } from "../core/config";
 import { type Crossing, lightFor, stopLine, turnBetween } from "../props/junctions";
+import { LEVEL_GAP } from "../../shared/roadBridges";
 import { mulberry32 } from "../props/ambientMath";
 import { advance, buildRoadNet, exitsFrom, inPath, lanePose, lanesFor, type Road, type RoadNet, type Spot, type Turns } from "../props/roadMath";
 
 const T = CONFIG.traffic;
 const J = CONFIG.junctions;
-type HeightAt = (x: number, z: number) => number;
-export interface Pt { x: number; z: number }
+/** y: the height of whatever asks, which picks the level where one road passes over another. */
+type HeightAt = (x: number, z: number, y?: number) => number;
+export interface Pt { x: number; z: number; y?: number }
+/** False when one of the two is on a bridge and the other below it. */
+const sameLevel = (a: Pt, b: Pt): boolean => a.y === undefined || b.y === undefined || Math.abs(a.y - b.y) < LEVEL_GAP;
 
 export interface SimCar {
   active: boolean; // in the world (false: waiting to respawn)
@@ -17,6 +21,7 @@ export interface SimCar {
   driven: boolean; waited: number; passed: Crossing | null; speed: number; next?: Spot | null; // where it goes at the end of this road, settled as it turns in
   stopped: number; offX: number; offZ: number;
   pinned?: boolean; // a parked special: never recycled or sent into traffic, stays where it was last left
+  fixed?: boolean; // a shuttle waiting at its stop: nobody drives it off
   label?: string; // what E says beside it, instead of the usual car prompt
   special?: "fsae"; // a one-off model the player sits in view in
   home?: CarSpot; // where a parked special started
@@ -55,7 +60,7 @@ export class TrafficSim {
   nearest(x: number, z: number, range: number, y?: number, heightTol: number = CONFIG.rides.verticalReach): SimCar | null {
     let best: SimCar | null = null, bestD = range;
     for (const c of this.cars) {
-      if (!c.active || c.away) continue;
+      if (!c.active || c.away || c.fixed) continue;
       if (y !== undefined && Math.abs(c.y - y) > heightTol) continue;
       const d = Math.hypot(c.x - x, c.z - z);
       if (d < bestD) { best = c; bestD = d; }
@@ -101,9 +106,12 @@ export class TrafficSim {
     Object.assign(car, { spot: best, next: this.choose(best), offX: car.x - q.x, offZ: car.z - q.z, speed: 0, stopped: 0, waited: 0, passed: null });
   }
 
-  /** The lane point within range of (x, z) closest to it, facing along its lane, or null when no road is that near. */
-  laneNear(x: number, z: number, range: number): { x: number; z: number; yaw: number } | null {
-    let best: { x: number; z: number; yaw: number } | null = null, bestD = range;
+  /** Height of a road's pavement at a point on it. */
+  private roadY(road: number, x: number, z: number): number { return this.heightAt(x, z, this.net.lines[road]!.deck && Infinity); }
+
+  /** The lane point within range of (x, z) closest to it, facing along its lane, or null when no road is that near. y leaves out roads on another level. */
+  laneNear(x: number, z: number, range: number, y?: number): { x: number; y: number; z: number; yaw: number } | null {
+    let best: { x: number; y: number; z: number; yaw: number } | null = null, bestD = range;
     for (let road = 0; road < this.net.lines.length; road++) {
       const l = this.net.lines[road]!;
       for (let i = 1; i < l.points.length; i++) { // closest point on each segment first, so far roads cost one projection
@@ -113,21 +121,27 @@ export class TrafficSim {
         for (const dir of [1, -1] as const) {
           if (!lanesFor(l, dir)) continue;
           const q = lanePose(this.net, { road, s: l.at[i - 1]! + t * len, dir }), d = Math.hypot(q.x - x, q.z - z);
-          if (d <= bestD) { best = q; bestD = d; }
+          if (d > bestD) continue;
+          const at = this.roadY(road, q.x, q.z);
+          if (y === undefined || Math.abs(at - y) < T.levelM) { best = { ...q, y: at }; bestD = d; }
         }
       }
     }
-    return best;
+    const far = best ? null : this.streetNear(x, z, range);
+    return far ? { ...far, y: this.heightAt(far.x, far.z, y ?? 0) } : best;
   }
 
+  /** A lane where no traffic runs, for a car to be called to: the open city's streets. */
+  streetNear: (x: number, z: number, range: number) => { x: number; z: number; yaw: number } | null = () => null;
+
   /** Put a car on the closest lane within range of (x, z), facing along it, for the player to drive: one that was out of the world, or else the traffic car farthest from here. Null when no road is that near. */
-  summon(x: number, z: number, range: number): SimCar | null {
-    const q = this.laneNear(x, z, range);
+  summon(x: number, z: number, range: number, y?: number): SimCar | null {
+    const q = this.laneNear(x, z, range, y);
     if (!q) return null;
     const free = this.cars.filter((c) => !c.pinned && !c.driven);
     const car = free.find((c) => !c.active) ?? free.reduce<SimCar | null>((far, c) => (!far || Math.hypot(c.x - x, c.z - z) > Math.hypot(far.x - x, far.z - z) ? c : far), null);
     if (!car) return null;
-    Object.assign(car, { active: true, spot: null, x: q.x, z: q.z, yaw: q.yaw, y: this.heightAt(q.x, q.z), speed: 0, stopped: 0, waited: 0, passed: null, offX: 0, offZ: 0 });
+    Object.assign(car, { active: true, spot: null, x: q.x, z: q.z, yaw: q.yaw, y: q.y, speed: 0, stopped: 0, waited: 0, passed: null, offX: 0, offZ: 0 });
     return car;
   }
 
@@ -181,7 +195,7 @@ export class TrafficSim {
     this.time += dt;
     const obstacles = [...players, ...people];
     for (const car of this.cars) {
-      if (car.pinned && !car.driven) car.y = this.heightAt(car.x, car.z); // the ground under it may stream in after it was parked
+      if (car.pinned && !car.driven) car.y = this.heightAt(car.x, car.z, car.y); // the ground under it may stream in after it was parked
       if (car.driven || car.pinned) continue;
       if (!car.active || this.distToNearest(car, players) > T.recycleRange) this.spawn(car, players);
       else if (car.spot) this.cruise(car, players, obstacles, dt);
@@ -203,7 +217,7 @@ export class TrafficSim {
       const q = lanePose(this.net, spot), d = this.distToNearest(q, players);
       const first = this.time < T.warmSec ? 0.4 : 1; // the opening fill may be closer than later respawns
       if (d < T.spawnMin * first || d > T.range || !this.loaded(q.x, q.z) || this.nearest(q.x, q.z, T.gap)) continue;
-      Object.assign(car, { spot, next: this.choose(spot), x: q.x, z: q.z, yaw: q.yaw, y: this.heightAt(q.x, q.z), speed: this.limit(spot), stopped: 0, waited: 0, passed: null, offX: 0, offZ: 0 });
+      Object.assign(car, { spot, next: this.choose(spot), x: q.x, z: q.z, yaw: q.yaw, y: this.roadY(spot.road, q.x, q.z), speed: this.limit(spot), stopped: 0, waited: 0, passed: null, offX: 0, offZ: 0 });
       car.active = true;
       return;
     }
@@ -233,15 +247,16 @@ export class TrafficSim {
   private cruise(car: SimCar, players: readonly Pt[], obstacles: readonly Pt[], dt: number): void {
     const brake = (car.speed * car.speed) / (2 * T.brake), reach = T.brakeReach + brake;
     // a player can flag a car down just by standing next to it
-    const person = players.some((you) => Math.hypot(you.x - car.x, you.z - car.z) < T.enterRange + 0.5) || obstacles.some((o) => inPath(car, o.x, o.z, reach, T.laneHalf));
+    const person = players.some((you) => sameLevel(you, car) && Math.hypot(you.x - car.x, you.z - car.z) < T.enterRange + 0.5) || obstacles.some((o) => sameLevel(o, car) && inPath(car, o.x, o.z, reach, T.laneHalf));
     // Two cars can block each other at a junction, so after a while a car noses through.
-    const queued = car.stopped < T.patienceSec && this.cars.some((o) => o !== car && o.active && inPath(car, o.x, o.z, reach, T.laneHalf));
+    const queued = car.stopped < T.patienceSec && this.cars.some((o) => o !== car && o.active && sameLevel(o, car) && inPath(car, o.x, o.z, reach, T.laneHalf));
     const target = this.atStop(car, dt) || person || queued || this.mustStop(car, brake, dt) ? 0 : this.limit(car.spot!) * this.speedMul;
     car.speed += Math.max(-T.brake * dt, Math.min(T.accel * dt, target - car.speed));
     car.stopped = car.speed < 0.1 ? car.stopped + dt : car.stopped > T.patienceSec ? car.stopped - dt : 0;
     const before = car.spot!, after = advance(this.net, before, car.speed * dt, this.rng, car.next);
     if (after.s === before.s && car.speed > 1) { car.active = false; return; } // the end of a one-way road: drives off the map
     const q = lanePose(this.net, after);
+    if (!this.loaded(q.x, q.z)) { car.active = false; return; } // past the baked ground there is no height to drive on
     const turned = after.road !== before.road || after.dir !== before.dir, from = turned ? q : lanePose(this.net, before);
     if (turned) car.next = this.choose(after);
     if (turned || Math.hypot(q.x - from.x, q.z - from.z) > 2 * car.speed * dt + 0.1) { car.offX = car.x - q.x; car.offZ = car.z - q.z; } // ease across a junction, or a sharp bend in a wide road, instead of jumping
@@ -252,7 +267,7 @@ export class TrafficSim {
     car.offX *= ease; car.offZ *= ease;
     car.x = q.x + car.offX; car.z = q.z + car.offZ;
     car.yaw += Math.atan2(Math.sin(q.yaw - car.yaw), Math.cos(q.yaw - car.yaw)) * (1 - keep);
-    car.y = this.heightAt(car.x, car.z);
+    car.y = this.heightAt(car.x, car.z, car.y);
   }
 
   /** A red light, a stop sign not yet waited at, or somebody with the right of way. A car already past the line keeps going. */
@@ -260,6 +275,8 @@ export class TrafficSim {
     const at = stopLine(this.junctions, car, J.brakeReach + brake), old = car.passed;
     if (old && at?.j !== old && Math.hypot(old.x - car.x, old.z - car.z) > old.radius + J.giveWay) car.passed = null; // well away: it counts again next time round
     if (!at || at.j === car.passed || at.j.control === "none") return false;
+    const l = this.net.lines[car.spot!.road]!, [ex, ez] = l.points[car.spot!.dir > 0 ? l.points.length - 1 : 0]!;
+    if (l.freeway && Math.hypot(at.j.x - ex, at.j.z - ez) > at.j.radius) return false; // the light is for the street beside or above it
     const { j, arm, gap } = at, way = car.next ? this.bend(car.spot!, car.next) : 0;
     const waited = (): number => { if (car.speed < 0.2) car.waited += dt; return car.waited; };
     const go = (): boolean => { car.passed = j; car.waited = 0; return false; };

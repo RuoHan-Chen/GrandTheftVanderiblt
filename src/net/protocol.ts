@@ -13,6 +13,7 @@ import { WEATHER_KINDS, type WeatherKind } from "../world/weatherKinds";
 import { heliIndex, type HeliPose, type HeliState } from "./heli";
 import { K1_GRID_SLOTS } from "../../shared/k1Track";
 import { KART_LAPS, KART_MIN_LAP_SEC, KART_RACE_MAX_SEC, type KartEntry, type KartMode, type KartMsg, type KartOut, type KartRacer, type KartState, type KartTopMsg } from "./kart";
+import { parseMatchMsg, type MatchMsg } from "./matches";
 // Wire format shared by the game and the multiplayer server. No engine imports. Units are meters and seconds.
 // Poses are binary and sent about 10 times a second; everything else is a small JSON message.
 
@@ -195,7 +196,7 @@ export function decodeRelayed(buf: ArrayBuffer): { id: number; pose: NetPose } |
 
 // JSON messages
 export interface Hi { t: "hi"; name: string; look: unknown; social?: true; mobile?: true }
-export interface Hello { t: "hello"; id: number; social?: true; ping?: true; sports?: true } // ping: this relay answers PING with PONG. sports: it passes SportEvents on
+export interface Hello { t: "hello"; id: number; social?: true; ping?: true; sports?: true; matches?: true } // ping: this relay answers PING with PONG. sports: it passes SportEvents on. matches: it coordinates multiplayer sport matches
 /** Whole messages: a client that has heard nothing for a while checks that the connection still works. */
 export const PING = "ping", PONG = "pong";
 /** The random key a client reconnects with, or null. It takes over that client's old connection, which the relay may not know is dead. */
@@ -347,7 +348,7 @@ export function parseSportOut(text: string): { event: SportEvent; ago: number } 
   } catch { return null; }
 }
 
-export type ServerMsg = DashBoardMsg | Sport | DiscBoard | KickBoard | RaceBoard | HoopBoardMsg | Hello | Join | Leave | Hit | Seat | Say | Heli | SnowThrown | Fsae | Unsent | Sky | TagInvited | TagRefused | TagState | KartMsg | KartTopMsg;
+export type ServerMsg = MatchMsg | DashBoardMsg | Sport | DiscBoard | KickBoard | RaceBoard | HoopBoardMsg | Hello | Join | Leave | Hit | Seat | Say | Heli | SnowThrown | Fsae | Unsent | Sky | TagInvited | TagRefused | TagState | KartMsg | KartTopMsg;
 export type SeatOut = { t: "board"; to: number } | { t: "unboard" };
 
 export function parseSeatOut(text: string): SeatOut | null {
@@ -453,7 +454,7 @@ export function parseSayOut(text: string): SayOut | null {
 
 export const NAME_MAX = 16, LOOK_MAX_CHARS = 1500;
 /** Players per room. Each remote player is a few draw calls (body, name plate, gear) against the 500 budget, so 16 is the ceiling. */
-export const MAX_PLAYERS = 16;
+export const MAX_PLAYERS = 50;
 
 /** What the server says about a room without joining it. */
 export interface Status { online: number; productionOnline?: number; max: number }
@@ -531,6 +532,7 @@ export function parseServerMsg(text: string): ServerMsg | null {
       return game && { t: "tag", game, ...(finite(m.left) ? { left: m.left } : {}) };
     }
     if (m.t === "kart") { const state = cleanKartState(m.state); return state && { t: "kart", state }; }
+    if (m.t === "match" || m.t === "mfull" || m.t === "mevt") return parseMatchMsg(m);
     if (m.t === "tinvited") return Number.isInteger(m.from) ? { t: "tinvited", from: m.from as number } : null;
     if (m.t === "sky") { const sky = cleanSky(m); return sky && { t: "sky", ...sky }; }
     if (typeof m.id !== "number") return null;
@@ -539,7 +541,7 @@ export function parseServerMsg(text: string): ServerMsg | null {
     if (m.t === "trefused") return { t: "trefused", id: m.id, busy: m.busy === true };
     if (m.t === "say") { const text = cleanSay(m.text); return text ? { t: "say", id: m.id, name: cleanName(m.name), text } : null; }
     if (m.t === "seat") return typeof m.on === "number" ? { t: "seat", id: m.id, on: m.on } : null;
-    if (m.t === "hello") return { t: "hello", id: m.id, ...(m.social === true ? { social: true as const } : {}), ...(m.ping === true ? { ping: true as const } : {}), ...(m.sports === true ? { sports: true as const } : {}) };
+    if (m.t === "hello") return { t: "hello", id: m.id, ...(m.social === true ? { social: true as const } : {}), ...(m.ping === true ? { ping: true as const } : {}), ...(m.sports === true ? { sports: true as const } : {}), ...(m.matches === true ? { matches: true as const } : {}) };
     if (m.t === "leave") return { t: "leave", id: m.id };
     if (m.t === "join") {
       const disguise = cleanDisguise(m.disguise);

@@ -1,4 +1,4 @@
-// The shuttle between campus and Lower Broadway: walk up to a stop, press E, the screen fades and you step off at the other one.
+// The shuttle between campus and Lower Broadway: walk up to a stop or the bus waiting at it, press E, the screen fades and you step off at the other one.
 import { downtown } from "../../shared/broadway/frame";
 import { gridPoint } from "../../shared/grid";
 import { CORNER_GRID } from "../../shared/midtownCorner";
@@ -10,8 +10,8 @@ import type { Input } from "../core/input";
 import type { Walker } from "../player/walker";
 import { DoorTransition } from "./doorTransition";
 
-/** Pure: the stop within reach of (x, z), if any. */
-export const stopNear = <Id extends string = Stop["id"]>(x: number, z: number, reach: number = CONFIG.broadway.street.shuttleReach, stops: readonly Stop<Id>[] = STOPS as unknown as readonly Stop<Id>[]): Stop<Id> | undefined => stops.find((s) => Math.hypot(s.at.x - x, s.at.z - z) < reach);
+/** Pure: the stop whose shelter or waiting bus is within reach of (x, z), if any. */
+export const stopNear = <Id extends string = Stop["id"]>(x: number, z: number, reach: number = CONFIG.broadway.street.shuttleReach, stops: readonly Stop<Id>[] = STOPS as unknown as readonly Stop<Id>[]): Stop<Id> | undefined => stops.find((s) => Math.hypot(s.at.x - x, s.at.z - z) < reach || (s.bus && Math.hypot(s.bus.x - x, s.bus.z - z) < CONFIG.broadway.street.busReach));
 
 type Point = { x: number; z: number };
 const street = CONFIG.broadway.street;

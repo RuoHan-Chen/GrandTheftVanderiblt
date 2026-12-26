@@ -6,8 +6,9 @@ import type { Input } from "../core/input";
 import type { Walker } from "../player/walker";
 import type { FurnitureSeat } from "../props/furnitureSeats";
 import { smoothstep01 } from "../player/avatarAnim";
-import { buckPose, fallFrame } from "../player/bullPose";
+import { buckPose, fallFrame, winFrame } from "../player/bullPose";
 import { BullMeter } from "../ui/bullMeter";
+import { celebrate } from "../ui/kickHud";
 import { kevinMesh } from "../world/honkyTonk/showpieces";
 import { mount, rideOn, verdict, type BullRide } from "../world/luckyClub/bull";
 import { bullMesh } from "../world/luckyClub/moving";
@@ -23,6 +24,7 @@ export class BullGame implements System {
   private ride?: BullRide;
   private meter?: BullMeter;
   private fall?: { time: number; from: Vector3; yaw: number; roll: number; pitch: number };
+  private won?: { time: number; from: Vector3; yaw: number };
   private ready = 0;
   private phase = 0;
   private seed = 0;
@@ -42,7 +44,7 @@ export class BullGame implements System {
     const seat = this.seat, bull = this.bull;
     if (!seat?.ride || !bull) return;
     const name = seat.ride.name, calm = this.calm();
-    if (this.walker.sitting === seat && !this.fall) {
+    if (this.walker.sitting === seat && !this.fall && !this.won) {
       if (!this.ride) {
         this.ride = mount();
         this.ready = B.ready;
@@ -55,20 +57,39 @@ export class BullGame implements System {
       this.ride = rideOn(this.ride, elapsed, steer, this.seed, calm);
       this.meter?.update(this.ride, this.ready);
       if (this.ride.seconds >= B.win) {
-        this.walker.stand();
-        this.finish(name);
+        this.meter?.remove();
+        this.meter = undefined;
+        this.won = { time: 0, from: this.saddle(bull), yaw: seat.yaw };
+        celebrate(calm, `${B.win}\u00a0SECONDS!`);
+        this.events.emit("bullWin", { bull: name });
       }
     } else if (this.ride && this.walker.sitting !== seat) this.finish(name);
 
     this.phase += dt * Math.PI * S.bpm / 60;
-    const fall = this.fall, r = this.ride, t = this.phase;
+    const fall = this.fall, won = this.won, r = this.ride, t = this.phase;
     // Let the motor ease back to its idle swing as the rider separates.
-    const load = fall ? 1 - smoothstep01(fall.time / B.fall.flight) : r ? 1 : 0;
+    const load = fall ? 1 - smoothstep01(fall.time / B.fall.flight) : won ? 1 - smoothstep01(won.time / 0.6) : r ? 1 : 0;
     const buck = r ? Math.min(1, 0.4 + r.seconds / B.win) : 0.25;
     const motion = (calm ? 0.3 : 1) * (0.25 + (buck - 0.25) * load);
     bull.position.set(seat.x, seat.y + B.pivot[name] + S.bull.lift * motion * Math.abs(Math.sin(t / 2)), seat.z);
     bull.rotation.set(S.bull.pitch * motion * Math.sin(t), seat.yaw + (S.bull.yaw + (0.12 - S.bull.yaw) * load) * Math.sin(t / 16),
       S.bull.roll * motion * Math.sin(t * 0.67) - (r?.lean ?? 0) * B.tilt * load * (calm ? 0.55 : 1));
+    if (won) {
+      won.time += dt;
+      const saddle = this.saddle(bull), frame = winFrame(won.time, saddle.y - seat.y, calm), yaw = seat.yaw + frame.turn * Math.PI * 2;
+      if (won.time < B.cheer.seat) { bull.rotation.y = yaw; won.from.copyFrom(this.saddle(bull)); }
+      const dx = Math.cos(seat.yaw) * frame.side, dz = -Math.sin(seat.yaw) * frame.side;
+      this.walker.body.position.set(
+        won.from.x + (seat.x + dx - won.from.x) * frame.travel,
+        seat.y + frame.hip - seat.height + CONFIG.student.height / 2,
+        won.from.z + (seat.z + dz - won.from.z) * frame.travel);
+      this.walker.setBullPose(yaw, frame.pose);
+      if (frame.done) {
+        this.walker.stand();
+        this.finish(name);
+      }
+      return;
+    }
     if (fall) {
       fall.time += dt;
       const frame = fallFrame(fall.time, fall.from.y - seat.y, fall.roll, fall.pitch, calm);
@@ -85,7 +106,7 @@ export class BullGame implements System {
       return;
     }
     if (r) {
-      const at = Vector3.TransformCoordinates(new Vector3(0, 0.41, -0.02), bull.computeWorldMatrix(true));
+      const at = this.saddle(bull);
       this.walker.body.position.set(at.x, at.y - seat.height + CONFIG.student.height / 2, at.z);
       const pose = buckPose(r.lean, bull.rotation.z, bull.rotation.x, calm);
       this.walker.setBullPose(bull.rotation.y, pose);
@@ -96,6 +117,9 @@ export class BullGame implements System {
       }
     }
   }
+
+  /** Where the rider's hips are on the bull. */
+  private saddle(bull: Mesh): Vector3 { return Vector3.TransformCoordinates(new Vector3(0, 0.41, -0.02), bull.computeWorldMatrix(true)); }
 
   private build(name: Bull): void {
     const mesh = this.bull = new Mesh(name, this.scene);
@@ -127,6 +151,7 @@ export class BullGame implements System {
 
   private clear(): void {
     this.fall = undefined;
+    this.won = undefined;
     this.ride = undefined;
     this.meter?.remove();
     this.meter = undefined;

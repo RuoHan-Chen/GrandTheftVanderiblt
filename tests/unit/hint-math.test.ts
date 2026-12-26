@@ -57,6 +57,9 @@ describe("key hints", () => {
     expect(text({ lawn: "playing" })).toContain("L Leave the match");
     expect(text({ lawn: "off", ride: 3 })).not.toContain("lawn games");
   });
+  it("says how to play beer pong", () => {
+    expect(text({ pong: true })).toContain("Aim at a cup");
+  });
   it("says how to play spikeball, on keys and on a phone", () => {
     const keys = text({ spike: true });
     for (const s of ["Click / F Hit, hold to serve", "Smash it right away", "L Leave the game"]) expect(keys).toContain(s);

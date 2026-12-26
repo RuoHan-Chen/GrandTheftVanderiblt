@@ -1,4 +1,5 @@
 import type { Massing, Override, Volume, SlabTone } from "../buildingSpecs";
+import { PONG } from "../pongTables";
 import { pongTable } from "./yardTable";
 import { houseDetails } from "./houseDetails";
 
@@ -413,7 +414,7 @@ box(-408.17, -49.7, court, 1.29, 0.07, 1.79, "deck");
 for (const x of [-408.8, -407.54])
   box(x, -49.76, court, 0.067, 0.058, 1.89, "limestone");
 // Party layout is an interpretation. Keep the gate-to-gate lane free.
-pongTable({ box, beam }, -420.95, -49.6, court);
+pongTable({ box, beam }, PONG.sigmaNu);
 for (const u of [-422, -415, -409]) {
   const point = (i: number): [number, number, number] => [
     u,

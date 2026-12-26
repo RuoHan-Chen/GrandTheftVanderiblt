@@ -21,7 +21,7 @@ export function snowAmount(cover: number, up: number, noise: number, look: SnowL
   return Math.min(1, flat * edge * look.strength * Math.min(1, cover * 1.5));
 }
 
-export const isGroundSnowMaterial = (name: string): boolean => /^(terrainMat|paths\d*|brickPaths|grass\w*Mat)$/.test(name);
+export const isGroundSnowMaterial = (name: string): boolean => /^(terrainMat|city|paths\d*|brickPaths|grass\w*Mat)$/.test(name);
 
 /** Sample the shader's ground patch noise at a pick point. */
 export function groundSnowAt(cover: number, x: number, z: number, up: number): number {

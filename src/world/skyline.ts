@@ -1,243 +1,164 @@
-// Everything past what is streamed in: the city round campus (plain blocks, downtown's towers, roads, trees, hills) and a stand-in
-// for campus chunks that are not loaded (ground and blocks). The stand-in for a chunk is dropped from the draw while it is loaded.
-import { Color3, Mesh, type Scene, StandardMaterial, VertexData } from "@babylonjs/core";
-import earcut from "earcut";
+// The open city round campus and Lower Broadway: simple solid buildings, streets and trees out to a ring of hills. Near the player it is
+// built chunk by chunk (cityTiles.ts, near). Everything farther is drawn from regions of CONFIG.skyline.region chunks a side, so what
+// is behind the camera costs nothing, and each chunk in them shows less the farther off it is.
+import { Color3, Mesh, RawTexture, type Scene, StandardMaterial, Texture, VertexData } from "@babylonjs/core";
 import { chunkOf } from "../../shared/coords";
-import { CHUNK_SIZE } from "../../shared/world";
+import { CITY_CHUNKS } from "../../shared/world";
 import { CONFIG } from "../core/config";
 import type { System } from "../core/game";
+import { worldJson } from "../core/worldJson";
+import type { Colliders } from "../props/colliders";
 import type { MapContextJson } from "../ui/mapContextTypes";
 import type { ChunkLayer } from "./chunkManager";
-import { lawnDirtNoise, lawnTint } from "./terrainMath";
-
-export interface SkylineJson { towers: { p: number[]; h: number }[] } // p: flat [x, z, ...] in meters, h: meters
-export interface SkylineInput {
-  context: MapContextJson;
-  skyline: SkylineJson;
-  buildings: { footprint: number[][]; height: number }[]; // the game's own, for stand-ins
-  chunks: { cx: number; cz: number }[]; // the baked terrain
-  heightAt: (x: number, z: number) => number;
-  campus: { minX: number; maxX: number; minZ: number; maxZ: number }; // where the game already has buildings
-}
+import { chunkKey } from "./chunkStreamer";
+import { CityTiles, Geometry, type CityInput, type SkylineJson } from "./cityTiles";
+import { collisionTwin, indexCollisionTwin } from "./collisionTwin";
+import { applyPacked } from "./packedMesh";
+import { packColors, packNormals } from "./packedVertices";
+import type { Terrain } from "./terrain";
 
 const K = CONFIG.skyline;
-type V3 = [number, number, number];
-type Rgb = readonly number[];
-/** Geometry whose indices can be picked by chunk: key "" is always drawn, "cx,cz" only while that chunk is not loaded. */
-export interface Part { positions: number[]; normals: number[]; colors: number[]; uvs: number[]; indices: Map<string, number[]> }
+type Level = 0 | 1 | 2;
 
-/** A repeatable 0..1 value for a pair of integers. */
-const hash = (a: number, b: number): number => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+/** The level a chunk this many chunks away is drawn at. */
+export const levelAt = (chunks: number): Level => K.levels.findIndex((l) => chunks <= l.to) as Level;
 
-export function skylineGeometry({ context, skyline, buildings, chunks, heightAt, campus }: SkylineInput) {
-  const part = (): Part => ({ positions: [], normals: [], colors: [], uvs: [], indices: new Map([["", []]]) });
-  const grass = part(), solid = part();
-  const baked = new Set(chunks.map((c) => `${c.cx},${c.cz}`));
-  const chunkKeyAt = (x: number, z: number): string => { const c = chunkOf({ x, z }); return `${c.cx},${c.cz}`; };
-  const isBaked = (x: number, z: number): boolean => baked.has(chunkKeyAt(x, z));
-  /** One flat shaded triangle. out: which way its lit side faces, roughly. */
-  const tri = (to: Part, key: string, a: V3, b: V3, c: V3, rgb: Rgb | ((p: V3) => Rgb), out: V3 = [0, 1, 0]): void => {
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as V3, v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]] as V3;
-    let n: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const len = Math.hypot(...n) * (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 ? -1 : 1) || 1;
-    n = [n[0] / len, n[1] / len, n[2] / len];
-    let list = to.indices.get(key);
-    if (!list) to.indices.set(key, (list = []));
-    for (const p of [a, b, c]) {
-      list.push(to.positions.length / 3);
-      to.positions.push(...p); to.normals.push(...n); to.uvs.push(p[0] / CONFIG.ground.grassTile, p[2] / CONFIG.ground.grassTile);
-      to.colors.push(...(typeof rgb === "function" ? rgb(p) : rgb), 1);
-    }
-  };
-
-  // The terrain comes in separate areas (campus, and Lower Broadway far to the north east): a box round each.
-  const areas: { minX: number; maxX: number; minZ: number; maxZ: number; campus: boolean }[] = [];
-  const left = new Set(baked);
-  for (const start of baked) {
-    if (!left.delete(start)) continue;
-    const queue = [start], box = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, campus: false };
-    for (const key of queue) {
-      const [cx, cz] = key.split(",").map(Number) as [number, number];
-      box.minX = Math.min(box.minX, cx * CHUNK_SIZE); box.maxX = Math.max(box.maxX, (cx + 1) * CHUNK_SIZE);
-      box.minZ = Math.min(box.minZ, cz * CHUNK_SIZE); box.maxZ = Math.max(box.maxZ, (cz + 1) * CHUNK_SIZE);
-      if (cx === 0 && cz === 0) box.campus = true; // the origin is on campus
-      for (const next of [`${cx + 1},${cz}`, `${cx - 1},${cz}`, `${cx},${cz + 1}`, `${cx},${cz - 1}`]) if (left.delete(next)) queue.push(next);
-    }
-    areas.push(box);
+/** One wall panel of K.windows.bays windows a side, white so the wall's own color shows, dark where the glass is. */
+function windowTexture(scene: Scene): RawTexture {
+  const { bays, px } = K.windows, n = bays * px, data = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = (x % px) / px, v = (y % px) / px, glass = u > 0.27 && u < 0.73 && v > 0.25 && v < 0.78, o = (y * n + x) * 4;
+    data.set(glass ? [70, 82, 98, 255] : [255, 255, 255, 255], o);
   }
-  type Area = (typeof areas)[number];
-  const away = (r: Area, x: number, z: number): number => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
-  const nearest = (x: number, z: number): Area => areas.reduce((best, r) => (away(r, x, z) < away(best, x, z) ? r : best));
-  /** Ground height: the campus edge carried outward, levelling off to zero over K.levelM. */
-  const ground = (x: number, z: number): number => {
-    const r = nearest(x, z), cx = Math.min(r.maxX, Math.max(r.minX, x)), cz = Math.min(r.maxZ, Math.max(r.minZ, z));
-    for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]] as const) if (isBaked(cx + dx, cz + dz)) return heightAt(cx + dx, cz + dz) * Math.max(0, 1 - away(r, x, z) / K.levelM);
-    return 0;
-  };
-  const lawn = (p: V3): Rgb => lawnTint(p[0], p[2], 1, lawnDirtNoise(p[0], p[2])); // the same tint the terrain's grass gets
-
-  // Ground: fine on and beside campus, one square per chunk far out. A skirt hides any height difference with real terrain.
-  const reach = Math.ceil(K.reachM / CHUNK_SIZE);
-  for (let cx = -reach; cx < reach; cx++) for (let cz = -reach; cz < reach; cz++) {
-    const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE, own = baked.has(`${cx},${cz}`), key = own ? `${cx},${cz}` : "";
-    const mx = x0 + CHUNK_SIZE / 2, mz = z0 + CHUNK_SIZE / 2, n = own || away(nearest(mx, mz), mx, mz) < K.levelM + CHUNK_SIZE ? K.cells : 1, s = CHUNK_SIZE / n;
-    const at = (i: number, j: number): V3 => [x0 + i * s, ground(x0 + i * s, z0 + j * s), z0 + j * s];
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      tri(grass, key, at(i, j), at(i + 1, j), at(i + 1, j + 1), lawn); tri(grass, key, at(i, j), at(i + 1, j + 1), at(i, j + 1), lawn);
-    }
-    for (const [dx, dz, ax, az, bx, bz] of [[-1, 0, 0, 0, 0, n], [1, 0, n, 0, n, n], [0, -1, 0, 0, n, 0], [0, 1, 0, n, n, n]] as const) {
-      if (!own && !baked.has(`${cx + dx},${cz + dz}`)) continue;
-      for (let i = 0; i < n; i++) {
-        const t = i / n, u = (i + 1) / n, a = at(ax + (bx - ax) * t, az + (bz - az) * t), b = at(ax + (bx - ax) * u, az + (bz - az) * u);
-        const low = (p: V3): V3 => [p[0], p[1] - K.skirtM, p[2]];
-        tri(grass, key, a, b, low(b), lawn); tri(grass, key, a, low(b), low(a), lawn);
-      }
-    }
-  }
-
-  const points = (flat: number[]): [number, number][] => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i]!, flat[2 * i + 1]!]);
-  // Where the game has its own buildings and roads: all of an area away from campus, and on campus the box they cover.
-  // That box has corners with no baked chunk, where nothing else draws them.
-  const onCampus = (x: number, z: number): boolean => isBaked(x, z)
-    && (!nearest(x, z).campus || (x > campus.minX && x < campus.maxX && z > campus.minZ && z < campus.maxZ));
-  /** A thing on campus stands in for the real one and goes when its chunk loads. Anything else is always drawn. */
-  const group = (x: number, z: number): string => (onCampus(x, z) ? chunkKeyAt(x, z) : "");
-  const near = (x: number, z: number): boolean => Math.abs(x) < K.reachM && Math.abs(z) < K.reachM;
-  for (const w of context.water) {
-    const ring = points(w);
-    if (w[0] !== w[w.length - 2] || w[1] !== w[w.length - 1] || ring.some(([x, z]) => isBaked(x, z) || !near(x, z))) continue;
-    const cut = earcut(w);
-    for (let i = 0; i < cut.length; i += 3) tri(solid, "", ...([0, 1, 2].map((k) => { const [x, z] = ring[cut[i + k]!]!; return [x, ground(x, z) + 0.3, z] as V3; }) as [V3, V3, V3]), K.water);
-  }
-  for (const road of context.roads) {
-    const line = points(road.p), half = K.roadM[road.k]! / 2;
-    for (let i = 1; i < line.length; i++) {
-      const [ax, az] = line[i - 1]!, [bx, bz] = line[i]!;
-      if (!near(ax, az)) continue;
-      const len = Math.hypot(bx - ax, bz - az) || 1, ox = (-(bz - az) / len) * half, oz = ((bx - ax) / len) * half;
-      const c = (x: number, z: number): V3 => [x, ground(x, z) + 0.4, z], key = group((ax + bx) / 2, (az + bz) / 2);
-      tri(solid, key, c(ax + ox, az + oz), c(bx + ox, bz + oz), c(bx - ox, bz - oz), K.road); tri(solid, key, c(ax + ox, az + oz), c(bx - ox, bz - oz), c(ax - ox, az - oz), K.road);
-    }
-  }
-
-  const taken = new Set<string>(); // 16 m squares with a building, kept clear of trees
-  const block = (ring: [number, number][], h: number, palette: readonly Rgb[], ours = false): void => {
-    const last = ring[ring.length - 1]!;
-    if (ring.length > 1 && last[0] === ring[0]![0] && last[1] === ring[0]![1]) ring = ring.slice(0, -1);
-    const cx = ring.reduce((a, p) => a + p[0], 0) / ring.length, cz = ring.reduce((a, p) => a + p[1], 0) / ring.length;
-    if (ring.length < 3 || !near(cx, cz) || (!ours && onCampus(cx, cz))) return;
-    for (const [x, z] of [...ring, [cx, cz] as [number, number]]) taken.add(`${Math.floor(x / 16)},${Math.floor(z / 16)}`);
-    const key = group(cx, cz), base = ground(cx, cz), top = base + h, rgb = palette[Math.floor(hash(Math.round(cx), Math.round(cz)) * palette.length)]!;
-    const turn = Math.sign(ring.reduce((a, [x, z], i) => { const [nx, nz] = ring[(i + 1) % ring.length]!; return a + x * nz - nx * z; }, 0)) || 1;
-    ring.forEach(([ax, az], i) => {
-      const [bx, bz] = ring[(i + 1) % ring.length]!, out: V3 = [(bz - az) * turn, 0, (ax - bx) * turn];
-      tri(solid, key, [ax, base - 1, az], [bx, base - 1, bz], [bx, top, bz], rgb, out); tri(solid, key, [ax, base - 1, az], [bx, top, bz], [ax, top, az], rgb, out);
-    });
-    const cut = earcut(ring.flat()), roof = rgb.map((v) => v * 0.75);
-    for (let i = 0; i < cut.length; i += 3) tri(solid, key, ...([0, 1, 2].map((k) => { const [x, z] = ring[cut[i + k]!]!; return [x, top, z] as V3; }) as [V3, V3, V3]), roof);
-  };
-  // A mapped building or tower the game has modelled itself is left to the stand-in of the real one.
-  const inside = (x: number, z: number, ring: number[][]): boolean => {
-    let hit = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [ax, az] = ring[i] as [number, number], [bx, bz] = ring[j] as [number, number];
-      if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit;
-    }
-    return hit;
-  };
-  const middle = (ring: number[][]): [number, number] => [ring.reduce((a, p) => a + p[0]!, 0) / ring.length, ring.reduce((a, p) => a + p[1]!, 0) / ring.length];
-  const ours = new Map<string, number[][][]>(); // game footprints by the chunk of their middle
-  for (const b of buildings) {
-    const key = chunkKeyAt(...middle(b.footprint));
-    const list = ours.get(key);
-    if (list) list.push(b.footprint); else ours.set(key, [b.footprint]);
-    block(b.footprint as [number, number][], b.height, K.walls, true);
-  }
-  const modelled = (ring: [number, number][]): boolean => {
-    const [x, z] = middle(ring), c = chunkOf({ x, z });
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const f of ours.get(`${c.cx + dx},${c.cz + dz}`) ?? []) if (inside(x, z, f) || inside(...middle(f), ring)) return true;
-    return false;
-  };
-  for (const b of context.buildings) { // no heights in the map data: a repeatable guess, taller for big footprints
-    const r = hash(b[0]!, b[1]!), w = Math.max(...b.filter((_, i) => i % 2 === 0)) - Math.min(...b.filter((_, i) => i % 2 === 0));
-    if (w < K.smallM && Math.hypot(b[0]!, b[1]!) > K.smallBeyondM) continue; // a distant house is under a pixel or two, the trees cover it
-    const ring = points(b);
-    if (!modelled(ring)) block(ring, w > 45 ? 9 + r * 10 : 4.5 + r * 6, K.walls);
-  }
-  for (const t of skyline.towers) if (!modelled(points(t.p))) block(points(t.p), t.h, K.glass);
-
-  // Hills all round, rising from the edge of the ground.
-  const N = 180;
-  const ridge = (i: number, radius: number, high: number): V3 => {
-    const a = ((i % N) / N) * Math.PI * 2, wave = 0.55 + 0.25 * Math.sin(a * 5 + 1.3) + 0.2 * Math.sin(a * 13 + 4);
-    return [Math.sin(a) * radius, high * wave, Math.cos(a) * radius];
-  };
-  for (let i = 0; i < N; i++) for (const [r0, h0, r1, h1] of [[K.reachM, 0, K.reachM + 250, K.hillM], [K.reachM + 250, K.hillM, K.reachM + 500, 0]] as const) {
-    const a = ridge(i, r0, h0), b = ridge(i + 1, r0, h0), c = ridge(i + 1, r1, h1), d = ridge(i, r1, h1);
-    tri(solid, "", a, b, c, K.hill); tri(solid, "", a, c, d, K.hill);
-  }
-
-  // Trees: one per K.treeM square, jittered, off buildings and off the baked ground (campus has its own).
-  const trees: { x: number; y: number; z: number; size: number }[] = [];
-  for (let x = -K.reachM; x < K.reachM; x += K.treeM) for (let z = -K.reachM; z < K.reachM; z += K.treeM) {
-    const i = Math.round(x), j = Math.round(z), px = x + hash(i, j) * K.treeM, pz = z + hash(j, i) * K.treeM;
-    if (isBaked(px, pz) || taken.has(`${Math.floor(px / 16)},${Math.floor(pz / 16)}`)) continue;
-    trees.push({ x: px, y: ground(px, pz), z: pz, size: 3 + hash(i + 7, j + 3) * 4 });
-  }
-  return { grass, solid, trees };
+  const t = RawTexture.CreateRGBATexture(data, n, n, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
+  t.wrapU = t.wrapV = Texture.WRAP_ADDRESSMODE; t.anisotropicFilteringLevel = 4;
+  return t;
 }
 
-/** The indices to draw: the far city, then every chunk that is not loaded. */
-export function shownIndices(part: Part, loaded: ReadonlySet<string>): Uint32Array {
-  const lists = [...part.indices].filter(([key]) => !loaded.has(key)).map(([, list]) => list);
-  const out = new Uint32Array(lists.reduce((n, l) => n + l.length, 0));
-  let at = 0;
-  for (const l of lists) { out.set(l, at); at += l.length; }
-  return out;
+/** The ring of hills at the end of the ground. */
+export function hills(to: Geometry): void {
+  const N = 180, R = K.reachM * 0.99; // a little inside the ground's edge
+  const at = (i: number, out: number, high: number): [number, number, number] => {
+    const a = ((i % N) / N) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), r = R / Math.max(Math.abs(s), Math.abs(c)) + out, wave = 0.55 + 0.25 * Math.sin(a * 5 + 1.3) + 0.2 * Math.sin(a * 13 + 4); // round a square
+    return [s * r, high * wave - K.skirtM * 4, c * r];
+  };
+  for (let i = 0; i < N; i++) for (const [o0, h0, o1, h1] of [[0, 0, 300, K.hillM], [300, K.hillM, 600, 0]] as const) {
+    const n = [0, 0.8, 0] as const, [a, b, c, d] = [at(i, o0, h0), at(i + 1, o0, h0), at(i + 1, o1, h1), at(i, o1, h1)].map((p) => to.vertex(p, n, K.hill)) as [number, number, number, number];
+    to.triangle(a, b, c); to.triangle(a, c, d);
+  }
 }
 
-/** Loads the map data and builds the far city. The terrain must already be loaded: its grass material is shared. */
-export async function loadSkyline(scene: Scene, heightAt: (x: number, z: number) => number, available: ReadonlySet<string>, away: () => boolean): Promise<ChunkLayer & System> {
-  const load = async <T>(name: string): Promise<T> => (await fetch(`/world/${name}.json`)).json() as Promise<T>;
-  const [context, skyline, buildings] = await Promise.all([load<MapContextJson>("map-context"), load<SkylineJson>("skyline"), load<SkylineInput["buildings"]>("buildings")]);
-  const chunks = [...available].map((k) => { const [cx, cz] = k.split(",").map(Number); return { cx: cx!, cz: cz! }; });
-  const g = skylineGeometry({ context, skyline, buildings, chunks, heightAt, campus: K.campus });
-  const loaded = new Set<string>();
-  const flat = (name: string, color: Color3): StandardMaterial => {
-    const mat = new StandardMaterial(name, scene);
-    mat.diffuseColor = color; mat.specularColor = Color3.Black(); mat.backFaceCulling = false;
-    return mat;
-  };
-  const make = (name: string, data: Partial<VertexData>, mat: StandardMaterial): Mesh => {
+export interface City extends ChunkLayer, System {
+  /** Is (x, z) inside one of the city's simple buildings? */
+  insideBlock(x: number, z: number): boolean;
+  /** The lane of the closest city street within range. */
+  streetNear: CityTiles["streetNear"];
+}
+
+/** Loads the map data and builds the far city. The terrain must already be loaded: its grass material and heights are shared. */
+export async function loadSkyline(scene: Scene, terrain: Terrain, colliders: Colliders, player: () => { x: number; z: number }, hide: () => boolean): Promise<City> {
+  const [context, skyline, buildings] = await Promise.all([worldJson<MapContextJson>("map-context.json"), worldJson<SkylineJson>("skyline.json"), worldJson<CityInput["buildings"]>("buildings.json")]);
+  if (!terrain.city) throw new Error("no city ground");
+  const tiles = new CityTiles({ context, skyline, buildings, baked: terrain.available, ground: terrain.city });
+  for (const t of tiles.trunks()) colliders.add(t);
+
+  const grassMat = scene.getMaterialByName("terrainMat")!, cityMat = new StandardMaterial("city", scene);
+  cityMat.specularColor = Color3.Black(); cityMat.backFaceCulling = false; cityMat.diffuseTexture = windowTexture(scene);
+  const make = (name: string, g: Geometry, mat: StandardMaterial | typeof grassMat): Mesh => {
     const mesh = new Mesh(name, scene);
-    Object.assign(new VertexData(), data).applyToMesh(mesh);
-    mesh.material = mat; mesh.isPickable = false; mesh.alwaysSelectAsActiveMesh = true;
+    applyPacked(mesh, { positions: new Float32Array(g.positions), normals: packNormals(g.normals), colors: packColors(g.colors), uvs: new Float32Array(g.uvs), indices: new Uint32Array(g.indices) });
+    mesh.material = mat; mesh.isPickable = false;
     mesh.freezeWorldMatrix();
     return mesh;
   };
-  const parts = [
-    { part: g.grass, mesh: make("skylineGrass", { positions: g.grass.positions, normals: g.grass.normals, uvs: g.grass.uvs, colors: g.grass.colors, indices: shownIndices(g.grass, loaded) }, (scene.getMaterialByName("terrainMat") as StandardMaterial | null) ?? flat("skylineGrass", Color3.Green())) },
-    { part: g.solid, mesh: make("skylineCity", { positions: g.solid.positions, normals: g.solid.normals, colors: g.solid.colors, indices: shownIndices(g.solid, loaded) }, flat("skylineCity", Color3.White())) },
-  ];
-  // A tree this far off is a lumpy eight sided crown.
-  const corners = [[1, 0, 0], [-1, 0, 0], [0, 1.3, 0], [0, -0.3, 0], [0, 0, 1], [0, 0, -1]];
-  const faces = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 0, 4, 3, 4, 1, 3, 1, 5, 3, 5, 0, 3];
-  const crown = make("skylineTrees", { positions: corners.flat(), normals: corners.flat(), indices: faces }, flat("skylineTrees", new Color3(...K.tree)));
-  const matrices = new Float32Array(g.trees.length * 16);
-  g.trees.forEach((t, i) => matrices.set([t.size, 0, 0, 0, 0, t.size, 0, 0, 0, 0, t.size, 0, t.x, t.y + t.size * 0.6, t.z, 1], i * 16));
-  crown.thinInstanceSetBuffer("matrix", matrices, 16, true);
-  const shown = (on: boolean): void => { scene.metadata = { ...(scene.metadata as object | null), skyline: on }; }; // Lighting moves the haze out to match
-  shown(true);
 
-  let dirty = false, hidden = false;
-  const set = (cx: number, cz: number, on: boolean): void => { if (on) loaded.add(`${cx},${cz}`); else loaded.delete(`${cx},${cz}`); dirty = true; };
+  // Far away: every chunk at every level lies in its region's one mesh, and the index buffer says which are drawn.
+  interface Region { chunks: { key: string; cx: number; cz: number; lists: Uint32Array[] }[]; mesh: Mesh; empty: boolean; levels: string }
+  const regions: Region[] = [], of = new Map<string, Region>();
+  const loaded = new Set<string>(), n = K.region;
+  for (let rx = -CITY_CHUNKS; rx < CITY_CHUNKS; rx += n) for (let rz = -CITY_CHUNKS; rz < CITY_CHUNKS; rz += n) {
+    const geo = new Geometry(), chunks: Region["chunks"] = [];
+    for (let cx = rx; cx < rx + n; cx++) for (let cz = rz; cz < rz + n; cz++) {
+      const lists = ([0, 1, 2] as const).map((level) => { const from = geo.indices.length; tiles.far(geo, cx, cz, level); return Uint32Array.from(geo.indices.slice(from)); });
+      chunks.push({ key: chunkKey(cx, cz), cx, cz, lists });
+    }
+    const region: Region = { chunks, mesh: make(`cityFar_${rx}_${rz}`, geo, cityMat), empty: false, levels: "" };
+    for (const c of chunks) of.set(c.key, region);
+    regions.push(region);
+    if (regions.length % 4 === 0) await new Promise((r) => setTimeout(r)); // let the loading screen move
+  }
+  const ring = new Geometry();
+  hills(ring);
+  const edge = make("cityHills", ring, cityMat);
+
+  const near = new Map<string, Mesh[]>(), dirty = new Set<Region>();
+  /** The levels a region should be drawn at from where the player is, a digit for each chunk, "-" for one that is loaded. */
+  const wanted = (r: Region, at: { cx: number; cz: number }): string => r.chunks.map((c) => (loaded.has(c.key) ? "-" : levelAt(Math.max(Math.abs(c.cx - at.cx), Math.abs(c.cz - at.cz))))).join("");
+  const index = (r: Region, levels: string): void => {
+    r.levels = levels;
+    const lists = r.chunks.flatMap((c, i) => (levels[i] === "-" ? [] : [c.lists[Number(levels[i])]!])), out = new Uint32Array(lists.reduce((a, l) => a + l.length, 0));
+    let o = 0;
+    for (const l of lists) { out.set(l, o); o += l.length; }
+    r.empty = !out.length;
+    r.mesh.setEnabled(!hidden && !r.empty);
+    if (!r.empty) r.mesh.setIndices(out);
+  };
+  const shown = (on: boolean): void => { scene.metadata = { ...(scene.metadata as object | null), skyline: on }; }; // Lighting moves the haze out to match
+  let hidden = false, turn = 0;
+  shown(true);
+  const start = chunkOf(player());
+  for (const r of regions) index(r, wanted(r, start));
+
+  function* steps(cx: number, cz: number): Generator<void> {
+    const key = chunkKey(cx, cz), made: Mesh[] = [];
+    loaded.add(key); dirty.add(of.get(key)!);
+    if (near.has(key)) return;
+    near.set(key, made);
+    const ground = yield* tiles.ground(cx, cz);
+    yield;
+    if (ground) {
+      const mesh = make(`city_${cx}_${cz}_terrain`, ground, grassMat); // the names end like the real ground's, which marks it as ground
+      made.push(mesh, collisionTwin(mesh, cx, cz, `city_${cx}_${cz}_pick_terrain`));
+    }
+    yield;
+    const { solid, walls } = yield* tiles.near(cx, cz);
+    yield;
+    if (solid.indices.length) made.push(make(`city_${cx}_${cz}`, solid, cityMat));
+    if (walls) { // only the buildings stop you: streets and crowns are in the same mesh
+      const stop = new Mesh(`city_${cx}_${cz}_pick`, scene), v = new VertexData();
+      v.positions = solid.positions; v.indices = solid.indices.slice(0, walls);
+      v.applyToMesh(stop);
+      stop.isVisible = false; stop.layerMask = 0;
+      stop.metadata = { collidableChunk: { cx, cz, prepare: () => indexCollisionTwin(stop) } };
+      made.push(stop);
+    }
+    for (const m of made) m.freezeWorldMatrix();
+  }
+
   return {
-    name: "skyline",
-    load: (cx, cz) => set(cx, cz, true),
-    unload: (cx, cz) => set(cx, cz, false),
+    name: "city",
+    anywhere: true,
+    insideBlock: (x, z) => tiles.insideBlock(x, z),
+    streetNear: (x, z, range) => tiles.streetNear(x, z, range),
+    load: (cx, cz) => { for (const _ of steps(cx, cz)); },
+    loadSteps: steps,
+    unload: (cx, cz) => {
+      const key = chunkKey(cx, cz);
+      loaded.delete(key); dirty.add(of.get(key)!);
+      for (const m of near.get(key) ?? []) m.dispose();
+      near.delete(key);
+    },
     update: () => {
-      if (dirty) { dirty = false; for (const p of parts) p.mesh.setIndices(shownIndices(p.part, loaded)); }
-      if (away() !== hidden) { hidden = away(); shown(!hidden); for (const m of [crown, ...parts.map((p) => p.mesh)]) m.setEnabled(!hidden); }
+      const at = chunkOf(player());
+      for (const r of dirty) index(r, wanted(r, at));
+      dirty.clear();
+      const r = regions[turn++ % regions.length]!, levels = wanted(r, at); // the rest take turns, one a frame
+      if (levels !== r.levels) index(r, levels);
+      if (hide() !== hidden) {
+        hidden = hide(); shown(!hidden);
+        edge.setEnabled(!hidden);
+        for (const q of regions) q.mesh.setEnabled(!hidden && !q.empty);
+      }
     },
   };
 }

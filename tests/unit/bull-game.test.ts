@@ -1,7 +1,7 @@
 import { NullEngine, Scene, Vector3 } from "@babylonjs/core";
 import { expect, it, vi } from "vitest";
 import { CONFIG } from "../../src/core/config";
-import { buckPose, fallFrame } from "../../src/player/bullPose";
+import { buckPose, fallFrame, winFrame } from "../../src/player/bullPose";
 import { EventBus } from "../../src/core/events";
 import type { Input } from "../../src/core/input";
 import type { Walker } from "../../src/player/walker";
@@ -11,6 +11,7 @@ import { Furniture } from "../../src/systems/furniture";
 import { buildHonkyTonk } from "../../src/world/honkyTonkInterior";
 import { buildLuckyClub } from "../../src/world/luckyClubInterior";
 
+vi.mock("../../src/ui/kickHud", () => ({ celebrate: () => {} }));
 vi.mock("../../src/ui/bullMeter", () => ({ BullMeter: class { update() {} remove() {} } }));
 
 it.each([["Kevin", buildHonkyTonk], ["Sir Loin", buildLuckyClub]] as const)("rides %s from the ring, falls, retries and bails", (name, build) => {
@@ -75,4 +76,23 @@ it.each([-1, 1])("keeps the hip path continuous and lands on the lost side %i", 
   expect(impact.pose.tilt).toBeCloseTo(-side * b.fall.roll);
   expect(impact.done).toBe(false);
   expect(frame(b.fall.flight + b.fall.settle).done).toBe(true);
+});
+
+it("celebrates eight seconds: fists up, a flip off the bull and a cheer on the mat", () => {
+  const W = CONFIG.luckyClub.show.ride.cheer, all = Array.from({ length: 300 }, (_, i) => winFrame(i / 60, 1.7, false)), end = W.seat + W.flight;
+  expect(all[60]!.pose.armL).toBeGreaterThan(2); expect(all[60]!.travel).toBe(0); expect(all[60]!.hip).toBeCloseTo(1.7);
+  expect(all[Math.round((W.seat + W.flight / 2) * 60)]!.hip).toBeGreaterThan(1.7); // over the bull's side
+  expect(winFrame(end + 0.001, 1.7, false).pose.tumble).toBeCloseTo(Math.PI * 2, 2); expect(winFrame(end, 1.7, false).hip).toBeCloseTo(W.stand, 1);
+  for (let i = 1; i < all.length; i++) if (!all[i]!.done) { expect(Math.abs(all[i]!.hip - all[i - 1]!.hip)).toBeLessThan(0.12); expect(Math.abs(all[i]!.pose.armL - all[i - 1]!.pose.armL)).toBeLessThan(0.35); }
+  expect(winFrame(end + W.party, 1.7, false).done).toBe(true); expect(winFrame(end - 0.4, 1.7, true).pose.tumble).toBe(0);
+});
+it("gives the full eight seconds their show before the score", () => {
+  const engine = new NullEngine(), scene = new Scene(engine), events = new EventBus(), score = vi.fn(), won = vi.fn(); events.on("toast", score); events.on("bullWin", won);
+  const seat = buildLuckyClub().seats!.find((s) => s.ride)!, seats = [seat], player = { setBullPose: vi.fn(), sitting: seat as FurnitureSeat | null, body: { position: Vector3.Zero() }, stand() { this.sitting = null; } };
+  const game = new BullGame(scene, events, { pressed: () => false, held: () => false } as unknown as Input, player as unknown as Walker, () => seats, () => false);
+  game.update(1 / 60); (game as unknown as { ride: { seconds: number; lean: number; speed: number; off: boolean } }).ride = { seconds: CONFIG.luckyClub.show.ride.win - 0.01, lean: 0, speed: 0, off: false }; (game as unknown as { ready: number }).ready = 0;
+  game.update(1 / 60); expect(won).toHaveBeenCalledOnce(); expect(score).not.toHaveBeenCalled(); expect(player.sitting).toBe(seat);
+  const W = CONFIG.luckyClub.show.ride.cheer; for (let i = 0; i < (W.seat + W.flight + W.party) * 60 + 5; i++) game.update(1 / 60);
+  expect(player.sitting).toBeNull(); expect(score).toHaveBeenCalledOnce(); expect(score.mock.calls[0]![0].title).toContain("8.0");
+  game.dispose(); scene.dispose(); engine.dispose();
 });

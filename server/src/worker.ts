@@ -16,6 +16,7 @@ import { acceptInvite, canInvite, leaveTag, passIt, TAG_IMMUNE_SEC, TAG_INVITE_S
 import buildings from "../../public/world/buildings.json";
 import { ROOMS } from "../../src/net/lobby";
 import { KartSession } from "../../src/net/kartSession";
+import { MatchHub, parseMatchOut, type MatchMsg, type MatchOut } from "../../src/net/matches";
 import { KART_TOP_SIZE, type KartMsg, type KartOut, type KartState, type KartTopMsg } from "../../src/net/kart";
 import { accountOf, isAdmin, logChat, logRace, logScore } from "./chatLog";
 import { ADMIN_TRIES, expired, newBudget, REFUSED_MS, spend, SPORT_BURST, SPORT_RATE, SWEEP_MS, type Budget } from "./limits";
@@ -137,7 +138,8 @@ export class Room implements DurableObject {
   private fsaeDriver = 0; // id of who is in it, or 0
   private wreckTimers: (ReturnType<typeof setTimeout> | null)[] = Array.from({ length: HELI_COUNT }, () => null);
 
-  private kart: KartSession | null = null; // the karting room's races, while anyone is in
+  private kart: KartSession | null = null;
+  private readonly matches = new MatchHub(); // the karting room's races, while anyone is in
   private tag: TagGame | null = null;
   private tagImmuneUntil = 0;
   private tagEndsAt = 0;
@@ -172,7 +174,7 @@ export class Room implements DurableObject {
     this.sweeper ??= setInterval(() => this.sweep(), SWEEP_MS);
     this.ids.add(player.id);
     if (production) this.presence();
-    server.send(JSON.stringify({ t: "hello", id: player.id, social: true, ping: true, sports: true } satisfies Hello));
+    server.send(JSON.stringify({ t: "hello", id: player.id, social: true, ping: true, sports: true, matches: true } satisfies Hello));
     for (const other of this.players.values()) if (other.hi) server.send(JSON.stringify({ t: "join", id: other.id, name: other.name, look: other.look, ...(other.disguise ? { disguise: other.disguise } : {}), ...(other.mobile ? { mobile: true as const } : {}) } satisfies Join));
     if (lobby) this.startBots();
     if (player.bots) for (const join of this.bots?.joins ?? []) server.send(JSON.stringify(join));
@@ -182,6 +184,7 @@ export class Room implements DurableObject {
     if (this.tag) server.send(JSON.stringify(this.tagState()));
     const kart = this.karting();
     if (kart) { server.send(JSON.stringify({ t: "kart", state: kart.state } satisfies KartMsg)); void this.kartTop(server); }
+    for (const m of this.matches.active()) server.send(JSON.stringify({ t: "match", ...m } satisfies MatchMsg));
     for (const other of this.players.values()) if (other.hi && other.seat) server.send(JSON.stringify({ t: "seat", id: other.id, on: other.seat } satisfies Seat));
     for (const other of this.players.values()) if (other.hi && other.sport) server.send(sportMsg(other.id, other.sport));
     server.addEventListener("message", (e) => this.onMessage(server, player, e.data));
@@ -231,6 +234,8 @@ export class Room implements DurableObject {
       }
       const kart = parseKartOut(data);
       if (kart) { if (me.hi) this.onKart(me, kart); return; }
+      const match = parseMatchOut(data);
+      if (match) { if (me.hi) this.onMatch(from, me, match); return; }
       const tag = parseTagOut(data);
       if (tag) { if (me.hi) this.onTag(from, me, tag); return; }
       const race = parseRaceOut(data);
@@ -370,6 +375,22 @@ export class Room implements DurableObject {
     else if (m.t === "kvote") kart.vote(me.id, m.mode);
     else if (m.t === "klap") kart.lap(me.id, m.lap, m.sec);
     else kart.quit(me.id);
+  }
+
+  private onMatch(from: WebSocket, me: Player, m: MatchOut): void {
+    if (m.t === "mjoin") {
+      const res = this.matches.join(me.id, m.game, m.spot);
+      for (const s of res.changes) this.tell({ t: "match", ...s } satisfies MatchMsg);
+      if (res.full) { try { from.send(JSON.stringify({ t: "mfull", game: m.game, spot: m.spot } satisfies MatchMsg)); } catch { /* closing */ } }
+      return;
+    }
+    if (m.t === "mleave") {
+      const next = this.matches.leave(me.id, m.game, m.spot);
+      if (next) this.tell({ t: "match", ...next } satisfies MatchMsg);
+      return;
+    }
+    if (!this.matches.has(me.id, m.game, m.spot)) return;
+    this.broadcast(JSON.stringify({ t: "mevt", game: m.game, spot: m.spot, id: me.id, ev: m.ev } satisfies MatchMsg), from);
   }
 
   private onTag(from: WebSocket, me: Player, m: TagOut): void {
@@ -636,7 +657,7 @@ export class Room implements DurableObject {
     this.wreckTimers[h] = state.phase === "wreck" ? setTimeout(() => { this.wreckTimers[h] = null; this.setHeli(h, respawn(this.helis[h]!), 0); }, HELI_RESPAWN_SEC * 1000) : null;
   }
 
-  private tell(msg: Seat | Heli | Fsae | Sky | TagState | KartMsg | KartTopMsg): void {
+  private tell(msg: Seat | Heli | Fsae | Sky | TagState | KartMsg | KartTopMsg | MatchMsg): void {
     const text = JSON.stringify(msg);
     for (const s of this.players.keys()) { try { s.send(text); } catch { /* closing */ } }
   }
@@ -682,6 +703,8 @@ export class Room implements DurableObject {
     this.leaveGame(p.id);
     if (this.players.size) this.kart?.drop(p.id);
     else { this.kart?.dispose(); this.kart = null; }
+    const leftMatch = this.matches.drop(p.id);
+    if (leftMatch) this.tell({ t: "match", ...leftMatch } satisfies MatchMsg);
     const h = aboardAny(this.helis, p.id);
     if (h >= 0) this.heliOut(h, p, false, null); // dropped off the network: no pose, so it carries on from where it was last known
     if (p.hi) this.broadcast(JSON.stringify({ t: "leave", id: p.id } satisfies Leave), ws);

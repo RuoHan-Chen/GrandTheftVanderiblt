@@ -20,6 +20,7 @@ const EXPECTED_IDS: readonly SportGuideId[] = [
   "frisbee",
   "dash",
   "kart",
+  "beerPong",
 ];
 
 const EXPECTED_COLORS: Readonly<Record<SportGuideId, string>> = {
@@ -31,6 +32,7 @@ const EXPECTED_COLORS: Readonly<Record<SportGuideId, string>> = {
   frisbee: CONFIG.ui.sportColors.frisbee,
   dash: CONFIG.ui.sportColors.dash,
   kart: CONFIG.kartRace.color,
+  beerPong: CONFIG.ui.sportColors.beerPong,
 };
 
 const EXPECTED_PHOTO_BASES: Readonly<Record<SportGuideId, string>> = {
@@ -42,10 +44,11 @@ const EXPECTED_PHOTO_BASES: Readonly<Record<SportGuideId, string>> = {
   frisbee: "frisbee",
   dash: "dash",
   kart: "kart",
+  beerPong: "beerpong",
 };
 
 describe("SPORT_GUIDE_IDS and sportGuideForMode", () => {
-  it("lists all 8 campus sports", () => {
+  it("lists all 9 campus sports", () => {
     expect(SPORT_GUIDE_IDS).toEqual(EXPECTED_IDS);
   });
 

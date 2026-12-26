@@ -24,8 +24,8 @@ export const frameGrid = (f: StreetFrame | undefined): number => f?.grid ?? BROA
 /** The area that is mapped and built. */
 export const EXTENT = { u: [-470, 372], w: [-178, 178] } as const;
 export const onBroadway = (x: number, z: number): boolean => { const [u, w] = toStreet(x, z); return u > EXTENT.u[0] - 40 && u < EXTENT.u[1] + 60 && w > EXTENT.w[0] - 40 && w < EXTENT.w[1] + 40; };
-/** Whether a point is anywhere on the downtown island, far from campus. */
-export const downtown = (x: number): boolean => x > 1700;
+/** Whether a point is on the downtown ground, past where the road from campus ends (its chunks start at x 1792). */
+export const downtown = (x: number): boolean => x >= 1792;
 
 /** Front lawns up by 7th and 8th, and the one in Riverfront Park, as [from u, to u, from w, to w]. Everything else downtown is paved. */
 export const LAWNS = [[-470, -391.5, -29, -15.6], [-470, -391.5, 15.8, 25], [-377, -331, 16.2, 21], [300, 325, 74, 148]] as const;

@@ -121,6 +121,7 @@ All on the `impacts` slider. `src/systems/sportAudio.ts`, except the volleyball 
 | Trash can | The disc hits a bin. The squeak of whoever lives in it is made in code | `tin-*.ogg` |
 | Chimes | A good field goal, a hit, the end of a round, a best score | Made in code |
 | Fanfare | A perfect field goal | Made in code |
+| Beer pong | The ball on the table, on a rim and in a cup, a gulp, an empty on the ground, and the win and lose tunes | Made in code |
 | Pop | Something new appears on the lawn | Made in code |
 
 A missed field goal is silent.

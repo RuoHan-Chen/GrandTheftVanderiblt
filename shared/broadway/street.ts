@@ -90,12 +90,13 @@ export const PIECES: readonly Piece[] = ([
   { kind: "bench", u: 314, w: -8, turn: 0 }, { kind: "bench", u: 314, w: 8, turn: 0 }, { kind: "bench", u: 319, w: 15, turn: 0 }, { kind: "trash", u: 312, w: 1, turn: 0 },
 ] as readonly Piece[]).map(settled);
 
-/** Shuttle between campus and Broadway: where the shelters stand, and where you step off. x and z are world meters. */
-export interface Stop<Id extends string = "campus" | "broadway"> { id: Id; name: string; at: Post; arrive: Post; prompt: string; to: Id }
-const stopAt = place({ u: -162.6, w: -15.4, turn: 90 }), off = place({ u: -158, w: -13, turn: 0 });
+/** Shuttle between campus and Broadway: where the shelters stand, where you step off, and where the bus waits. x and z are world meters. */
+export interface Stop<Id extends string = "campus" | "broadway"> { id: Id; name: string; at: Post; arrive: Post; bus?: Post; prompt: string; to: Id }
+const stopAt = place({ u: -162.6, w: -15.4, turn: 90 }), off = place({ u: -158, w: -13, turn: 0 }), busAt = place({ u: -162.6, w: -8.6, turn: 180 });
 export const STOPS: readonly Stop[] = [
-  { id: "campus", name: "Broadway shuttle", at: { x: 374.2, z: 118.2, yaw: 2.3 }, arrive: { x: 372.2, z: 114.6, yaw: 2.3 }, prompt: "Ride the shuttle to Broadway", to: "broadway" },
-  { id: "broadway", name: "Shuttle to campus", at: stopAt, arrive: off, prompt: "Ride the shuttle back to campus", to: "campus" },
+  // Kirkland Circle, where no traffic runs
+  { id: "campus", name: "Broadway shuttle", at: { x: 18.9, z: 51.9, yaw: -0.48 }, arrive: { x: 12.9, z: 50.6, yaw: 1.1 }, bus: { x: 17, z: 56.1, yaw: 1.09 }, prompt: "Ride the shuttle to Broadway", to: "broadway" },
+  { id: "broadway", name: "Shuttle to campus", at: stopAt, arrive: off, bus: busAt, prompt: "Ride the shuttle back to campus", to: "campus" },
 ];
 
 /** The John Seigenthaler Pedestrian Bridge, south of the strip: deck heights every so far along it (lidar), its two edges, and where the trusses and

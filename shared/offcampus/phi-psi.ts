@@ -1,4 +1,5 @@
 import type { Override, Slab, SlabTone, Stair } from "../buildingSpecs";
+import { PONG } from "../pongTables";
 
 // 2400E Vanderbilt Place. The lawn falls toward -u, exposing the lower
 // court. The long glass wall faces +w and steps back at the entrance.
@@ -158,8 +159,8 @@ function furnishing(u: number, w: number, y: number, width: number, depth: numbe
   box(u - width / 2, u + width / 2, w - depth / 2, w + depth / 2, patio + y, patio + y + height, tone);
 }
 
-// Folding pong table with two ten-cup racks and a white perimeter stripe.
-const tableU = -313.7, tableW = -24.7;
+// Folding pong table with a white perimeter stripe. The cups on it belong to src/systems/beerPong.ts.
+const { u: tableU, w: tableW } = PONG.phiPsi;
 furnishing(tableU, tableW, 0.72, 2.48, 0.91, 0.06, "recWhite");
 furnishing(tableU, tableW, 0.78, 2.42, 0.85, 0.012, "stripAwning");
 furnishing(tableU, tableW, 0.792, 0.028, 0.85, 0.004, "recWhite");
@@ -167,15 +168,6 @@ for (const side of [-1, 1]) {
   const legU = tableU + side * 0.88;
   for (const offset of [-0.34, 0.34]) furnishing(legU, tableW + offset, 0, 0.05, 0.05, 0.72, steel);
   furnishing(legU, tableW, 0.16, 0.045, 0.7, 0.04, steel);
-  for (let row = 0; row < 4; row++) {
-    const u = tableU + side * (1.09 - row * 0.108);
-    for (let i = 0; i < 4 - row; i++) {
-      const w = tableW + (i - (3 - row) / 2) * 0.119;
-      furnishing(u, w, 0.792, 0.09, 0.09, 0.119, "garlandCoral");
-      furnishing(u, w, 0.911, 0.1, 0.1, 0.013, "white");
-      furnishing(u, w, 0.924, 0.079, 0.079, 0.003, "garlandCoralDeep");
-    }
-  }
 }
 
 // Two groups of slatted chairs face each other across low timber tables.

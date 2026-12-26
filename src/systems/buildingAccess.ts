@@ -669,7 +669,7 @@ export class BuildingAccess implements System {
       shutter = { target, lift, seconds, panel, open, progress: Number(open) };
     }
     const arrival = built.spawn(door);
-    const outsideDoors = this.entrances.filter((e) => (e.building === door.building || !!source.shares?.includes(e.building)) && allowsEntrance(INTERIORS[e.building], e));
+    const outsideDoors = this.doorsTo(door.building);
     const seats = parts.flatMap((part) => (part.seats ?? []).map((seat) => ({ ...seat, y: seat.y + y })));
     this.room = { hinged, shutter, seats, meshes, lights, doors, trackGuard, outsideDoors, outsideFor: built.outsideFor, exits: built.exits, elevators: built.elevators ?? [], floorLights, outside: door, returnTo: approach, arrival };
     this.walker.setIndoors(true);
@@ -682,6 +682,27 @@ export class BuildingAccess implements System {
     if (this.room || this.through.busy || !INTERIORS[id]) return;
     const door = this.doorHere(id), { x, y, z } = door;
     this.through.start(() => this.enter(door, { x, y, z }));
+    this.setPrompt("");
+  }
+
+  /** On the way through a door or a fade, until the other side is drawn. */
+  get moving(): boolean { return this.through.busy; }
+
+  /** Through the fade to a building somewhere else on the map: to a spot inside it when it has an interior, else to its doorstep. land sets us down there. */
+  sendTo(to: { building: string; inside: { x: number; z: number; yaw: number } }, land: () => void): void {
+    if (this.room || this.through.busy) return;
+    this.through.start(() => {
+      land();
+      if (INTERIORS[to.building]) try {
+        const step = this.doorHere(to.building);
+        this.enter({ ...step, nx: -step.nx, nz: -step.nz }, step); // we land facing the door, and come back out of it
+        const { inside } = to, room = this.room as Lobby | undefined;
+        if (room) {
+          room.arrival = { ...inside, y: room.arrival.y };
+          this.walker.placeAt(inside.x, room.arrival.y, inside.z, inside.yaw);
+        }
+      } catch (e) { console.error("Could not go inside", e); } // stay on the doorstep: throwing here would leave the screen black
+    });
     this.setPrompt("");
   }
 
@@ -713,10 +734,15 @@ export class BuildingAccess implements System {
     return true;
   }
 
+  /** The loaded outside doors that lead into a building's interior. */
+  private doorsTo(building: string): BuildingEntrance[] {
+    return this.entrances.filter((e) => (e.building === building || !!INTERIORS[building]?.shares?.includes(e.building)) && allowsEntrance(INTERIORS[e.building], e));
+  }
+
   leave(via?: BuildingEntrance): void {
     if (!this.room) return;
     const room = this.room;
-    const matched = via && room.outsideFor?.(via, room.outsideDoors ?? []);
+    const matched = via && room.outsideFor?.(via, room.outsideDoors?.length ? room.outsideDoors : this.doorsTo(room.outside.building)); // sent in from afar, the doors loaded after us
     const out = matched ?? room.outside;
     const step = matched?.walkIn ? E.interaction.walkInStep : E.interaction.arriveStep;
     const { x, y, z } = matched ? { x: matched.x + matched.nx * step, y: matched.y, z: matched.z + matched.nz * step } : room.returnTo;

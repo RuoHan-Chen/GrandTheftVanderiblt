@@ -9,6 +9,7 @@ import { layoutInterior, toPlanPx, toUw, type InteriorPlan, type PlanFrame, type
 import { INTERIOR_PLANS } from "../../shared/interiors";
 import { LANDMARKS } from "../../shared/buildingSpecs";
 import { CAMPUS_FITS_ACADEMIC } from "../../shared/campusFitsAcademic";
+import { CHAFFIN_FITS } from "../../shared/chaffinFit";
 import { CONFIG } from "../../src/core/config";
 import type { MeshData } from "../../src/world/buildingGeometry";
 import { buildPlanInterior, PLAN_DIMS } from "../../src/world/planInterior";
@@ -20,7 +21,7 @@ const OPTIONS: CheckOptions = { radius: S.radius, height: S.height, step: C.step
 
 /** The building's fitted outside doors that lead into this interior, on the plan's grid. */
 function outsideDoors(plan: InteriorPlan): Uw[] | undefined {
-  const massing = CAMPUS_FITS_ACADEMIC[plan.buildingId] ?? (plan.landmark ? LANDMARKS[plan.landmark]?.massing : undefined);
+  const massing = CAMPUS_FITS_ACADEMIC[plan.buildingId] ?? CHAFFIN_FITS[plan.buildingId] ?? (plan.landmark ? LANDMARKS[plan.landmark]?.massing : undefined);
   if (!massing) return undefined;
   const open = [...(massing.doors ?? []), ...(massing.archDoors ?? [])].filter((d) => !plan.entranceNames || ("name" in d && plan.entranceNames.includes(d.name ?? "")));
   return open.map((d) => toGrid(plan.grid, ...gridPoint(massing.grid, d.u, d.w)));

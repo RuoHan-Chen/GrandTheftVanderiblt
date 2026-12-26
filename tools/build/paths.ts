@@ -8,7 +8,7 @@ import { PARK_PATHS, RETIRED_PATHS } from "../../shared/centennialPark";
 import { CORNER_PATHS, CORNER_RETIRED_PATHS } from "../../shared/midtownCorner";
 import { correctPath } from "./pathCorrections";
 
-export type PathKind = "road" | "sidewalk" | "steps" | "lawn" | "plaza" | "water";
+export type PathKind = "road" | "sidewalk" | "steps" | "lawn" | "plaza" | "water" | "rail";
 export interface PathOut { id: string; kind: PathKind; width: number; points: [number, number][]; holes?: [number, number][][]; area?: true; pavers?: true }
 interface OsmWay { type: string; id: number; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[]; members?: { role?: string; geometry?: { lat: number; lon: number }[] }[] }
 

@@ -1,5 +1,6 @@
 import type { Massing, Override } from "../buildingSpecs";
 import { houseDetails } from "./houseDetails";
+import { PONG } from "../pongTables";
 import { pongTable } from "./yardTable";
 
 const { wall, box, beam, slabs, beams, windowCuts, doors } = houseDetails();
@@ -380,7 +381,7 @@ for (const side of [-1, 1]) {
     box(-480.52, w, stage + h - r * 0.3, 0.05, r * 0.6, r * 0.6, "slate");
   }
 }
-pongTable({ box, beam }, -478.7, -53.15, yard);
+pongTable({ box, beam }, PONG.ato);
 
 // Strings of warm bulbs between the rear wall and the fence posts.
 for (const u of [-481.7, -477.5, -473.25, -469.05]) {

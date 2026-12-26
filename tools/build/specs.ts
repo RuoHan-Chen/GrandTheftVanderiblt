@@ -15,6 +15,8 @@ import { COMMONS_CENTER } from "../../shared/commonsCenterFit";
 import { roofFor, varietyFor } from "../../shared/facadeVariety";
 import { broadwayBuildings } from "./broadway";
 import type { BuildingOut } from "./buildings";
+import { roadBuildings } from "./road";
+import { canopyMassing, ROAD_CANOPIES, ROAD_LOOKS, roadMassing } from "../../shared/roadBuildings";
 import { stripBuildings, stripReplaced } from "./strips";
 import { toLatLon, toLocal } from "../../shared/coords";
 import { gameTerrain } from "../gameTerrain";
@@ -63,6 +65,8 @@ export function osmToInputs(els: OsmWay[]): BuildingInput[] {
 export const broadwayInputs = (): BuildingInput[] => broadwayBuildings().map(inputOf);
 /** The storefront streets round campus (tools/build/strips.ts). */
 export const stripInputs = (): BuildingInput[] => stripBuildings().map(inputOf);
+/** The road from campus to Lower Broadway (tools/build/road.ts). */
+export const roadInputs = (): BuildingInput[] => roadBuildings().map(inputOf);
 const inputOf = (b: BuildingOut): BuildingInput => {
   const middle = b.footprint.reduce((s, p) => [s[0]! + p[0] / b.footprint.length, s[1]! + p[1] / b.footprint.length], [0, 0]), at = toLatLon({ x: middle[0]!, z: middle[1]! });
   return { id: b.id, ...(b.name ? { name: b.name } : {}), type: "commercial", area: polyArea(b.footprint.map(([x, z]) => ({ x, z }))), lat: at.lat, lon: at.lon };
@@ -118,7 +122,7 @@ function report(specs: BuildingSpec[], cov: ReturnType<typeof coverage>, fits: F
 
 if (process.argv[1]?.endsWith("specs.ts")) {
   const els = withAdditions(JSON.parse(readFileSync("data/osm/campus.json", "utf8")).elements as OsmWay[]);
-  const inputs = [...osmToInputs(els).filter((b) => !stripReplaced.has(b.id)), ...stripInputs(), ...broadwayInputs()];
+  const inputs = [...osmToInputs(els).filter((b) => !stripReplaced.has(b.id)), ...stripInputs(), ...broadwayInputs(), ...roadInputs()];
   const specs = inputs.map(specFor);
   const fits: FitCounts = { existing: specs.filter((spec) => spec.massing).length, reviewed: 0, automatic: 0, fallback: 0 };
   const lidarFile = "public/world/lidar-massing.json";
@@ -161,6 +165,13 @@ if (process.argv[1]?.endsWith("specs.ts")) {
         ...(v.groundWall && vol.y0 === undefined ? { groundFacade: v.groundWall } : {}),
         ...(v.wall !== "var_house_brick" && v.wall !== "var_mid_red" ? { gableTone: "white" as const } : {}) })) };
   });
+  const roadRings = new Map(roadBuildings().map((b) => [b.id, b.footprint]));
+  for (const spec of specs) { // the street to Lower Broadway keeps its own walls
+    const ring = roadRings.get(spec.id), id = spec.id.slice("road/".length), look = ROAD_LOOKS[id], canopy = ROAD_CANOPIES[id];
+    if (!ring || (!look && !canopy)) continue;
+    delete spec.groundWall; delete spec.roofTone;
+    Object.assign(spec, look ? { wall: look.wall, massing: roadMassing(look, ring) } : { massing: canopyMassing(canopy!, ring) }, { parts: [], roof: "flat" });
+  }
   const terrain = gameTerrain(), heightAt = (x: number, z: number): number => terrain.heightAt(x, z) || 0;
   const footprints = new Map((JSON.parse(readFileSync("public/world/buildings.json", "utf8")) as { id: string; footprint: [number, number][] }[]).map((b) => [b.id, b.footprint]));
   for (const spec of specs) {

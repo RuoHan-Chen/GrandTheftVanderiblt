@@ -53,7 +53,7 @@ export function collarRadius(dir: V, arms: readonly V[], collar: { radius: numbe
   return reach.reduce((sum, t) => sum + t ** S.blend, 0) ** (1 / S.blend);
 }
 
-function addBar(mesh: MeshData, from: V, to: V, radius: number, color: readonly number[], end = radius): void {
+export function addBar(mesh: MeshData, from: V, to: V, radius: number, color: readonly number[], end = radius): void {
   const axis = unit([to[0] - from[0], to[1] - from[1], to[2] - from[2]]);
   const side = unit(cross(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   const up = cross(side, axis);

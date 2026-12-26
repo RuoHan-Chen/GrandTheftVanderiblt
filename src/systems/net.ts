@@ -15,8 +15,10 @@ import type { WeatherKind } from "../world/weatherMath";
 import { clockGap, decodeBots, type BotNews, type BotSwing } from "../net/botWire";
 import { BITE_HIT, decodeRelayed, encodePose, parseServerMsg, PING, PONG, type Disguise, type FsaeRest, type NetDrone, type NetPose, type RideCode, type SnowThrow, type SnowThrown, type TagInvited, type TagOut, type TagRefused } from "../net/protocol";
 import type { KartOut, KartState } from "../net/kart";
+import { matchKey, type MatchGame, type MatchState } from "../net/matches";
 import type { TagGame } from "../net/tag";
 import { leftBehindDone } from "../net/leftBehind";
+import { isIdlePose, nearestDist, poseSendHz, remoteDelayMs } from "../net/sendRate";
 import type { HoopScore } from "../net/hoops";
 import type { Kick, KickScore } from "../net/kickBoard";
 import type { DiscScore } from "../net/discBoard";
@@ -79,6 +81,9 @@ export class Net implements System {
   delayMs: number = N.delayMs;
   private sport: { event: SportEvent; at: number } | null = null; // the last thing we told, for a relay we join halfway
   private passesSport = false; // whether this relay knows what to do with it
+  private matchesSupported = false; // whether this relay coordinates multiplayer sport matches
+  private matchStates = new Map<string, MatchState>();
+  private matchHandlers = new Map<MatchGame, { onState: (s: MatchState) => void; onEvent: (spot: number, id: number, ev: Record<string, unknown>) => void; onFull?: (spot: number) => void }>();
   onSnowThrow: (shot: SnowThrown) => void = () => {};
   /** Shared helicopter h changed. `take` is the rider who now flies, 0 otherwise. Also called with the pad state when we leave the room. */
   onHeli: (h: number, state: HeliState, take: number) => void = () => {};
@@ -112,10 +117,11 @@ export class Net implements System {
   private social = false;
   private sendT = 0;
   private lastFlags = "";
+  private lastPose: NetPose | null = null;
   private seats = new Map<number, number>(); // passenger id to driver id, for everyone in the room
   private boardWait = 0; // seconds until another board request may go out
   private retry: ReturnType<typeof setTimeout> | null = null;
-  heightAt: (x: number, z: number) => number = () => 0;
+  heightAt: (x: number, z: number, y?: number) => number = () => 0; // y: the height of whoever asks, for the level they are on
   /** Where feet go, patios and bridges included: the relay does not know how high the ground is under a fake player. */
   floorAt: (x: number, z: number) => number = () => 0;
   private struck = new Map<number, number>(); // when we last hit whom, ms
@@ -321,6 +327,16 @@ export class Net implements System {
     return true;
   }
 
+  /** Whether this relay supports multiplayer sport matches (pong, spike, volley, frisbee). */
+  get matchesReady(): boolean { return this.online && this.matchesSupported; }
+  matchOf(game: MatchGame, spot: number): MatchState | null { return this.matchStates.get(matchKey(game, spot)) ?? null; }
+  setMatchHandler(game: MatchGame, handler: { onState: (s: MatchState) => void; onEvent: (spot: number, id: number, ev: Record<string, unknown>) => void; onFull?: (spot: number) => void }): void {
+    this.matchHandlers.set(game, handler);
+  }
+  joinMatch(game: MatchGame, spot: number): void { if (this.matchesReady) this.ws!.send(JSON.stringify({ t: "mjoin", game, spot })); }
+  leaveMatch(game: MatchGame, spot: number): void { if (this.matchesReady) this.ws!.send(JSON.stringify({ t: "mleave", game, spot })); }
+  sendMatchEvent(game: MatchGame, spot: number, ev: Record<string, unknown>): void { if (this.matchesReady) this.ws!.send(JSON.stringify({ t: "mevt", game, spot, ev })); }
+
   sendKart(msg: KartOut): void {
     if (this.online) this.ws!.send(JSON.stringify(msg));
   }
@@ -437,7 +453,7 @@ export class Net implements System {
     const ws = (this.ws = new WebSocket(`${this.opts.url}?room=${encodeURIComponent(room)}&key=${this.key}&bots=1${this.opts.production ? "&build=production" : ""}`));
     ws.binaryType = "arraybuffer";
     this.openedAt = this.quiet = this.pingWait = 0;
-    this.pings = this.passesSport = false;
+    this.pings = this.passesSport = this.matchesSupported = false;
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.connection = "online";
@@ -445,6 +461,7 @@ export class Net implements System {
       this.openedAt = performance.now();
       this.sendT = 0;
       this.lastFlags = "";
+      this.lastPose = null;
       this.hi();
       this.onConnected();
       this.changed();
@@ -537,6 +554,14 @@ export class Net implements System {
     if (m.t === "bboard") { this.onHoopBoard(m.board, m.top, m.record === true); return; }
     if (m.t === "unsent") { this.onUnsent(); return; }
     if (m.t === "kart") { this.onKart(m.state); return; }
+    if (m.t === "match") {
+      const { t: _t, ...state } = m, key = matchKey(state.game, state.spot);
+      if (state.host === 0) this.matchStates.delete(key); else this.matchStates.set(key, state);
+      this.matchHandlers.get(state.game)?.onState(state);
+      return;
+    }
+    if (m.t === "mevt") { if (m.id !== this.selfId) this.matchHandlers.get(m.game)?.onEvent(m.spot, m.id, m.ev); return; }
+    if (m.t === "mfull") { this.matchHandlers.get(m.game)?.onFull?.(m.spot); return; }
     if (m.t === "ktop") { this.onKartTop(m.board, m.record === true); return; }
     if (m.t === "tag") { this.onTag(m.game, m.left ?? 0, m.loser); return; }
     if (m.t === "tinvited" || m.t === "trefused") { this.onTagNote(m); return; }
@@ -556,6 +581,7 @@ export class Net implements System {
       this.selfId = m.id;
       this.social = m.social === true;
       this.passesSport = m.sports === true;
+      this.matchesSupported = m.matches === true;
       if (this.sport && this.passesSport) this.ws!.send(JSON.stringify({ t: "sport", ...this.sport.event, ago: performance.now() - this.sport.at }));
       return;
     }
@@ -571,10 +597,11 @@ export class Net implements System {
     for (const l of this.left) if (l.who.name === m.name) l.age = Infinity; // they are back: the real one replaces the NPC they left (it goes on the next update)
     this.silentLeft.delete(m.name);
     this.kit ??= new RemoteKit(this.scene);
-    const rp = new RemotePlayer(this.scene, this.kit, m.id, m.name, m.look, (x, z) => this.heightAt(x, z), m.disguise ?? null, m.mobile === true, m.bot === true);
+    const rp = new RemotePlayer(this.scene, this.kit, m.id, m.name, m.look, (x, z, y) => this.heightAt(x, z, y), m.disguise ?? null, m.mobile === true, m.bot === true);
     rp.hidden = aboardAny(this.helis, m.id) >= 0;
     const d = this.seats.get(m.id);
     if (d) rp.anchor = () => this.rideOf(d); // they were already riding along when we arrived
+    if (!m.bot) { this.lastPose = null; this.lastFlags = ""; } // send an idle pose right away so the newcomer sees us
     this.remotes.set(m.id, rp);
     this.changed();
   }
@@ -637,7 +664,7 @@ export class Net implements System {
       r.dispose();
       return;
     }
-    const ground = this.heightAt(pose.x, pose.z), L = CONFIG.leftBehind;
+    const ground = this.heightAt(pose.x, pose.z, pose.y), L = CONFIG.leftBehind;
     const walks = pose.seatHeight === undefined && Math.abs(pose.y - ground) < 0.6; // not in a chair, not on a roof or bridge
     this.left.push({ who: r, age: 0, walk: walks ? new Wanderer(pose.x, pose.z, pose.yaw, this.walkGraph, L) : null });
   }
@@ -650,6 +677,12 @@ export class Net implements System {
     this.swings = [];
     this.onTag(null, 0, undefined);
     this.onKart(null);
+    for (const prev of this.matchStates.values()) {
+      const empty: MatchState = { ...prev, seats: prev.seats.map(() => null), host: 0 };
+      this.matchHandlers.get(prev.game)?.onState(empty);
+    }
+    this.matchStates.clear();
+    this.matchesSupported = false;
     this.selfId = 0;
     this.fsaeRest = undefined;
     this.fsaeHooks?.follow(null, 0);
@@ -668,11 +701,18 @@ export class Net implements System {
     const now = performance.now();
     this.boardWait = Math.max(0, this.boardWait - dt);
     this.watch(dt);
-    const sendHz = Math.max(N.minSendHz, N.sendHz - Math.floor(this.people.length / N.playersPerRateStep));
+    const p = this.walker.pose;
+    const realCount = this.people.length;
+    const closeDelayMs = this.delayMs = remoteDelayMs(0, realCount, N);
+    const otherPositions: { x: number; y: number; z: number }[] = [];
+    for (const r of this.remotes.values()) {
+      const distM = r.shown ? Math.hypot(r.shown.x - p.x, r.shown.y - p.y, r.shown.z - p.z) : Infinity;
+      if (!r.bot && r.shown) otherPositions.push(r.shown);
+      r.update(dt, now, remoteDelayMs(distM, realCount, N), this.tourSeat);
+    }
+    const sendHz = poseSendHz(nearestDist(p, otherPositions), realCount, N);
     const sendInterval = 1 / sendHz;
-    const delayMs = this.delayMs = N.delayMs + (sendInterval - 1 / N.sendHz) * 1000;
-    for (const r of this.remotes.values()) r.update(dt, now, delayMs, this.tourSeat);
-    this.takeSwings(now - delayMs);
+    this.takeSwings(now - closeDelayMs);
     const me = this.walker.body.position;
     this.left = this.left.filter((l) => {
       l.age += dt;
@@ -681,15 +721,17 @@ export class Net implements System {
         w.step(dt);
         l.who.push({ x: w.x, y: this.floorAt(w.x, w.z), z: w.z, yaw: w.yaw, speed: w.speed, vy: 0, grounded: true, slide: false, glide: false, squirrel: false, ride: 0, down: false, punch: false }, now);
       }
-      l.who.update(dt, now, delayMs);
-      const at = l.who.shown, gone = leftBehindDone(l.age, at ? Math.hypot(at.x - me.x, at.z - me.z) : Infinity);
+      const at = l.who.shown;
+      const distM = at ? Math.hypot(at.x - me.x, at.y - me.y, at.z - me.z) : Infinity;
+      l.who.update(dt, now, remoteDelayMs(distM, realCount, N));
+      const gone = leftBehindDone(l.age, at ? Math.hypot(at.x - me.x, at.z - me.z) : Infinity);
       if (gone) l.who.dispose();
       return !gone;
     });
     this.shareFsae(dt);
     if (!this.online) return;
     this.sendT += dt;
-    const p = this.walker.pose, s = this.walker.netState, pose: NetPose = { x: p.x, y: p.y, z: p.z, ...s };
+    const s = this.walker.netState, pose: NetPose = { x: p.x, y: p.y, z: p.z, ...s };
     if (this.social && this.walker.sitting?.tour) pose.tourSeat = this.walker.sitting.tour.id;
     if (s.ride === 3 && s.kart === undefined && this.fsaeHooks?.mine()) pose.fsae = true;
     const drone = this.droneSource();
@@ -705,10 +747,12 @@ export class Net implements System {
       pose.mountedStrike = undefined;
     }
     const flags = `${+s.down}${+s.punch}${s.ride}:${pose.seatHeight ?? 0}:${pose.tourSeat ?? -1}:${pose.emote ?? ""}:${pose.mountedStrike ?? ""}:${s.web?.mode ?? 0}${s.web?.hand ?? 0}${s.web?.zip ?? ""}:${s.roll ?? ""}:${drone ? 1 : 0}:${s.kart ?? ""}`; // a swing or a fall is shorter than a send interval, so a change goes out at once
-    const every = s.kart !== undefined ? 1 / CONFIG.kart.sendHz : sendInterval; // wheel to wheel, five a second is too coarse
+    const idle = s.kart === undefined && isIdlePose(this.lastPose, pose, N);
+    const every = s.kart !== undefined ? 1 / CONFIG.kart.sendHz : idle ? N.idleHeartbeatSec : sendInterval; // wheel to wheel, five a second is too coarse
     if (this.sendT < every && flags === this.lastFlags) return;
     this.lastFlags = flags;
-    this.sendT = this.sendT >= every ? this.sendT - every : 0;
+    this.lastPose = pose.drone ? { ...pose, drone: { ...pose.drone } } : { ...pose };
+    this.sendT = !idle && this.sendT >= every && this.sendT < every * 2 ? this.sendT - every : 0;
     this.ws!.send(encodePose(pose));
   }
 

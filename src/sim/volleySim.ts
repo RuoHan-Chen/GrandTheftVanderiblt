@@ -11,6 +11,12 @@ export type Touch = "bump" | "set" | "spike" | "serve";
 export type Phase = "serve" | "rally" | "dead";
 /** Which way the player is looking: a direction on the court, and how far down (radians). */
 export interface Aim { du: number; dv: number; down: number }
+export interface VolleySnap {
+  b: [number, number, number, number, number, number];
+  ph: Phase; sc: [number, number]; srv: Side; turn: [number, number]; tc: number; ts: Side; last: number; want: number; rally: number;
+  plan: { who: number; u: number; v: number; yaw: number; ball: { u: number; v: number; h: number }; at: number; touch: 1 | 2 | 3; kind: Touch; to: number } | null;
+  pos: [number, number, number, number, number][]; // [u, v, jump, yaw, speed]
+}
 export interface VolleyPlayer {
   readonly side: Side; readonly slot: number;
   u: number; v: number; jump: number; vj: number; // jump: feet above the grass
@@ -101,7 +107,12 @@ export class VolleySim {
   private plan: Plan | null = null;
   private readyAt = 0; // people take a moment to read a hit
   private swing: { left: number; drawn: number; aim: Aim; over: boolean } | null = null;
+  private swings = new Map<number, { left: number; drawn: number; aim: Aim; over: boolean }>();
   private toss: { left: number; power: number; aim: Aim } | null = null; // the ball is up for a serve
+  /** True when ball/score/AI transitions are driven by snapshots from the match host. */
+  remoteDriven = false;
+  /** Local seat index when playing in a multiplayer match (-1 uses first human). */
+  localSeat = -1;
   private back: { u: number; v: number; h: number } | null = null; // where the ball is thrown back to the server from
   private over: Side | null = null; // who won, until the next match starts
   private events: VolleyEvent[] = [];
@@ -115,7 +126,7 @@ export class VolleySim {
   drain(): VolleyEvent[] { const e = this.events; this.events = []; return e; }
 
   get server(): number { return this.serving * 3 + this.turn[this.serving]; }
-  get human(): number { return this.players.findIndex((p) => p.human); }
+  get human(): number { return this.localSeat >= 0 ? this.localSeat : this.players.findIndex((p) => p.human); }
   /** The human serves next and holds the ball. */
   get humanServes(): boolean { return this.phase === "serve" && !!this.players[this.server]?.human; }
   /** The ball is the human's to play. */
@@ -150,16 +161,21 @@ export class VolleySim {
     return { u, v, in: inCourt(u, v), t };
   }
 
-  /** A person takes the place of the closest player on the side they are standing on. The match starts over, with their serve. */
-  join(u: number, v: number): number {
-    const side: Side = v > 0 ? 1 : 0;
-    let best = side * 3, d = Infinity;
-    for (let i = side * 3; i < side * 3 + 3; i++) { const p = this.players[i]!, q = Math.hypot(p.u - u, p.v - v); if (q < d) { d = q; best = i; } }
+  /** A person takes the place of the closest player on the side they are standing on (or an explicit seat). The match starts over, with their serve. */
+  join(u: number, v: number, seat?: number): number {
+    let best = seat ?? -1;
+    if (best < 0) {
+      const side: Side = v > 0 ? 1 : 0;
+      best = side * 3;
+      let d = Infinity;
+      for (let i = side * 3; i < side * 3 + 3; i++) { const p = this.players[i]!, q = Math.hypot(p.u - u, p.v - v); if (q < d) { d = q; best = i; } }
+    }
     const p = this.players[best]!;
     p.human = true; p.u = u; p.v = v; p.jump = 0;
+    this.localSeat = seat ?? -1;
     this.score[0] = this.score[1] = 0;
-    this.serving = side;
-    this.turn[side] = p.slot;
+    this.serving = p.side;
+    this.turn[p.side] = p.slot;
     this.over = null;
     this.startServe();
     return best;
@@ -168,6 +184,45 @@ export class VolleySim {
   leave(): void {
     for (const p of this.players) p.human = p.falling = false;
     this.swing = null;
+    this.swings.clear();
+    this.localSeat = -1;
+    this.remoteDriven = false;
+  }
+
+  setSeatHuman(i: number, human: boolean): void {
+    const p = this.players[i];
+    if (p) { p.human = human; if (!human) { p.falling = false; this.swings.delete(i); } }
+  }
+
+  setPlayerPose(i: number, u: number, v: number, jump: number, yaw?: number): void {
+    const p = this.players[i];
+    if (p) { p.falling = jump < p.jump; p.u = u; p.v = v; p.jump = Math.max(0, jump); p.yaw = yaw ?? p.yaw; }
+  }
+
+  remoteServe(i: number, power: number, aim: Aim): void { if (this.phase === "serve" && this.server === i) this.throwUp(power, aim); }
+  remoteHit(i: number, aim: Aim, over = false): void { if (this.phase === "rally") this.swings.set(i, { left: V.swingSec, drawn: this.swings.get(i)?.drawn ?? 0, aim, over }); }
+
+  snapshot(): VolleySnap {
+    const b = this.ball;
+    return {
+      b: [b.u, b.v, b.h, b.vu, b.vv, b.vh],
+      ph: this.phase, sc: [this.score[0], this.score[1]], srv: this.serving, turn: [this.turn[0], this.turn[1]], tc: this.touches, ts: this.touchSide, last: this.last, want: this.want, rally: this.rally,
+      plan: this.plan ? { ...this.plan, ball: { ...this.plan.ball }, at: this.plan.at - this.time } : null,
+      pos: this.players.map((p) => [p.u, p.v, p.jump, p.yaw, p.speed]),
+    };
+  }
+
+  applySnapshot(s: VolleySnap): void {
+    const [u, v, h, vu, vv, vh] = s.b;
+    Object.assign(this.ball, { u, v, h, vu, vv, vh });
+    this.phase = s.ph; this.score[0] = s.sc[0]; this.score[1] = s.sc[1];
+    this.serving = s.srv; this.turn[0] = s.turn[0]; this.turn[1] = s.turn[1];
+    this.touches = s.tc; this.touchSide = s.ts; this.last = s.last; this.want = s.want; this.rally = s.rally;
+    this.plan = s.plan ? { ...s.plan, ball: { ...s.plan.ball }, at: this.time + s.plan.at } : null;
+    s.pos.forEach(([pu, pv, pj, py, ps], i) => {
+      const p = this.players[i];
+      if (p && !p.human) Object.assign(p, { u: pu, v: pv, jump: pj, yaw: py, speed: ps });
+    });
   }
 
   /** Where the human really is. */
@@ -189,11 +244,20 @@ export class VolleySim {
   private tick(dt: number): void {
     this.time += dt; this.t += dt;
     for (const p of this.players) p.touchT += dt;
+    if (this.remoteDriven) {
+      if (this.phase === "rally") {
+        const b = this.ball;
+        b.u += b.vu * dt; b.v += b.vv * dt; b.h += b.vh * dt; b.vh -= V.gravity * dt;
+        if (b.h < V.ballR) { b.h = V.ballR; b.vh = 0; }
+      } else if (this.phase === "serve") this.carry();
+      return;
+    }
     if (this.swing) { this.swing.drawn += dt; if ((this.swing.left -= dt) <= 0) this.swing = null; }
+    for (const [ri, sw] of this.swings) { sw.drawn += dt; if ((sw.left -= dt) <= 0) this.swings.delete(ri); }
     if (this.phase === "serve") this.tickServe(dt);
     else {
       this.fly(dt);
-      if (this.phase === "rally") { this.tryHuman(); this.tryPlan(); }
+      if (this.phase === "rally") { this.tryHuman(); this.tryRemoteHumans(); this.tryPlan(); }
       else if (this.t >= (this.over === null ? V.deadSec : V.winSec)) {
         if (this.over !== null) { this.score[0] = this.score[1] = 0; this.over = null; }
         this.startServe();
@@ -336,7 +400,7 @@ export class VolleySim {
     return !!p && this.mayTouch(p) && this.near(p, 0);
   }
 
-  private mayTouch(p: VolleyPlayer): boolean { return this.phase === "rally" && this.human !== this.last && this.countFor(p.side) < 3 && this.ball.v * sideSign(p.side) >= -0.35; }
+  private mayTouch(p: VolleyPlayer, idx = this.human): boolean { return this.phase === "rally" && idx !== this.last && this.countFor(p.side) < 3 && this.ball.v * sideSign(p.side) >= -0.35; }
   /** The ball is where the human could get it, t seconds from now if they stay where they are. */
   private near(p: VolleyPlayer, t: number): boolean {
     const b = this.ball, h = b.h + b.vh * t - 0.5 * V.gravity * t * t;
@@ -347,15 +411,26 @@ export class VolleySim {
   /** The height over their feet the human lets the ball come down to: the arms for a first touch, the hands for the rest. */
   private meetAt(p: VolleyPlayer): number { return p.jump > V.spikeJump ? V.reach.spike - TOP : this.countFor(p.side) === 0 ? V.reach.bump : V.reach.set; }
 
-  private tryHuman(): void {
-    const s = this.swing, i = this.human, p = this.players[i], b = this.ball;
-    if (!s || !p || !this.inReach) return;
+  private trySwing(i: number, s: { left: number; drawn: number; aim: Aim; over: boolean }): boolean {
+    const p = this.players[i], b = this.ball;
+    if (!p || !this.mayTouch(p, i) || !this.near(p, 0)) return false;
     const n = this.countFor(p.side) + 1, up = b.h - p.jump, kind = this.kindAt(p, up), hop = p.jump > V.spikeJump, drawn = s.drawn >= V.drawSec;
     const lastChance = s.left <= 2 / 60 || !this.near(p, 2 / 60) || (hop && p.falling && p.jump < V.spikeJump + 0.15); // now or never
-    if (!lastChance && !(drawn && up <= this.meetAt(p))) return;
-    if (kind === "spike") return this.attack(i, aimSpot(b, s.aim, p.side), true);
-    if (n === 3 || s.over) { const at = aimSpot(b, s.aim, p.side); return this.send(i, at.u, at.v, V.ballR, V.apex.over, kind, -1); }
+    if (!lastChance && !(drawn && up <= this.meetAt(p))) return false;
+    if (kind === "spike") { this.attack(i, aimSpot(b, s.aim, p.side), true); return true; }
+    if (n === 3 || s.over) { const at = aimSpot(b, s.aim, p.side); this.send(i, at.u, at.v, V.ballR, V.apex.over, kind, -1); return true; }
     n === 1 ? this.pass(i, kind) : this.setUp(i, this.setTo(i), kind);
+    return true;
+  }
+
+  private tryHuman(): void {
+    if (this.swing) this.trySwing(this.human, this.swing);
+  }
+
+  private tryRemoteHumans(): void {
+    for (const [i, sw] of this.swings) {
+      if (this.players[i]?.human && this.trySwing(i, sw)) this.swings.delete(i);
+    }
   }
 
   private tryPlan(): void {

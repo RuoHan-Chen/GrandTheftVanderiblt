@@ -17,6 +17,8 @@ export function updateChunkCollisions(scene: Scene, cx: number, cz: number, radi
 /** One kind of per-chunk content (terrain meshes, buildings, paths). Load builds it, unload frees it. */
 export interface ChunkLayer {
   readonly name: string;
+  /** Has content past the real ground too, where the other layers know no heights. */
+  readonly anywhere?: true;
   /** Begin async work while earlier layers build. loadSteps must also work without preparation. */
   prepare?(cx: number, cz: number): Promise<void> | void;
   load(cx: number, cz: number): void;
@@ -52,7 +54,10 @@ export class ChunkManager implements System {
     private available: ReadonlySet<string> | null,
     private layers: readonly ChunkLayer[],
     private loading: () => boolean = () => false, // the loading screen is up: no frame rate to protect, so spend far more of each frame
+    private real: ReadonlySet<string> | null = available, // chunks with real ground
   ) {}
+
+  private layersAt(cx: number, cz: number): readonly ChunkLayer[] { return !this.real || this.real.has(chunkKey(cx, cz)) ? this.layers : this.layers.filter((l) => l.anywhere); }
 
   get loadedCount(): number { return this.loaded.size; }
 
@@ -118,7 +123,7 @@ export class ChunkManager implements System {
     if (started) return started;
     const pending = new Set<ChunkLayer>();
     this.preparing.set(key, pending);
-    for (const l of this.layers) {
+    for (const l of this.layersAt(cx, cz)) {
       if (!l.prepare) continue;
       const work = l.prepare(cx, cz);
       if (work) {
@@ -133,7 +138,7 @@ export class ChunkManager implements System {
   private *loadSteps(cx: number, cz: number): Generator<void | "wait"> {
     const pending = this.prepare(cx, cz);
     this.preparing.delete(chunkKey(cx, cz)); // this job holds it from here
-    for (const l of this.layers) {
+    for (const l of this.layersAt(cx, cz)) {
       while (pending.has(l)) yield "wait";
       const m = this.layerMs[l.name] ??= { total: 0, max: 0, n: 0, maxStepMs: 0, worstChunk: "" };
       let layerTotal = 0;
@@ -160,7 +165,7 @@ export class ChunkManager implements System {
     this.loaded.delete(chunkKey(cx, cz));
     this.revision++;
     if (this.job?.key === chunkKey(cx, cz)) { this.job.steps.return(undefined); this.job = null; } // abandon a half-built chunk
-    for (const l of this.layers) {
+    for (const l of this.layersAt(cx, cz)) {
       try { l.unload(cx, cz); } catch (e) { console.warn(`${l.name} chunk ${cx},${cz} failed to unload`, e); }
     }
     this.maxOpMs = Math.max(this.maxOpMs, performance.now() - t);

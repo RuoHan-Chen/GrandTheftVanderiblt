@@ -24,12 +24,14 @@ All three names are invented. Signs say they are empty, and nobody walks in the 
 
 - `shared/broadway/testLot.ts`: where the lot is and every piece of the buildings.
 - `src/props/supportGraph.ts`: what still holds. Weight goes down through what a piece rests on, or sideways through what it is bonded to. Each meter it
-  has to travel sideways is strain; when a piece's strain grows past what its material takes, it lets go. So a wall bridges a small hole, and a post
-  takes down what stood on it, up to the roof, but not the far side of the building.
+  has to travel sideways is strain; when a piece's strain grows past what its material takes, it lets go. The weight itself counts too: a post that
+  has to take over from its neighbors is crushed when it gets too much, which hands the weight on again, so a building that loses enough of its foot
+  comes down floor by floor. A part that leans out past the feet it has left tips over in one piece. One hit takes a bite of 10 to 50 percent; two or
+  three at the foot of the tower bring it all down.
 - `src/props/rubble.ts`: loose boxes under gravity: tumbling, bouncing, friction, piling up, going to sleep. A hard enough landing breaks a standing
   piece loose.
-- `src/props/breakSite.ts`: puts the two together. A blast frees what is in reach, breaks the nearest pieces in four, and pushes with a force that
-  falls off with distance and is shared by weight. Pieces that lost their support sag, shed dust and drop, the lowest first.
+- `src/props/breakSite.ts`: puts the two together. A blast frees what is in reach, breaks the nearest pieces in four, burns up rubble at its middle, and pushes
+  with a force that falls off with distance and is shared by weight. What stands just out of reach is cracked and carries less from then on. Pieces that lost their support sag, shed dust and drop, the lowest first.
 - `src/systems/testLot.ts`: drawing (one mesh with thin instances per material and size), dust, sound, the mesh you walk into, putting it back.
 
 All numbers are under `testLot` in `src/core/config.ts`. No physics library was added: the pieces are boxes, and boxes that meet at their corners are

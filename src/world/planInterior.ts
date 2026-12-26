@@ -9,6 +9,7 @@ import { appendMesh, emptyMesh, tri, vert, type MeshData } from "./buildingGeome
 import type { BuildingEntrance } from "./buildingEntrances";
 import { gridSeat, tableSeat, type FurnitureSeat } from "../props/furnitureSeats";
 import { addElevator } from "./elevatorPart";
+import { addBar } from "./buildingSculpture";
 import { addBeam, addPrism, addPolygon, uwBox, type GridPoint3, type InteriorBuild, type InteriorElevator, type InteriorStorey } from "./interiorParts";
 
 const P = CONFIG.planInterior;
@@ -137,7 +138,11 @@ export function buildPlanInterior(plan: InteriorPlan): PlanInteriorBuild {
     }
     for (const b of spec.beams ?? []) {
       const end = ([x, y, h]: PlanPoint3): GridPoint3 => [...toUw(floor.frame, [x, y]), floor.y + h];
-      addBeam(b.glass ? tintedWindows : m.detail, grid, end(b.from), end(b.to), b.size[0], b.size[1], b.color);
+      addBeam(b.glow ? m.glow : b.glass ? tintedWindows : m.detail, grid, end(b.from), end(b.to), b.size[0], b.size[1], b.color);
+    }
+    for (const t of spec.tubes ?? []) {
+      const end = ([x, y, h]: PlanPoint3): [number, number, number] => { const at = world(toUw(floor.frame, [x, y])); return [at.x, floor.y + h, at.z]; };
+      addBar(t.glow ? m.glow : m.detail, end(t.from), end(t.to), t.radius, t.color, t.endRadius);
     }
     const holes = layout.stairs.filter((s) => s.to === n).map((s) => s.well);
     for (const slab of floor.slabs) {

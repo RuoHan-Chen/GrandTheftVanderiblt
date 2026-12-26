@@ -172,7 +172,7 @@ export class Rides implements System {
   /** Hotbar, step 1 for a car: put one on the closest road lane within range, parked and empty. Null when there is no road that close. */
   stageCar(range: number): Staged | null {
     if (this.stagedRide || this.stagedCar || this.driving) return null;
-    const p = this.walker.pose, car = this.traffic?.summon(p.x, p.z, range), root = car && this.traffic?.rootOf(car);
+    const p = this.walker.pose, car = this.traffic?.summon(p.x, p.z, range, p.y), root = car && this.traffic?.rootOf(car);
     if (!car || !root) return null;
     this.stagedCar = car;
     return { root, x: car.x, y: car.y, z: car.z, yaw: car.yaw };
@@ -213,7 +213,7 @@ export class Rides implements System {
   }
 
   /** Is there a road within range of the player to put a car on? */
-  roadNear(range: number): boolean { const p = this.walker.pose; return this.traffic?.roadNear(p.x, p.z, range) ?? false; }
+  roadNear(range: number): boolean { const p = this.walker.pose; return this.traffic?.roadNear(p.x, p.z, range, p.y) ?? false; }
 
   /** Hotbar: get off whatever you are riding or driving, and say what was left behind. Null while airborne (E does not allow it either) or when on foot. */
   release(): Left | null {

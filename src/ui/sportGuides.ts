@@ -4,7 +4,7 @@ import type { GuideFigure, GuideStep } from "./howToPlayData";
 
 // Pure data for the first-time "How to Play" popup shown when starting each campus sport.
 
-export type SportGuideId = "kick" | "basketball" | "volley" | "disc" | "spikeball" | "frisbee" | "dash" | "kart";
+export type SportGuideId = "kick" | "basketball" | "volley" | "disc" | "spikeball" | "frisbee" | "dash" | "kart" | "beerPong";
 
 export const SPORT_GUIDE_IDS: readonly SportGuideId[] = [
   "kick",
@@ -15,6 +15,7 @@ export const SPORT_GUIDE_IDS: readonly SportGuideId[] = [
   "frisbee",
   "dash",
   "kart",
+  "beerPong",
 ];
 
 const SPORT_GUIDE_SET = new Set<string>(SPORT_GUIDE_IDS);
@@ -28,6 +29,7 @@ const HEADINGS: Readonly<Record<SportGuideId, string>> = {
   frisbee: "HOW TO PLAY: FRISBEE CATCH",
   dash: "HOW TO PLAY: TRACK DASH",
   kart: "HOW TO PLAY: GO-KARTS",
+  beerPong: "HOW TO PLAY: BEER PONG",
 };
 
 const COLORS: Readonly<Record<SportGuideId, string>> = {
@@ -39,6 +41,7 @@ const COLORS: Readonly<Record<SportGuideId, string>> = {
   frisbee: CONFIG.ui.sportColors.frisbee,
   dash: CONFIG.ui.sportColors.dash,
   kart: CONFIG.kartRace.color,
+  beerPong: CONFIG.ui.sportColors.beerPong,
 };
 
 const photo = (base: string, n: 1 | 2, caption: string): readonly GuideFigure[] => [
@@ -244,6 +247,35 @@ export function sportGuideSteps(id: SportGuideId, touch = false): readonly Guide
                 "Avoid the rim, double hits, and two bad serves. Press [L] or walk away to exit.",
               ],
           figures: photo("spikeball", 2, "Popping the ball up for your partner"),
+        },
+      ];
+
+    case "beerPong":
+      return [
+        {
+          id: "beerPong-play",
+          title: "Aim, hold, let go in the green",
+          color,
+          body: touch
+            ? [
+                "Drag to put the {ring} over a cup, hold [THROW] to build power, and let go in the {green zone}.",
+                "The meter fills and empties again, so wait for it. Tap [CANCEL] to lower your arm.",
+              ]
+            : [
+                "Look at a cup to put the {ring} over it, hold [Click] to build power, and let go in the {green zone}.",
+                "The meter fills and empties again, so wait for it. Right-click lowers your arm.",
+              ],
+          figures: photo("beerpong", 1, "Lining up a throw at the last rack"),
+        },
+        {
+          id: "beerPong-score",
+          title: "Clear all ten cups",
+          color,
+          body: [
+            "Two throws a turn, and both in gives them back. When they hit one of yours you drink it, and aiming gets harder.",
+            touch ? "Win and tradition takes you to {Cook Out}. Tap [LEAVE] to walk away." : "Win and tradition takes you to {Cook Out}. Press [L] to walk away.",
+          ],
+          figures: photo("beerpong", 2, "Drinking one that they made"),
         },
       ];
 

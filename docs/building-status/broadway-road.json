@@ -1,0 +1,381 @@
+{
+  "date": "2026-12-25",
+  "places": [
+    {
+      "name": "Union Station baggage building",
+      "buildings": [
+        "road/way/130905888"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Estes Kefauver Federal Courthouse Annex",
+      "buildings": [
+        "road/way/130905892"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Frist Art Museum",
+      "buildings": [
+        "road/way/130905893"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "U.S. Courthouse",
+      "buildings": [
+        "road/way/130905894"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Union Station Hotel, Autograph Collection",
+      "buildings": [
+        "road/way/130905896"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Broadway galleries",
+      "buildings": [
+        "road/way/130905901"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "First Lutheran Nashville",
+      "buildings": [
+        "road/way/155624271"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Holiday Inn Express Nashville Downtown",
+      "buildings": [
+        "road/way/188390372"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Christ Church Cathedral",
+      "buildings": [
+        "road/way/465437389"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Cathedral parish hall",
+      "buildings": [
+        "road/way/465437407"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "McDonald's",
+      "buildings": [
+        "road/way/538520145"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Parking garage",
+      "buildings": [
+        "road/way/574106117",
+        "road/way/575904274",
+        "road/way/575904275",
+        "road/way/683936766"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Hilton Garden Inn Nashville Vanderbilt",
+      "buildings": [
+        "road/way/574106118"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "FirstBank",
+      "buildings": [
+        "road/way/574106120"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "SkyHouse Nashville",
+      "buildings": [
+        "road/way/574108058"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Wells Fargo",
+      "buildings": [
+        "road/way/574113420"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "1801 West End",
+      "buildings": [
+        "road/way/575904273"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Car wash",
+      "buildings": [
+        "road/way/575904276"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Placemakr Music Row",
+      "buildings": [
+        "road/way/592153793"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Hutton Hotel",
+      "buildings": [
+        "road/way/592153796"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Aloft Nashville West End",
+      "buildings": [
+        "road/way/592153805"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Shabu Shabu",
+      "buildings": [
+        "road/way/671417604"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Whole Foods Market",
+      "buildings": [
+        "road/way/733672614"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "1200 Broadway",
+      "buildings": [
+        "road/way/772536068"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Grand Hyatt Hotel",
+      "buildings": [
+        "road/way/810499685"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "ONE22ONE",
+      "buildings": [
+        "road/way/827621877"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Parking deck",
+      "buildings": [
+        "road/way/830604519"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Tiger Mart",
+      "buildings": [
+        "road/way/830604520"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Broadwest",
+      "buildings": [
+        "road/way/1001085907"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Residences at Broadwest",
+      "buildings": [
+        "road/way/1001085910"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "U.S. Bank",
+      "buildings": [
+        "road/relation/10973066"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    },
+    {
+      "name": "Road to Lower Broadway, unnamed buildings",
+      "buildings": [
+        "road/way/465437387",
+        "road/way/465437390",
+        "road/way/465437409",
+        "road/way/465437410",
+        "road/way/465437428",
+        "road/way/538519113",
+        "road/way/538519974",
+        "road/way/538520413",
+        "road/way/538539309",
+        "road/way/538539310",
+        "road/way/538539476",
+        "road/way/538539477",
+        "road/way/538539478",
+        "road/way/538539479",
+        "road/way/538539533",
+        "road/way/538539598",
+        "road/way/538547883",
+        "road/way/538547887",
+        "road/way/538548375",
+        "road/way/538548707",
+        "road/way/538548709",
+        "road/way/538548832",
+        "road/way/538548883",
+        "road/way/592153815",
+        "road/way/619911406",
+        "road/way/651209260",
+        "road/way/671417603",
+        "road/way/683962483",
+        "road/way/683968799",
+        "road/way/733672967",
+        "road/way/766383803",
+        "road/way/778520470",
+        "road/way/818059674",
+        "road/way/820354047",
+        "road/way/820354051",
+        "road/way/820354055",
+        "road/way/830604509",
+        "road/way/830604510",
+        "road/way/830604512",
+        "road/way/830604514",
+        "road/way/830604516",
+        "road/way/830604517",
+        "road/way/830604521",
+        "road/way/1115328360",
+        "road/way/1115328362",
+        "road/way/1133279364",
+        "road/way/1133279365",
+        "road/way/1153297094",
+        "road/way/1320747314",
+        "road/way/1507813030",
+        "road/way/1507813038",
+        "road/way/1507813039",
+        "road/way/1507813040",
+        "road/way/1507813041"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 25: road to Lower Broadway"
+      ]
+    }
+  ]
+}

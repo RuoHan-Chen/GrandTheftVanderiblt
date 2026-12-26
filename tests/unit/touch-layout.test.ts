@@ -31,6 +31,9 @@ describe("touchLayout", () => {
     expect(touchLayout({ ...base, disc: true })).toMatchObject({ use: null, act: { label: "THROW", code: "Mouse0" }, slide: { label: "CANCEL", code: "Mouse2" } });
   });
 
+  it("beer pong: throw, cancel and leave", () => {
+    expect(labels({ pong: true })).toEqual({ use: "LEAVE", act: "THROW", slide: "CANCEL", down: null, jump: null });
+  });
   it("spikeball: hit, smash, jump and leave", () => {
     expect(labels({ spike: true })).toEqual({ use: "LEAVE", act: "HIT", slide: "SMASH", down: null, jump: "JUMP" });
   });

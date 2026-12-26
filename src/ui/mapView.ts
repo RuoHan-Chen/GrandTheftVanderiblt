@@ -19,7 +19,7 @@ import { MapContext } from "./mapContext";
 import { strokeRoute } from "./routeDraw";
 import { shuttleMarks, wagonMarks, type ShuttleMark } from "./shuttleMarks";
 import { SPORT_MARKS } from "./sportMarks";
-import { boundsOfChunks, centroid, minimapOffset, nearestNamed, playerColor, snapPlace, rrectEdge, stepZoom, worldToMap, type Bounds, type Named, type OtherPlayer, type SnapPlace } from "./mapMath";
+import { boundsOfChunks, centroid, chunkAvailable, minimapOffset, nearestNamed, playerColor, snapPlace, rrectEdge, stepZoom, worldToMap, type Bounds, type Named, type OtherPlayer, type SnapPlace } from "./mapMath";
 
 type Pt = readonly [number, number];
 const U = CONFIG.ui;
@@ -40,10 +40,9 @@ const WELL_KNOWN = new Map<string, string>([
   ["First Bank Stadium", "First Bank Stadium"],
 ]);
 
-/** Colors of the vector map. The HUD minimap uses WARM; the full map uses NIGHT, a dark GTA style where the game shows through around the land. */
+/** Colors of the full map and the HUD minimap: a dark GTA style. */
 export interface MapTheme { land: string; lawn: string; plaza: string; sidewalk: string; roadEdge: string; road: string; building: string; buildingEdge: string; interior: string; interiorEdge: string; text: string; halo: string }
-export const WARM: MapTheme = { land: "#d2ba82", lawn: "#9db463", plaza: "#e9dbb2", sidewalk: "#f1e7c8", roadEdge: "#a39f94", road: "#ece6d4", building: "#f2e5bf", buildingEdge: "#b09c66", interior: "#68cebf", interiorEdge: "#145e5a", text: "#3b3a36", halo: "rgba(255,248,225,0.9)" };
-export const NIGHT: MapTheme = { land: "#23262b", lawn: "#2d3b2c", plaza: "#2c2f35", sidewalk: "#33373d", roadEdge: "#55595f", road: "#a4a7ad", building: "#4a4e56", buildingEdge: "#80858e", interior: "#176763", interiorEdge: "#70eddb", text: "#f2f2ee", halo: "rgba(14,16,20,0.9)" };
+export const NIGHT: MapTheme = { land: "#23262b", lawn: "#2d3b2c", plaza: "#2c2f35", sidewalk: "#33373d", roadEdge: "#55595f", road: "#a4a7ad", building: "#4a4e56", buildingEdge: "#80858e", interior: "rgba(255,255,255,0.6)", interiorEdge: "#ffffff", text: "#f2f2ee", halo: "rgba(14,16,20,0.9)" };
 
 // Playing fields OSM maps as pitches (paved plaza in paths.json) that are really grass or turf: drawn green.
 const GREEN_PITCHES = new Set([
@@ -75,8 +74,7 @@ export class MapData {
   context: MapContext | null = null;
   private contextLoad: Promise<MapContext | null> | null = null;
   loadContext(): Promise<MapContext | null> {
-    if (downtown(this.bounds.minX + 1)) return Promise.resolve(null); // that picture is of the land round campus, and its edge would cut Lower Broadway away
-    return (this.contextLoad ??= MapContext.load().then((c) => (this.context = c)));
+    return (this.contextLoad ??= (contextFile ??= MapContext.load()).then((c) => (this.context = c)));
   }
   /** Every named building, for the labels on the full map. */
   get labels(): readonly Named[] { return this.names; }
@@ -91,6 +89,23 @@ export class MapData {
       marks.push({ id: `shuttle:bus:${x},${z}`, name: "Broadway shuttle", x, z });
     }
     this.busStops = marks;
+  }
+  /** Set when the player can walk past the detailed ground: the chunks that are detailed, so the maps know where to draw the city instead. */
+  detailed: ReadonlySet<string> | null = null;
+  /** The other districts, which the full map draws too when the city joins them. */
+  others: readonly DistrictMap[] = [];
+  /** Lower Broadway is detailed along the street only: its map lies over the city's with no land of its own. */
+  get overCity(): boolean { return !!this.detailed && downtown(this.bounds.minX + 1); }
+  /** Leave the picture clear wherever it has no detail, for the city to show through. */
+  private cutOut(chunks: ReadonlySet<string>): void {
+    const g = this.canvas.getContext("2d")!, s = this.pxPerM, b = this.bounds, S = CHUNK_SIZE;
+    this.detailed = downtown(b.minX + 1) ? new Set() : chunks;
+    if (this.overCity) { g.clearRect(0, 0, this.canvas.width, this.canvas.height); this.render(g, s, 0, 0, this.canvas.width, this.canvas.height, { ...NIGHT, land: "transparent" }); return; }
+    for (let x = b.minX; x < b.maxX; x += S) for (let z = b.minZ; z < b.maxZ; z += S) { // cleared one by one: a fill in a blend mode took a buffer of over 1 GB on this canvas, and the GPU with it
+      if (chunkAvailable(chunks, x + S / 2, z + S / 2)) continue;
+      const [px, py] = worldToMap(b, s, x, z + S);
+      g.clearRect(px, py, S * s, S * s);
+    }
   }
   private readonly names: Named[] = [];
   private readonly footprints: Pt[][] = [];
@@ -122,8 +137,8 @@ export class MapData {
     return snapPlace(near, x, z, maxM, U.map.landmarkSnapMul)?.place ?? null;
   }
 
-  /** Draws the part of the map that shows in a w by h view onto `g`. s is pixels per meter; (ox, oy) is the view's top left in map pixels (west edge and north edge of the bounds are 0, 0). */
-  render(g: CanvasRenderingContext2D, s: number, ox: number, oy: number, w: number, h: number, t: MapTheme = WARM): void {
+  /** Draws the part of the map that shows in a w by h view onto `g`. s is pixels per meter; (ox, oy) is the view's top left in map pixels (west edge and north edge of the bounds are 0, 0). `interiorsOnly` leaves the rest to the map underneath. */
+  render(g: CanvasRenderingContext2D, s: number, ox: number, oy: number, w: number, h: number, t: MapTheme = NIGHT, interiorsOnly = false): void {
     const bounds = this.bounds, pad = 12 / s; // lines are drawn up to a few pixels wide, so keep shapes just outside the view
     const x0 = bounds.minX + ox / s - pad, x1 = bounds.minX + (ox + w) / s + pad, z1 = bounds.maxZ - oy / s + pad, z0 = bounds.maxZ - (oy + h) / s - pad;
     const seen = (b: Box) => b[1] >= x0 && b[0] <= x1 && b[3] >= z0 && b[2] <= z1;
@@ -133,20 +148,23 @@ export class MapData {
       if (close) g.closePath();
     };
     g.lineJoin = g.lineCap = "round";
-    this.paths.forEach((p, i) => { if (p.area && seen(this.pathBoxes[i]!)) { g.fillStyle = p.kind === "lawn" || GREEN_PITCHES.has(p.id) ? t.lawn : t.plaza; g.beginPath(); trace(p.points, true); g.fill(); } });
-    const stroke = (kind: string, color: string, grow: number, min: number) => {
-      g.strokeStyle = color;
-      this.paths.forEach((p, i) => { if (!p.area && p.kind === kind && seen(this.pathBoxes[i]!)) { g.lineWidth = Math.max(min, p.width * s * grow); g.beginPath(); trace(p.points, false); g.stroke(); } });
-    };
-    // The running track's pill: the lanes, then the infield inside them.
-    for (const [pts, color] of TRACK_SHAPE) { g.fillStyle = t[color]; g.beginPath(); trace(pts, true); g.fill(); }
-    stroke("sidewalk", t.sidewalk, 1, 0.8);
-    stroke("road", t.roadEdge, 1.5, 1.4);
-    stroke("road", t.road, 0.9, 0.8);
+    if (!interiorsOnly) {
+      this.paths.forEach((p, i) => { if (p.area && seen(this.pathBoxes[i]!)) { g.fillStyle = p.kind === "lawn" || GREEN_PITCHES.has(p.id) ? t.lawn : t.plaza; g.beginPath(); trace(p.points, true); g.fill(); } });
+      const stroke = (kind: string, color: string, grow: number, min: number) => {
+        g.strokeStyle = color;
+        this.paths.forEach((p, i) => { if (!p.area && p.kind === kind && seen(this.pathBoxes[i]!)) { g.lineWidth = Math.max(min, p.width * s * grow); g.beginPath(); trace(p.points, false); g.stroke(); } });
+      };
+      // The running track's pill: the lanes, then the infield inside them.
+      for (const [pts, color] of TRACK_SHAPE) { g.fillStyle = t[color]; g.beginPath(); trace(pts, true); g.fill(); }
+      stroke("sidewalk", t.sidewalk, 1, 0.8);
+      stroke("road", t.roadEdge, 1.5, 1.4);
+      stroke("road", t.road, 0.9, 0.8);
+    }
     let highlighted: boolean | undefined;
     this.buildings.forEach((b, i) => {
       if (!seen(this.buildingBoxes[i]!)) return;
       const inside = this.interiors.has(b.id);
+      if (interiorsOnly && !inside) return;
       if (inside !== highlighted) {
         g.fillStyle = inside ? t.interior : t.building;
         g.strokeStyle = inside ? t.interiorEdge : t.buildingEdge;
@@ -186,19 +204,27 @@ export class MapData {
   }
 
   /** One map per district: campus, then Lower Broadway. Each covers its own ground, so neither shows the empty miles between them. */
-  static async load(available: ReadonlySet<string>, interiors: ReadonlySet<string>): Promise<DistrictMap[] | null> {
+  static async load(available: ReadonlySet<string>, open: ReadonlySet<string>, interiors: ReadonlySet<string>): Promise<DistrictMap[] | null> {
     try {
       if (available.size === 0) return null;
       const [b, p] = await Promise.all([worldJson<BuildingJson[]>("buildings.json"), worldJson<PathJson[]>("paths.json")]);
-      return [false, true].flatMap((far) => {
+      const maps = [false, true].flatMap((far): DistrictMap[] => {
         const chunks = new Set([...available].filter((k) => downtown((Number(k.split(",")[0]) + 0.5) * CHUNK_SIZE) === far));
-        return chunks.size ? [{ far, available: chunks, data: new MapData(boundsOfChunks(chunks), b.filter((q) => downtown(q.footprint[0]![0]) === far), p.filter((q) => downtown(q.points[0]![0]) === far), interiors) }] : [];
+        if (!chunks.size) return [];
+        const data = new MapData(boundsOfChunks(chunks), b.filter((q) => downtown(q.footprint[0]![0]) === far), p.filter((q) => downtown(q.points[0]![0]) === far), interiors);
+        if (open.size > available.size) data.cutOut(chunks);
+        return [{ far, available: chunks, open, data }];
       });
+      if (open.size > available.size) for (const m of maps) m.data.others = maps.filter((o) => o !== m);
+      return maps;
     } catch { return null; }
   }
 }
 
-export interface DistrictMap { far: boolean; available: ReadonlySet<string>; data: MapData }
+let contextFile: Promise<MapContext | null> | null = null; // one for both districts
+
+/** available: the chunks drawn in detail. open: everywhere the player can go. */
+export interface DistrictMap { far: boolean; available: ReadonlySet<string>; open: ReadonlySet<string>; data: MapData }
 
 /** yaw: which way the player faces. camYaw: which way the camera looks, which turns the heading-up minimap. */
 export interface MapPose { x: number; z: number; yaw: number; camYaw: number }
@@ -260,7 +286,7 @@ export class Minimap implements System {
     this.shape.roundRect(R - half, R - half, half * 2, half * 2, half * U.minimapCorner);
   }
 
-  setData(d: MapData | null): void { this.data = d; this.sub.textContent = d && downtown(d.bounds.minX + 1) ? "Lower Broadway" : "Central Campus"; }
+  setData(d: MapData | null): void { this.data = d; this.lastKey = ""; } // drawn again even if the player stands still
 
   /** Current zoom: 1 shows the base view radius, 2 shows half of it. */
   get zoom(): number { return this.zoomLevel; }
@@ -292,8 +318,15 @@ export class Minimap implements System {
     g.clearRect(0, 0, W, W);
     g.save();
     g.clip(this.shape);
-    g.fillStyle = WARM.land; g.fillRect(0, 0, W, W);
+    g.fillStyle = NIGHT.land; g.fillRect(0, 0, W, W);
     g.translate(R, R); g.rotate(rot); g.scale(k, k);
+    const half = Math.ceil(R / k) * Math.SQRT2, m = half / d.pxPerM; // the corners of the turned view
+    if (d.detailed && [-m, 0, m].some((dx) => [-m, 0, m].some((dz) => !chunkAvailable(d.detailed!, p.x + dx, p.z + dz)))) {
+      if (!d.context) void d.loadContext().then(() => { this.lastKey = ""; });
+      g.save(); g.translate(-half, -half);
+      d.context?.render(g, (x, zz) => { const [a, b] = worldToMap(d.bounds, d.pxPerM, x, zz); return [a - mx + half, b - my + half]; }, d.pxPerM, half * 2, half * 2, NIGHT);
+      g.restore();
+    }
     g.drawImage(d.canvas, -mx, -my);
     if (rt) strokeRoute(g, rt.pts, (x, zz) => { const [a, b] = worldToMap(d.bounds, d.pxPerM, x, zz); return [a - mx, b - my]; }, (U.route.miniPx * this.dpr) / k, (U.route.outlinePx * this.dpr) / k, U.route.color, U.route.outline);
     if (quest.route) strokeRoute(g, quest.route.pts, (x, zz) => { const [a, b] = worldToMap(d.bounds, d.pxPerM, x, zz); return [a - mx, b - my]; }, (U.route.miniPx * this.dpr) / k, (U.route.outlinePx * this.dpr) / k, CONFIG.quest.color, U.route.outline);
@@ -311,12 +344,12 @@ export class Minimap implements System {
     if (wp) {
       mark(wp.x - p.x, wp.z - p.z, (r) => {
         g.beginPath(); g.moveTo(0, -r * 1.25); g.lineTo(r, 0); g.lineTo(0, r * 1.25); g.lineTo(-r, 0); g.closePath();
-        g.fillStyle = WAYPOINT_COLOR; g.fill(); g.lineWidth = W * 0.014; g.strokeStyle = "#3b3a36"; g.stroke();
+        g.fillStyle = WAYPOINT_COLOR; g.fill(); g.lineWidth = W * 0.014; g.strokeStyle = "#111"; g.stroke();
       }, 0.05);
     }
     const ring = (x: number, z: number, color: string, edge = false): void => mark(x - p.x, z - p.z, (r) => {
       g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2);
-      if (edge) { g.lineWidth = W * 0.028; g.strokeStyle = "#3b3a36"; g.stroke(); } // a dark edge, for a color close to the land's
+      if (edge) { g.lineWidth = W * 0.028; g.strokeStyle = "#111"; g.stroke(); } // a dark edge, for a color close to the land's
       g.lineWidth = W * 0.014; g.strokeStyle = color; g.stroke();
     }, 0.035);
     for (const m of d.busStops) if (Math.hypot(m.x - p.x, m.z - p.z) < radiusM) ring(m.x, m.z, U.shuttleColor, true);
@@ -326,14 +359,15 @@ export class Minimap implements System {
     if (quest.target) mark(quest.target.x - p.x, quest.target.z - p.z, (r) => { g.lineWidth = W * 0.014; g.strokeStyle = CONFIG.quest.color; g.strokeRect(-r, -r, r * 2, r * 2); }, 0.035); // a square, apart from the race and sport rings
     // Player arrow: always at the center, pointing up in heading-up mode.
     g.save(); g.translate(R, R); g.rotate(p.yaw - p.camYaw); // the map turns with the camera, so the arrow shows how far you face from it
-    g.fillStyle = "#fff"; g.strokeStyle = "#3b3a36"; g.lineWidth = W * 0.012;
+    g.fillStyle = "#fff"; g.strokeStyle = "#111"; g.lineWidth = W * 0.012;
     g.beginPath(); g.moveTo(0, -W * 0.06); g.lineTo(W * 0.04, W * 0.045); g.lineTo(0, W * 0.025); g.lineTo(-W * 0.04, W * 0.045); g.closePath(); g.fill(); g.stroke();
     g.restore();
     g.lineWidth = W * 0.03; g.strokeStyle = "rgba(255,255,255,.55)"; g.stroke(this.shape);
     // The N rides the border where north points.
     const e = rrectEdge(Math.sin(rot), -Math.cos(rot), corner);
     this.north.style.left = `${50 + e.x * this.inset * 50}%`; this.north.style.top = `${50 + e.y * this.inset * 50}%`;
-    const near = d.nameAt(p.x, p.z), name = (near ? d.label(near) : "Campus").toUpperCase();
+    const near = d.nameAt(p.x, p.z), away = !!d.detailed && !chunkAvailable(d.detailed, p.x, p.z), far = downtown(d.bounds.minX + 1), name = (near ? d.label(near) : away || far ? "Nashville" : "Campus").toUpperCase(), area = far ? "Lower Broadway" : away ? "Past campus" : "Central Campus";
+    if (this.sub.textContent !== area) this.sub.textContent = area;
     if (this.title.textContent !== name) this.title.textContent = name;
   }
 }

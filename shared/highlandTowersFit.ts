@@ -154,9 +154,8 @@ const lewis: Tower = {
 const MORGAN_THRESHOLD = 2.78;
 const MORGAN_WEST_WALL = -215.8;
 const MORGAN_DOOR_U = -851.45;
-const MORGAN_EAST_TERRACE = 3.04;
-const MORGAN_EAST_EDGE = -199.15;
-const MORGAN_EAST_STAIR = -840.24;
+const MORGAN_EAST_TERRACE = 2.95; // level with the heads of the flights down to the lawn
+const MORGAN_EAST_EDGE = -197.35; // the flights and rails along it are in chaffinSite.ts
 const MORGAN_EAST_WALL = -204.55;
 const MORGAN_DOOR_W = 2.65;
 const LEWIS_THRESHOLD = 3.94;
@@ -198,9 +197,7 @@ const morganGround: Massing = {
   doors: [{ u: MORGAN_DOOR_U, w: MORGAN_WEST_WALL, y: MORGAN_THRESHOLD, width: MORGAN_DOOR_W, height: 2.51, axis: "w", flip: true, glazed: true }],
   slabs: [
     { u: [-867.0, -821.15], w: [-219.02, MORGAN_WEST_WALL], y0: MORGAN_THRESHOLD - 0.13, h: 0.13, tone: "towerConcrete", facadeGrade: true, foundation: true },
-    { u: [-865.5, -835.9], w: [-204.58, MORGAN_EAST_EDGE], y0: MORGAN_EAST_TERRACE - 0.13, h: 0.13, tone: "towerConcrete", facadeGrade: true, foundation: true },
-    ...terraceRail([-856.6, -841.58], MORGAN_EAST_EDGE, MORGAN_EAST_TERRACE),
-    ...terraceRail([-838.9, -836.05], MORGAN_EAST_EDGE, MORGAN_EAST_TERRACE),
+    { u: [-865.5, -841.25], w: [-204.58, MORGAN_EAST_EDGE], y0: MORGAN_EAST_TERRACE - 0.13, h: 0.13, tone: "towerConcrete", facadeGrade: true, foundation: true },
     ...lobbyGlass([-855.35, MORGAN_DOOR_U - MORGAN_DOOR_W / 2 - 0.1], MORGAN_WEST_WALL, MORGAN_THRESHOLD + 0.12, 2.47, 3, 1.98),
     ...lobbyGlass([MORGAN_DOOR_U + MORGAN_DOOR_W / 2 + 0.1, -847.75], MORGAN_WEST_WALL, MORGAN_THRESHOLD + 0.12, 2.47, 2, 1.98),
     ...lobbyGlass([-865.6, -857.2], MORGAN_EAST_WALL, 3.12, 2.55, 8, 1.95, true),
@@ -211,7 +208,6 @@ const morganGround: Massing = {
     ...terraceRail([-847.85, -821.32], -218.95, MORGAN_THRESHOLD),
   ],
   ramps: [{ u: [-852.8, -850.15], w: [-223.28, -219.02], y: [2.64, MORGAN_THRESHOLD], axis: "w", tone: "paving" }],
-  stairs: [{ u: MORGAN_EAST_STAIR, w: MORGAN_EAST_EDGE, axis: "w", width: 2.68, rise: MORGAN_EAST_TERRACE - 2.18, y0: 2.18, tread: 0.28, tone: "towerConcrete", rails: true }],
 };
 
 const lewisGround: Massing = {
@@ -237,10 +233,6 @@ const lewisGround: Massing = {
     { u: [-865.26, -860.3], w: [-184.58, -184.43], y0: 0, h: LEWIS_THRESHOLD - 0.12, foundation: true, tone: "towerConcrete" },
   ],
   ramps: [{ u: [-882.64, -879.96], w: [-187.08, -184.12], y: [3.89, LEWIS_THRESHOLD], axis: "w", tone: "patio", foundation: true }],
-  stairs: [{
-    u: -860.3, w: -182.55, width: 2.71, rise: LEWIS_THRESHOLD - 1.54, y0: 1.54, tread: 0.24,
-    tone: "patio", rails: true,
-  }],
 };
 
 function override(recipe: string, massing: Massing, needsPhoto: boolean): Override {

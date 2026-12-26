@@ -3,7 +3,7 @@
 // Run after build:paths and build:specs, then tools/build/settle.ts for the trees: npm run build:walks. Needs data/gis/vanderbilt_campus_geodata.json (gitignored, copied by hand).
 import { readFileSync, writeFileSync } from "node:fs";
 import ClipperLib from "clipper-lib";
-import type { Massing } from "../../shared/buildingSpecs";
+import type { Massing, Pavement } from "../../shared/buildingSpecs";
 import { COMMONS_WALKS } from "../../shared/commonsWalks";
 import { toLocal } from "../../shared/coords";
 import { inPlayZone } from "../../shared/playZone";
@@ -181,7 +181,9 @@ if (process.argv[1]?.endsWith("walks.ts")) {
   const paths = read<PathJson[]>("paths.json"), walks = paths.filter(isPlainWalk);
   const built = read<{ footprint: Pt[] }[]>("buildings.json").map((b) => oriented(b.footprint));
   const streets = paths.flatMap((p) => p.kind !== "road" ? [] : p.area ? [oriented(p.points)] : strip(p.points, p.width));
-  const fitted = read<{ massing?: Massing }[]>("building-specs.json").flatMap(({ massing }) => massing ? massingKeepOuts(massing).flatMap((k) => k.area ? [oriented(k.points as Pt[])] : []) : []);
+  // Poured paving on the ground is joined to the walks when they are drawn (src/world/fittedPaving.ts). Cutting it out here would leave slivers of grass along it.
+  const poured = (p: Pavement): boolean => p.y === undefined && (p.tone === "paving" || p.tone === "patio");
+  const fitted = read<{ massing?: Massing }[]>("building-specs.json").flatMap(({ massing }) => massing ? massingKeepOuts({ ...massing, pavements: massing.pavements?.filter((p) => !poured(p)) }).flatMap((k) => k.area ? [oriented(k.points as Pt[])] : []) : []);
   const out = traceWalks({ planted, built, streets, fitted, walks });
   writeFileSync("public/world/walks.json", JSON.stringify(out));
   const left = Object.values(out.lines).flat().length;

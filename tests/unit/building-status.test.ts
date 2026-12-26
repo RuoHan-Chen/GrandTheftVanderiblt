@@ -6,7 +6,7 @@ import { specFor } from "../../shared/buildingSpecs";
 import { INTERIOR_PLANS } from "../../shared/interiors";
 import { CONFIG } from "../../src/core/config";
 import { withAdditions } from "../../tools/build/additions";
-import { broadwayInputs, osmToInputs } from "../../tools/build/specs";
+import { broadwayInputs, osmToInputs, roadInputs } from "../../tools/build/specs";
 
 const slugs = (dir: string, ext: string): string[] =>
   readdirSync(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length));
@@ -14,7 +14,7 @@ const slugs = (dir: string, ext: string): string[] =>
 const files: StatusFile[] = slugs("docs/building-status", ".json").map((slug) =>
   parseStatusFile(slug, JSON.parse(readFileSync(`docs/building-status/${slug}.json`, "utf8"))));
 const recorded = new Set(files.flatMap((f) => f.places.flatMap((p) => p.buildings)));
-const inputs = [...osmToInputs(withAdditions(JSON.parse(readFileSync("data/osm/campus.json", "utf8")).elements)), ...broadwayInputs().filter((b) => b.id.startsWith("way/"))]; // lots the map lacks have no id to list
+const inputs = [...osmToInputs(withAdditions(JSON.parse(readFileSync("data/osm/campus.json", "utf8")).elements)), ...broadwayInputs().filter((b) => b.id.startsWith("way/")), ...roadInputs()]; // lots the map lacks have no id to list
 
 const HOW = "Add it to docs/building-status (see the README there) so the /buildings page turns it green.";
 

@@ -11,6 +11,14 @@ The checked-in snapshot loads the campus and supports building fit checks withou
 | `public/world/terrain.json` and its 238 `chunk_*.terrain.bin` files | Baked terrain for the game and building validator |
 | `public/world/lidar-massing.json` | Generated roof fits used by `build:specs` |
 
+## Streets, sidewalks and parking lots
+
+- A street is cut into pieces on the map and each piece has one width. `src/props/roadTaper.ts` narrows a wide piece toward the narrow one it meets, when the game loads.
+- `npm run build:curbside` moves sidewalks that lie half on a road out to its curb, in `paths.json`.
+- `npm run build:parking` paves the lots in `tools/build/parkingOutlines.json` (outlines from OpenStreetMap, December 2026, that the older snapshot lacks) and
+  writes the stalls and parked cars of every lot nobody has built by hand to `public/world/parking.json`. The rows are worked out from the outline and the drives, not measured.
+- After either, run `npx tsx tools/build/settle.ts`: trees that stood on a new lot move beside it, or go when there is no room. Both are needed again after `build:paths`.
+
 ## Verify a building fit
 
 Use Node.js 24 and run these commands from the repository root. Rebuild the footprint and roof fit databases when working on the LiDAR pipeline. For changes to a hand-authored fit, start at `npm run build:specs` after installing dependencies.

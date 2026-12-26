@@ -28,6 +28,7 @@ export interface RoadInfo {
   lanes: readonly [number, number]; // along the way's own direction, and against it (0 on a one-way road)
   center?: true; // a two-way left turn lane in the middle
   mph: number; posted?: true; // posted: the limit is mapped, so it may have a sign
+  freeway?: true; // lanes between two shoulders, no curbs, and no stopping at the lights of the streets beside it
   cars?: number; // a day, both ways
 }
 /** A turn from one road to another at a point that is not allowed, or (only) the single one that is. */

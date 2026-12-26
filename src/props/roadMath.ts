@@ -1,4 +1,5 @@
 // Pure road-following math for traffic: where a car is on a road polyline and where it goes at the end.
+import { CONFIG } from "../core/config";
 
 export interface Road {
   width: number; points: readonly (readonly [number, number])[];
@@ -6,6 +7,8 @@ export interface Road {
   lanes?: readonly [number, number]; // along the points, and against them (0: one-way). One each way if not given.
   center?: true; // a turn lane in the middle that nobody drives along
   mph?: number; cars?: number; // limit, and vehicles a day
+  freeway?: true; // lanes lie between two shoulders
+  deck?: true; // on a bridge, over whatever is below (shared/roadBridges.ts)
 }
 /** Turns that are not allowed, or (only) the one that is. */
 export interface Turns { from: string; to: string; x: number; z: number; only?: true }
@@ -42,8 +45,8 @@ export function lanePose(net: RoadNet, { road, s, dir, lane = 0 }: Spot): { x: n
   while (i < l.points.length - 1 && l.at[i]! < s) i++;
   const [ax, az] = l.points[i - 1]!, [bx, bz] = l.points[i]!;
   const t = (s - l.at[i - 1]!) / Math.max(l.at[i]! - l.at[i - 1]!, 1e-6);
-  const [f, b] = l.lanes ?? [1, 1], laneWidth = l.width / Math.max(1, f + b + (l.center ? 1 : 0));
-  const yaw = Math.atan2((bx - ax) * dir, (bz - az) * dir), side = l.width / 2 - laneWidth * (Math.min(lane, Math.max(0, lanesFor(l, dir) - 1)) + 0.5);
+  const [f, b] = l.lanes ?? [1, 1], width = l.width - (l.freeway ? 2 * CONFIG.freeway.shoulder : 0), laneWidth = width / Math.max(1, f + b + (l.center ? 1 : 0));
+  const yaw = Math.atan2((bx - ax) * dir, (bz - az) * dir), side = width / 2 - laneWidth * (Math.min(lane, Math.max(0, lanesFor(l, dir) - 1)) + 0.5);
   return { x: ax + (bx - ax) * t + Math.cos(yaw) * side, z: az + (bz - az) * t - Math.sin(yaw) * side, yaw };
 }
 

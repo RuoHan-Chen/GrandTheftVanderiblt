@@ -1,4 +1,5 @@
 import { HOOP_SITES } from "../../shared/basketballHoops";
+import { PONG, pongPlace } from "../../shared/pongTables";
 import { CONFIG } from "../core/config";
 import { ENDS, goalYaw, toWorld } from "../modes/kick";
 import { frameAt, VOLLEY_RINGS } from "../props/lawnVenues";
@@ -104,10 +105,10 @@ export function newsView(seenId: string | undefined, count: number | undefined, 
 }
 
 // PLAY lands a few steps short of each game's gold ring, facing it.
-function playSpots(): Record<"kick" | "basketball" | "volleyball" | "disc" | "spikeball" | "frisbee" | "kart", GuideSpot> {
+function playSpots(): Record<"kick" | "basketball" | "volleyball" | "disc" | "spikeball" | "frisbee" | "beerPong" | "kart", GuideSpot> {
   const kick = toWorld(ENDS[0]!, { x: 0, z: -CONFIG.fieldGoal.haloM - 4 });
   const hoop = HOOP_SITES.find((h) => h.place === "Recreation and Wellness Center")!, frisbee = ringOf(CONFIG.frisbeeCatch.lawns[0]!);
-  const volley = VOLLEY_RINGS[0]!, vf = frameAt(volley.venue.court);
+  const pong = pongPlace(PONG.phiPsi), volley = VOLLEY_RINGS[0]!, vf = frameAt(volley.venue.court);
   return {
     kick: { ...kick, yaw: goalYaw(ENDS[0]!) },
     basketball: { x: hoop.x + Math.sin(hoop.yaw) * 8, z: hoop.z + Math.cos(hoop.yaw) * 8, yaw: hoop.yaw + Math.PI },
@@ -115,6 +116,7 @@ function playSpots(): Record<"kick" | "basketball" | "volleyball" | "disc" | "sp
     disc: { x: CONFIG.discGolf.venues[0]!.x, z: CONFIG.discGolf.venues[0]!.z - 4, yaw: 0 },
     spikeball: { x: CONFIG.sportSpots.spikeball.spots[0]!.x, z: CONFIG.sportSpots.spikeball.spots[0]!.z - 5, yaw: 0 },
     frisbee: { x: frisbee.x, z: frisbee.z - 4, yaw: 0 },
+    beerPong: { x: pong.x - Math.sin(pong.yaw) * 3.6, z: pong.z - Math.cos(pong.yaw) * 3.6, yaw: pong.yaw },
     kart: { x: CONFIG.rideHail.spot.x - 4, z: CONFIG.rideHail.spot.z, yaw: Math.PI / 2 },
   };
 }
@@ -155,6 +157,11 @@ export function newsSteps(k: GuideKeys, touch = false): readonly GuideStep[] { /
       id: "frisbee", title: "Frisbee catch", color: color.frisbee, play: spots.frisbee,
       body: [`${map} and look for the {blue rings}: nine lawns, from Alumni Lawn to Centennial Park.`, `Stand in the ring and ${use} to join a random bunch of students. ${touch ? "Hold [THROW]" : "Hold [Click]"} to power up and let go to throw to anyone, then run to the ring on the grass to catch.${stop}`],
       figures: photos("frisbee", "Winding up for a throw to a friend", "Running to catch one"),
+    },
+    {
+      id: "beerPong", title: "Beer pong", color: color.beerPong, play: spots.beerPong,
+      body: [`${map} and look for the {teal rings}: a table at each of five fraternity houses.`, `Walk up to a table and ${use}. Aim at a cup, ${touch ? "hold [THROW]" : "hold [Click]"} and let go in the green. Win, and tradition sends you to {Cook Out}.${stop}`],
+      figures: photos("beerpong", "Lining up a throw", "Drinking one that they made"),
     },
     {
       id: "kart", title: "Go-karting at K1 Speed", color: CONFIG.kartRace.color, play: spots.kart,

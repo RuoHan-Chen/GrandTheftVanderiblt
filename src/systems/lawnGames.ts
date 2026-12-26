@@ -13,11 +13,12 @@ import { advancePhase, avatarPose, blendPose, gaitStyle, strideLen, type AvatarP
 import { heightScale, randomLook, type Look } from "../player/character";
 import { swingSpan, type VolleyAct } from "../player/volleyPose";
 import type { Walker } from "../player/walker";
+import type { MatchHost, MatchState } from "../net/matches";
 import { mulberry32 } from "../props/ambientMath";
 import type { Circle } from "../props/colliders";
 import { frameAt, goodWeather, nearestVenue, pickSides, randomVenue, SIDE_KINDS, toLocal, toWorld, VOLLEY_RINGS, type Frame, type Sky, type Venue } from "../props/lawnVenues";
 import { makeSideGame, type Lawnie, type SideGame, type SideKind } from "../sim/lawnPlay";
-import { sideSign, VolleySim, type Aim, type Side } from "../sim/volleySim";
+import { sideSign, VolleySim, type Aim, type Side, type VolleyEvent, type VolleySnap } from "../sim/volleySim";
 import { autoAim, ballGaze, camShare, netGaze, volleyView, type VolleyNow } from "../sim/volleyView";
 import { isTouchDevice } from "../ui/touch";
 import { LawnGameProps } from "../world/lawnGameProps";
@@ -30,7 +31,7 @@ const START = ["Six people have decided class is optional.", "Somebody brought a
 const CLEAR = ["Everyone remembered a deadline.", "The net owner has gone home.", "They have all gone to get smoothies."];
 
 /** What the games need to know about the world. */
-export interface LawnWorld { heightAt: (x: number, z: number) => number; sky: () => Sky; allowed: () => boolean; hour: () => number; playing: () => boolean; busyLawn: () => string | null } // busyLawn: taken by disc golf
+export interface LawnWorld { heightAt: (x: number, z: number) => number; sky: () => Sky; allowed: () => boolean; hour: () => number; playing: () => boolean; busyLawn: () => string | null; net?: MatchHost } // busyLawn: taken by disc golf
 interface SideRun { game: SideGame; venue: string; frame: Frame; first: number; spin: number; last: { x: number; z: number }; yaw: number }
 /** Whoever the player replaced, on the way to the side of the court or waiting there. */
 interface Sub { u: number; v: number; yaw: number; speed: number }
@@ -41,6 +42,12 @@ export class LawnGames implements System {
   private wait: number;
   private time = 0;
   private me = -1; // which of the six the player is, -1 when watching
+  private spotIndex = -1; // VOLLEY_RINGS index when joined online
+  private joined = false;
+  private isHost = true;
+  private seats: (number | null)[] = [null, null, null, null, null, null];
+  private lastPhase = "";
+  private snapT = 0;
   private charge = -1; // 0..1 while a serve is held
   private act: VolleyAct = { ready: 0, hit: null, mood: null }; // how the player's own body is posed
   private wonBy: Side = 0; // the last point
@@ -72,6 +79,53 @@ export class LawnGames implements System {
       if (kind !== "volley") this.leave(kind !== "tag"); // tag has already set its own on foot rule
       if (kind === "disc") this.makeWay(CONFIG.discGolf.venues[venueAt(walker.pose)]!.lawn);
     });
+    world.net?.setMatchHandler("volley", {
+      onState: (s) => this.onMatchState(s),
+      onEvent: (spot, id, ev) => this.onMatchEvent(spot, id, ev),
+      onFull: (spot) => { if (this.joined && spot === this.spotIndex) { this.leave(); this.toast("Court full", "Six players are already playing here."); } },
+    });
+  }
+
+  private get realCount(): number { return this.seats.filter((s) => s !== null).length; }
+
+  private onMatchState(s: MatchState): void {
+    const net = this.world.net;
+    if (!net || !this.joined || s.spot !== this.spotIndex || !this.now) return;
+    const prevCount = this.realCount;
+    this.seats = [...s.seats];
+    const mySeat = s.seats.indexOf(net.id);
+    if (mySeat < 0) return;
+    const wasHost = this.isHost;
+    this.isHost = s.host === net.id;
+    const sim = this.now.sim;
+    sim.remoteDriven = !this.isHost;
+    if (mySeat !== this.me) {
+      if (this.me >= 0) sim.setSeatHuman(this.me, false);
+      this.me = mySeat;
+      sim.localSeat = mySeat;
+    }
+    s.seats.forEach((pid, i) => sim.setSeatHuman(i, pid !== null));
+    if (this.isHost && (!wasHost || this.realCount > prevCount)) this.sendSnap(this.now, []);
+  }
+
+  private onMatchEvent(spot: number, id: number, ev: Record<string, unknown>): void {
+    const s = this.now, seat = this.seats.indexOf(id);
+    if (!this.joined || spot !== this.spotIndex || !s || seat < 0) return;
+    if (this.isHost) {
+      const a = ev.a as Partial<Aim> | undefined;
+      if (!a || typeof a.du !== "number" || typeof a.dv !== "number" || typeof a.down !== "number") return;
+      const aim: Aim = { du: a.du, dv: a.dv, down: a.down };
+      if (ev.k === "serve" && typeof ev.p === "number") s.sim.remoteServe(seat, ev.p, aim);
+      else if (ev.k === "hit") s.sim.remoteHit(seat, aim, ev.o === true);
+    } else if (ev.k === "snap" && ev.s && typeof ev.s === "object") {
+      s.sim.applySnapshot(ev.s as VolleySnap);
+      if (Array.isArray(ev.ev)) this.applyEvents(s, ev.ev as VolleyEvent[]);
+    }
+  }
+
+  private sendSnap(s: Session, ev: VolleyEvent[]): void {
+    if (!this.joined || !this.isHost || this.realCount <= 1 || this.spotIndex < 0) return;
+    this.world.net?.sendMatchEvent("volley", this.spotIndex, { k: "snap", s: s.sim.snapshot(), ...(ev.length ? { ev } : {}) });
   }
 
   /** Middle of the court while a match is on. */
@@ -156,15 +210,16 @@ export class LawnGames implements System {
 
   /** E in the ring: the match there if it is on, or a new one with the player serving. */
   private ring(): void {
-    const p = this.walker.pose, at = VOLLEY_RINGS.find(({ x, z }) => Math.hypot(p.x - x, p.z - z) <= CONFIG.sportSpots.volleyball.ring.radius), on = this.now && !this.now.closing && this.now.venue === at?.venue;
+    const p = this.walker.pose, atIdx = VOLLEY_RINGS.findIndex(({ x, z }) => Math.hypot(p.x - x, p.z - z) <= CONFIG.sportSpots.volleyball.ring.radius), at = atIdx >= 0 ? VOLLEY_RINGS[atIdx] : undefined, on = this.now && !this.now.closing && this.now.venue === at?.venue;
     const here = !!at && this.me < 0 && !on && this.world.allowed() && this.free;
-    if (here || this.inRing) this.setPrompt(here ? "Play volleyball" : "");
+    const m = atIdx >= 0 ? this.world.net?.matchOf("volley", atIdx) : null, count = m ? m.seats.filter((s) => s !== null).length : 0, full = count >= 6;
+    if (here || this.inRing) this.setPrompt(here ? (full ? "Volleyball court full (6/6)" : count > 0 ? `Join volleyball (${count}/6)` : "Play volleyball") : "");
     this.inRing = here;
-    if (!here || !this.input.pressed(G.joinKey)) return;
+    if (!here || full || !this.input.pressed(G.joinKey)) return;
     if (!goodWeather(this.world.sky())) return this.toast("No games today", "Nobody plays on a wet lawn. Try again when it clears up.");
     this.inRing = false;
     this.start(at.venue, true);
-    this.join(this.now!, toLocal(this.now!.frame, p.x, p.z));
+    this.join(this.now!, toLocal(this.now!.frame, p.x, p.z), atIdx);
     this.walker.placeAt(p.x, p.y, p.z, this.now!.frame.yaw); // turned to the net
   }
 
@@ -245,8 +300,22 @@ export class LawnGames implements System {
     }
     const at = toLocal(s.frame, p.x, p.z);
     if (this.me >= 0) this.play(s, at, dt); else this.offer(s, at);
+    if (this.joined && this.isHost && this.world.net) {
+      this.seats.forEach((pid, i) => {
+        if (pid === null || i === this.me) return;
+        const rp = this.world.net!.poseOf(pid);
+        if (!rp) return;
+        const loc = toLocal(s.frame, rp.x, rp.z);
+        s.sim.setPlayerPose(i, loc.u, loc.v, rp.y - this.world.heightAt(rp.x, rp.z), rp.yaw - s.frame.yaw);
+      });
+    }
     s.sim.step(dt);
     this.hear(s);
+    if (this.joined && this.isHost && this.realCount > 1 && (s.sim.phase !== this.lastPhase || (this.snapT -= dt) <= 0)) {
+      this.lastPhase = s.sim.phase;
+      this.snapT = 0.5;
+      this.sendSnap(s, []);
+    }
     for (const q of s.sides) q.game.step(dt);
     this.pointT += dt;
     if (this.me >= 0) this.walkOff(s, dt);
@@ -261,16 +330,26 @@ export class LawnGames implements System {
 
   private offer(s: Session, at: { u: number; v: number }): void {
     const p = this.walker.pose, tee = CONFIG.discGolf.venues[venueAt(p)]!, teeing = Math.hypot(p.x - tee.x, p.z - tee.z) <= CONFIG.discGolf.halo.radius; // E is for the disc in its ring
-    const here = !s.closing && !teeing && this.free && Math.abs(at.u) < EDGE + G.promptM && Math.abs(at.v) < HALF + (VOLLEY_RINGS.some((r) => r.venue === s.venue) ? G.ringBack + CONFIG.sportSpots.volleyball.ring.radius : G.promptM);
-    if (!this.inRing) this.setPrompt(here ? "Play volleyball" : "");
-    if (here && this.input.pressed(G.joinKey)) this.join(s, at);
+    const spotIdx = VOLLEY_RINGS.findIndex((r) => r.venue === s.venue);
+    const m = spotIdx >= 0 ? this.world.net?.matchOf("volley", spotIdx) : null, count = m ? m.seats.filter((q) => q !== null).length : 0, full = count >= 6;
+    const here = !s.closing && !teeing && this.free && Math.abs(at.u) < EDGE + G.promptM && Math.abs(at.v) < HALF + (spotIdx >= 0 ? G.ringBack + CONFIG.sportSpots.volleyball.ring.radius : G.promptM);
+    if (!this.inRing) this.setPrompt(here ? (full ? "Volleyball court full (6/6)" : count > 0 ? `Join volleyball (${count}/6)` : "Play volleyball") : "");
+    if (here && !full && this.input.pressed(G.joinKey)) this.join(s, at, spotIdx);
   }
 
-  private join(s: Session, at: { u: number; v: number }): void {
+  private join(s: Session, at: { u: number; v: number }, spotIdx = VOLLEY_RINGS.findIndex((r) => r.venue === s.venue)): void {
     this.setPrompt("");
     this.events.emit("modeStarted", { kind: "volley" });
     const from = s.sim.players.map((q): Sub => ({ u: q.u, v: q.v, yaw: q.yaw, speed: 0 }));
+    this.spotIndex = spotIdx;
+    this.joined = spotIdx >= 0 && !!this.world.net?.matchesReady;
+    this.isHost = true;
+    this.seats = [null, null, null, null, null, null];
+    s.sim.remoteDriven = false;
     this.me = s.sim.join(at.u, at.v);
+    if (this.joined) this.world.net?.joinMatch("volley", spotIdx);
+    this.lastPhase = s.sim.phase;
+    this.snapT = 0.5;
     this.sub = from[this.me]!;
     this.charge = -1; this.act = { ready: 0, hit: null, mood: null }; this.pointT = Infinity; this.said = null; this.serveT = 0;
     this.input.clearTaps();
@@ -283,6 +362,8 @@ export class LawnGames implements System {
   private leave(mine = true): void {
     const s = this.now, i = this.me;
     if (i < 0) return;
+    if (this.joined && this.spotIndex >= 0) this.world.net?.leaveMatch("volley", this.spotIndex);
+    this.joined = false; this.isHost = true; this.spotIndex = -1; this.seats = [null, null, null, null, null, null];
     this.me = -1;
     s?.sim.leave();
     if (s) Object.assign(s.sim.players[i]!, this.sub, { jump: 0, vj: 0, touchT: Infinity }); // they run back on
@@ -325,11 +406,17 @@ export class LawnGames implements System {
       if (!behind || !sim.held) this.charge = -1;
       else if (this.charge < 0) { if (click) this.charge = 0; }
       else if (held) this.charge = Math.min(1, this.charge + dt / V.serve.chargeSec);
-      else { sim.serve(this.charge, look); this.charge = -1; }
+      else {
+        if (this.joined && !this.isHost) this.world.net?.sendMatchEvent("volley", this.spotIndex, { k: "serve", p: this.charge, a: look });
+        else sim.serve(this.charge, look);
+        this.charge = -1;
+      }
     } else {
       this.charge = -1;
       if ((click || over) && sim.phase === "rally") {
-        sim.hit(led ? autoAim(sim.ball, side, +I.held("KeyD") - +I.held("KeyA")) : look, over);
+        const aim = led ? autoAim(sim.ball, side, +I.held("KeyD") - +I.held("KeyA")) : look;
+        if (this.joined && !this.isHost) this.world.net?.sendMatchEvent("volley", this.spotIndex, { k: "hit", a: aim, o: over });
+        else sim.hit(aim, over);
         if (!this.act.hit || this.act.hit.t > 0) this.act.hit = { touch: jumping ? "spike" : "bump", t: -V.swingSec, met: { ...V.stand.bump, up: V.reach.bump } }; // until it is known where they meet, or that they miss
       }
     }
@@ -378,8 +465,15 @@ export class LawnGames implements System {
 
   /** What just happened in the match: thumps, calls, points and the final score. */
   private hear(s: Session): void {
+    const events = s.sim.drain();
+    if (!events.length) return;
+    this.applyEvents(s, events);
+    if (this.joined && this.isHost && this.realCount > 1) this.sendSnap(s, events);
+  }
+
+  private applyEvents(s: Session, events: readonly VolleyEvent[]): void {
     const side = this.me < 0 ? null : s.sim.players[this.me]!.side;
-    for (const e of s.sim.drain()) {
+    for (const e of events) {
       if (e.kind === "touch") {
         const at = toWorld(s.frame, s.sim.ball.u, s.sim.ball.v);
         this.events.emit("ballHit", { ...at, hard: e.touch === "spike" ? 1 : e.touch === "serve" ? 0.7 : 0.3 });
@@ -398,13 +492,15 @@ export class LawnGames implements System {
 
   private draw(s: Session, eye: { x: number; z: number }, dt: number): void {
     const P = this.props, sim = s.sim, b = sim.ball, H = this.world.heightAt, pop = s.grow;
+    const used = new Set<number>();
     sim.players.forEach((p, i) => {
+      if (this.joined && this.seats[i] !== null && i !== this.me) return; // drawn by their own remote avatar
+      used.add(i);
       if (i === this.me) return this.person(i, s.frame, this.sub.u, this.sub.v, this.sub.yaw, this.sub.speed, 0, null, this.mood(s, i, p.side), pop, eye, dt);
       const c = sim.contact(i), [before, after] = swingSpan(c?.touch ?? p.touch), serves = sim.phase === "serve" && i === sim.server;
       const hit = p.touchT < swingSpan(p.touch)[1] && !(c && c.left < before) ? { touch: p.touch, t: p.touchT, met: p.met } : c && c.left < before ? { touch: c.touch, t: Math.min(-c.left, after), met: c.met } : serves && sim.held ? { touch: "serve" as const, t: -Infinity, met: V.serve.met } : null;
       this.person(i, s.frame, p.u, p.v, p.yaw, p.speed, p.jump, null, sim.phase === "dead" && !hit ? this.mood(s, i, p.side) : { ready: sim.phase === "dead" || serves ? 0 : 1, hit, mood: null }, pop, eye, dt, p.vj);
     });
-    const used = new Set<number>(sim.players.keys());
     P.hide();
     for (const q of s.sides) {
       q.game.people.forEach((p: Lawnie, i) => {

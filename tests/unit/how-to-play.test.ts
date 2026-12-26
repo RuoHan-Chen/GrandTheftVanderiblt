@@ -89,7 +89,7 @@ describe("newsSteps games", () => {
   const steps = newsSteps({ swing: "R", glider: "", dive: "", map: "M" });
   it("gives each game a PLAY spot and names its ring in the map color", () => {
     const games = steps.filter((s) => s.play);
-      expect(games.map((s) => s.id)).toEqual(["kick", "basketball", "volleyball", "disc", "spikeball", "frisbee", "kart"]);
+      expect(games.map((s) => s.id)).toEqual(["kick", "basketball", "volleyball", "disc", "spikeball", "frisbee", "beerPong", "kart"]);
     for (const s of games) {
       expect(Number.isFinite(s.play!.x + s.play!.z + s.play!.yaw)).toBe(true);
       expect(s.color).toBeDefined();

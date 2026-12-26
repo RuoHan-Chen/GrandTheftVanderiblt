@@ -33,6 +33,7 @@ export class SportAudio {
     events.on("settingsChanged", (s) => { this.volume = s.volume; this.mix = s.mix; this.sync(); });
     events.on("pauseChanged", ({ paused }) => { this.paused = paused; this.sync(); });
     events.on("indoorsChanged", ({ indoors }) => { this.indoors = indoors; });
+    events.on("bullWin", () => this.perfect()); // indoors, and only for the one who rode
     watchTabAudio((on) => { this.focused = on; this.sync(); });
   }
 
@@ -70,6 +71,18 @@ export class SportAudio {
     else if (what === "chair") this.backboard(speed);
     else if (what === "catcher") this.dribble();
     this.chime(3);
+  }
+
+  /** Beer pong is made in code: a hollow plastic tick, a splash and gulps. */
+  pong({ what, speed }: Pick<GameEvents["pong"], "what" | "speed">): void {
+    const g = T.gain.pong * impactLevel(speed, T.fullSpeed.pong);
+    if (what === "throw") return this.whoosh(speed);
+    if (what === "table" || what === "floor") { const hz = what === "table" ? 1250 : 880; this.tone("sine", hz, hz * 0.86, g, 0.05); return this.hiss("bandpass", 2600, 1700, g * 0.4, 0.02); }
+    if (what === "rim") { this.tone("triangle", 620, 480, g, 0.07); return this.hiss("bandpass", 1500, 900, g * 0.6, 0.05); }
+    if (what === "sunk") { this.hiss("bandpass", 1500, 380, T.gain.splash, 0.24, 0.006); this.tone("sine", 300, 660, T.gain.splash, 0.12, 0.03); return this.chime(3); }
+    if (what === "gulp") return this.tone("sine", 260, 130, T.gain.gulp, 0.13, 0, 0.02);
+    if (what === "win") return this.perfect();
+    [392, 370, 349, 311].forEach((hz, i) => this.tone("triangle", hz, i === 3 ? hz * 0.9 : hz, T.gain.fanfare * 0.7, i === 3 ? 0.9 : 0.26, i * 0.24)); // a small sad trombone
   }
 
   bounce(speed: number): void { this.ball(impactLevel(speed, T.fullSpeed.bounce)); }

@@ -137,7 +137,7 @@ function drawWall(ctx: CanvasRenderingContext2D, k: FacadeKey, size: number, r: 
     return;
   }
   if (k.wall in F.scarrittStone) { // opt-in: Scarritt campus and stone houses, courses of uneven block length and tint that wrap at the tile edge
-    const s = F.scarrittStone[k.wall as "stone_scarritt" | "stone_archives" | "stone_house_brown" | "stone_house_pale"], course = size / (F.tileBays * s.courses), wide = size / (F.tileBays * s.blocks);
+    const s = F.scarrittStone[k.wall as "stone_scarritt" | "stone_archives" | "stone_house_brown" | "stone_house_pale" | "stone_house_cream"], course = size / (F.tileBays * s.courses), wide = size / (F.tileBays * s.blocks);
     ctx.fillStyle = css(pal.line);
     ctx.fillRect(0, 0, size, size);
     for (let row = 0; row < F.tileBays * s.courses; row++) for (let x = r() * wide, end = x + size; x < end;) {

@@ -53,8 +53,8 @@ export function layoutSignals(junctions: readonly Crossing[], taken: (x: number,
 }
 
 /** What is painted on a road: its lanes, and lines only on through streets. A road with no entry is an alley or a parking aisle. */
-export const paintOf = (w: RoadInfo | undefined): Pick<RoadRef, "lanes" | "center" | "major" | "plain"> =>
-  w?.name ? { lanes: w.lanes, ...(w.center && { center: w.center }), major: !!w.cars || w.mph >= 30 } : { plain: true };
+export const paintOf = (w: RoadInfo | undefined): Pick<RoadRef, "lanes" | "center" | "major" | "plain" | "freeway"> =>
+  w?.freeway ? { lanes: w.lanes, freeway: true } : w?.name ? { lanes: w.lanes, ...(w.center && { center: w.center }), major: !!w.cars || w.mph >= 30 } : { plain: true };
 
 /** Stop bars at every light and stop sign. */
 export const stopBars = (junctions: readonly Junction[]): StopMark[] => junctions.flatMap((j) => j.arms.filter((a) => j.control === "signal" || a.stops).map((a) => {

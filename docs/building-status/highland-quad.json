@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-25",
   "places": [
     {
       "name": "Morgan House",
@@ -31,9 +31,12 @@
         "way/544413650",
         "way/544413649"
       ],
-      "score": 90.3,
+      "score": 81,
       "pushes": [
-        "Dec 5: PR #6 codex/highland-quad"
+        "Dec 5: PR #6 codex/highland-quad",
+        "Dec 25: exterior refinement, t3/chafin-apartments-interior-fit",
+        "Dec 25: interiors, t3/chafin-apartments-interior-fit",
+        "Dec 25: surveyed outlines, stairs, ramp, walls, walks and trees, t3/chafin-apartments-interior-fit, not re-scored"
       ]
     },
     {

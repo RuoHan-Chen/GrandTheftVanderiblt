@@ -1,5 +1,6 @@
 // The ground as the game shapes it on load (src/world/terrain.ts): the baked grids, graded along the paths, then cut for sunken courts.
 import { readFileSync } from "node:fs";
+import { isDeckWay, openUnder } from "../shared/roadBridges";
 import { CONFIG } from "../src/core/config";
 import { gradeToPaths, type GradePath } from "../src/world/pathGrading";
 import { isPeabodyBridgeWay, repairPeabodyTerrainChunk } from "../src/world/peabodyBridgeLayout";
@@ -14,7 +15,8 @@ export function gameTerrain(): TerrainHeights {
     const b = read(terrain);
     heights.set(cx, cz, repairPeabodyTerrainChunk(cx, cz, decodeChunk(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)));
   }
-  gradeToPaths(heights, JSON.parse(read("paths.json").toString()) as GradePath[], { ...CONFIG.terrain.pathGrade, skip: isPeabodyBridgeWay });
+  openUnder(heights);
+  gradeToPaths(heights, JSON.parse(read("paths.json").toString()) as GradePath[], { ...CONFIG.terrain.pathGrade, skip: (id) => isPeabodyBridgeWay(id) || isDeckWay(id) });
   applyTerrainCuts(heights);
   return heights;
 }

@@ -1,3 +1,4 @@
+import { downtown } from "../../shared/broadway/frame";
 // The demolition lot: buildings that stand until something is taken out of them, fall the way they should, and leave the rest alone.
 import { readFileSync } from "node:fs";
 import { VertexData } from "@babylonjs/core";
@@ -7,7 +8,7 @@ import { chunks } from "../support/broadwayScene";
 import { CONFIG } from "../../src/core/config";
 import { BreakSite } from "../../src/props/breakSite";
 import { blast, makeBox, rayBox, Rubble, split } from "../../src/props/rubble";
-import { failing, strain, supportGraph, type Block } from "../../src/props/supportGraph";
+import { crushed, failing, loads, strain, supportGraph, tipping, type Block } from "../../src/props/supportGraph";
 import { stopNear } from "../../src/systems/shuttle";
 import { solidMesh } from "../../src/systems/testLot";
 import { groundUse } from "../../src/props/placement";
@@ -37,6 +38,21 @@ describe("what holds a building up", () => {
   it("holds nothing on glass, signs or thin air", () => {
     const g = supportGraph([block(0, 0.5, 1, 0.5, { carries: false }), block(0, 1.5, 1, 0.5)]);
     expect(strain(g, () => true)[1]).toBe(Infinity);
+  });
+});
+
+describe("weight and balance", () => {
+  const posts = Array.from({ length: 5 }, (_, i) => block(i * 4, 1.5, 0.2, 1.5, { mass: 300, strong: 2 })), decks = Array.from({ length: 4 }, (_, i) => block(i * 4 + 2, 3.2, 2, 0.2, { mass: 4000, strong: 9 })), g = supportGraph([...posts, ...decks]);
+  it("goes down through the posts, all of it, and the middle ones carry the most", () => {
+    const l = loads(g, () => true); expect(l[0]! + l[1]! + l[2]! + l[3]! + l[4]!).toBeCloseTo(5 * 300 + 4 * 4000, 3); expect(l[2]).toBeGreaterThan(l[0]!); expect(crushed(g, () => true)).toEqual([]);
+  });
+  it("crushes a post that has to take over too much, sooner when it is cracked", () => {
+    const gone = (i: number): boolean => i !== 1 && i !== 2; expect(crushed(g, gone).length).toBeGreaterThan(0);
+    const one = (i: number): boolean => i !== 2; expect(crushed(g, one).length).toBeLessThanOrEqual(crushed(g, one, () => 0.4).length); expect(crushed(g, one, () => 0.4).length).toBeGreaterThan(0);
+  });
+  it("tips over a part whose feet are all on one side", () => {
+    const tower = supportGraph([block(0, 1.5, 0.3, 1.5, { mass: 300 }), block(4, 1.5, 0.3, 1.5, { mass: 300 }), block(2, 3.2, 2.4, 0.2, { mass: 3000 }), block(2, 4.4, 2.4, 1, { mass: 3000 }), block(2, 6.4, 2.4, 1, { mass: 3000 })]);
+    expect(tipping(tower, () => true)).toEqual([]); const over = tipping(tower, (i) => i !== 1); expect(over).toHaveLength(1); expect(over[0]!.dx).toBeCloseTo(1, 5); expect(over[0]!.pieces).toHaveLength(4);
   });
 });
 
@@ -78,15 +94,24 @@ describe("the three buildings", () => {
   const shots: readonly (readonly [string, number, readonly [number, number, number]])[] = [["the insurance office, low on the front", 0, [4, 1.2, -24]], ["the insurance office, at a corner", 0, [4, 1, -26.8]], ["the tower, at a corner column", 1, [4, 1.5, 5.75]], ["the tower, third floor", 1, [4, 8, 0]], ["the saloon front", 2, [4.5, 1.5, 19]], ["the water tower's legs", 2, [1.35, 2, 28.4]]];
   it.each(shots)("lose a part to one fireball and keep the rest: %s", (_, b, at) => {
     const s = site(); s.hit(at, [-1, 0, 0]); run(s, 9);
-    expect(s.standing(b)).toBeLessThan(0.97); expect(s.standing(b)).toBeGreaterThan(0.6);
+    expect(s.standing(b)).toBeLessThan(0.92); expect(s.standing(b)).toBeGreaterThan(0.4);
     for (const o of [0, 1, 2]) if (o !== b) expect(s.standing(o)).toBeGreaterThan(0.97); // a brick may fly next door
     for (const q of s.boxes) if (q.phase !== "gone") { expect(q.p.every(Number.isFinite)).toBe(true); expect(q.p[1]).toBeGreaterThan(-0.1); }
   });
-  it("bring down what stood on a corner column, up to the roof, and nothing across the building", () => {
+  it("bring down what stood on a corner column, up to the roof, and leave the far side", () => {
     const s = site(); s.hit([4, 1.5, 5.75], [-1, 0, 0]); run(s, 9);
     const stack = PIECES.flatMap((p, i) => (p.building === 1 && p.matter === "concrete" && p.t < 0.5 && Math.abs(p.x - 3.75) < 0.1 && Math.abs(p.z - 5.75) < 0.1 ? [i] : [])), far = PIECES.flatMap((p, i) => (p.building === 1 && p.z < -1 ? [i] : []));
     expect(stack).toHaveLength(4); for (const i of stack) expect(s.boxes[i]!.phase).not.toBe("stands");
-    for (const i of far) expect(s.boxes[i]!.phase).toBe("stands");
+    expect(far.filter((i) => s.boxes[i]!.phase === "stands").length / far.length).toBeGreaterThan(0.6);
+  });
+  it("come down altogether once their foot is gone", () => {
+    const s = site(); for (const at of [[4, 1.5, 0], [4, 1.5, 5.75], [0, 1.5, 0]] as const) { s.hit(at, [-1, 0, 0]); run(s, 12); }
+    expect(s.standing(1)).toBeLessThan(0.1); expect(s.standing(0)).toBeGreaterThan(0.9);
+    const upper = PIECES.flatMap((p, i) => (p.building === 1 && p.y > 5 ? [i] : [])); expect(upper.filter((i) => s.boxes[i]!.phase === "stands")).toEqual([]);
+  });
+  it("burn up what already lies in the fire", () => {
+    const s = site(); s.hit([4, 1.2, -24], [-1, 0, 0]); run(s, 9); const bits = (): number => s.boxes.filter((b, i) => i >= PIECES.length && b.phase !== "gone" && Math.hypot(b.p[0] - 4, b.p[2] + 24) < 2).length, before = bits();
+    expect(before).toBeGreaterThan(0); s.hit([4, 0.3, -24], [0, -1, 0]); expect(bits()).toBeLessThan(before);
   });
   it("go back up as they were", () => {
     const s = site(), was = s.boxes.map((b) => [...b.p]); s.hit([4, 1.2, -24], [-1, 0, 0]); run(s, 3); s.reset(); s.update(1 / 60);
@@ -104,7 +129,7 @@ describe("what a player walks into", () => {
 
 describe("the lot", () => {
   it("is empty ground downtown, clear of buildings and streets", () => {
-    const paths = read<PathJson[]>("paths.json").filter((p) => p.points[0]![0] > 1700 && !p.id.startsWith("broadway/lots")), use = groundUse({ buildings: read("buildings.json"), fits: read("building-specs.json"), ways: paths.flatMap(fittedTerracePaths) });
+    const paths = read<PathJson[]>("paths.json").filter((p) => downtown(p.points[0]![0]) && !p.id.startsWith("broadway/lots")), use = groundUse({ buildings: read("buildings.json"), fits: read("building-specs.json"), ways: paths.flatMap(fittedTerracePaths) });
     for (const b of BUILDINGS) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const [x, z] = fromLot(b.x + i * b.hx, b.z + j * b.hz); expect(use(x, z)).toBeNull(); expect(onGroundTest(x, z)).toBe(true); expect(inLot(x, z)).toBe(true); }
     expect(toLot(...fromLot(3, -7)).map((v) => +v.toFixed(3))).toEqual([3, -7]); expect(LOT.hz).toBeGreaterThan(30);
   });

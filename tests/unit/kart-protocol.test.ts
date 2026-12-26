@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KartState } from "../../src/net/kart";
-import { parseKartOut, parseServerMsg } from "../../src/net/protocol";
+import { MAX_PLAYERS, parseKartOut, parseServerMsg } from "../../src/net/protocol";
 
 const out = (m: object) => parseKartOut(JSON.stringify(m));
 const state: KartState = {
@@ -33,7 +33,7 @@ describe("kart messages", () => {
 
   it("refuses a state that is off", () => {
     const r = state.racers[0]!;
-    for (const s of [null, { ...state, phase: "x" }, { ...state, mode: "x" }, { ...state, left: -1 }, { ...state, next: Array(17).fill(state.next[0]) }, { ...state, next: [{ id: 1.5, name: "A", vote: null }] },
+    for (const s of [null, { ...state, phase: "x" }, { ...state, mode: "x" }, { ...state, left: -1 }, { ...state, next: Array(MAX_PLAYERS + 1).fill(state.next[0]) }, { ...state, next: [{ id: 1.5, name: "A", vote: null }] },
       { ...state, racers: Array(13).fill(r) }, { ...state, racers: [{ ...r, laps: 99 }] }, { ...state, racers: [{ ...r, best: "fast" }] }, { ...state, racers: [null] }]) expect(msg(s)).toBeNull();
   });
 

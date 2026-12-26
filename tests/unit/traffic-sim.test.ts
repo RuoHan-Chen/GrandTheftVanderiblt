@@ -29,6 +29,14 @@ describe("TrafficSim", () => {
     expect(near(sim, b, T.range)).toBeGreaterThan(1);
   });
 
+  it("never drives a car past the edge of the ground", () => {
+    const edge = 400, sim = new TrafficSim([road], () => 0, (_x, z) => z < edge, [], () => 0, T.count);
+    for (let t = 0; t < 60; t += 0.1) {
+      sim.update(0.1, [{ x: 0, z: 300 }]);
+      for (const c of sim.cars) if (c.active) expect(c.z).toBeLessThan(edge);
+    }
+  });
+
   it("recycles cars left behind when every player moves away", () => {
     const sim = make();
     run(sim, [{ x: 0, z: 200 }], 20);
@@ -76,4 +84,11 @@ describe("TrafficSim", () => {
     expect(sim.nearest(car.x, car.z, 3, car.y + 15)).toBeNull();
     expect(sim.nearest(car.x, car.z, 3, car.y - 10)).toBeNull();
   });
+});
+
+it("never offers a shuttle waiting at its stop to a driver", () => {
+  const sim = make(0), bus = sim.park(0, 0, 0);
+  expect(sim.nearest(1, 0, 5)).toBe(bus);
+  bus.fixed = true;
+  expect(sim.nearest(1, 0, 5)).toBeNull();
 });

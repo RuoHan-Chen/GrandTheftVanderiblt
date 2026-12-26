@@ -6,6 +6,8 @@ import { TERRAIN_SPACING } from "../../shared/world";
 export interface GradePath { id: string; kind: string; width: number; points: [number, number][] }
 export interface GradeOptions {
   row?: { grid: number; u: readonly [number, number]; w: readonly [number, number]; feather: number; rawWeight: number };
+  /** Blocks whose walks step up and down by flights and walls: the surveyed ground stays, easing in over `feather` meters. */
+  surveyed?: readonly { grid: number; u: readonly [number, number]; w: readonly [number, number]; feather: number }[];
   sampleStep: number; shoulder: number; edgeMargin: number; smoothWindow: number; straightLen: number; maxDev: number; kinds: readonly string[]; skip: (id: string) => boolean;
 }
 
@@ -82,7 +84,11 @@ export function gradeToPaths(heights: TerrainHeights, paths: readonly GradePath[
   const kernel = [1, 4, 6, 4, 1];
   heights.adjust(x0 - margin, z0 - margin, x1 + margin, z1 + margin, (x, z, h) => {
     const i = Math.round(x / TERRAIN_SPACING), j = Math.round(z / TERRAIN_SPACING);
-    const grade = target(i, j, h);
+    let grade = target(i, j, h);
+    for (const block of o.surveyed ?? []) {
+      const [u, w] = toGrid(block.grid, x, z), inside = Math.min(u - block.u[0], block.u[1] - u, w - block.w[0], block.w[1] - w);
+      if (inside > 0) grade += (h - grade) * smoothstep(inside / block.feather);
+    }
     const row = o.row;
     if (!row || bestD[at(i, j)] === Infinity) return grade;
     const [u, w] = toGrid(row.grid, x, z);

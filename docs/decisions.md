@@ -141,3 +141,11 @@ Owner's call. An NPC you talk to may read a recent Vanderbilt Hustler headline, 
 - The key gives the type last picked for the rest of the visit. It is not saved.
 - Online, the scooter type travels in the byte the bike type already used, so the relay did not change. An older client sees a plain scooter.
 - Asked for by the user: running (Shift) went from 8.25 to 7 m/s, so every ride beats it on pavement. People who chase the player went from 6.5 to 5.5 m/s at most, the same share, so they are still outrun. Track dash times set before this are faster than anyone can run now.
+
+## 2026-12-26 Beer pong
+- Asked for by the user: beer pong at the fraternity houses against someone run by the game, and a win sends you to Cook Out (`src/systems/beerPong.ts`, rules and ball in `src/sim/beerPong.ts`, poses in `src/player/pongPose.ts`, numbers in `CONFIG.beerPong`).
+- Played on the tables the houses already had: SAE, ATO, Sigma Nu, Phi Psi and Kappa Sigma. Their places are in `shared/pongTables.ts`, which the building models and the game both read. The cups were part of the buildings and are now drawn by the game, so they can be taken away.
+- Ten cups each, two throws a turn, both in gives the balls back, and cups are racked again as they run out. Look at a cup, hold click and let go in the green. The other player sinks about one throw in three.
+- Every cup you drink makes you tipsier: the view sways, the walk rocks and the aim wanders. With Reduce camera motion on the view stays still. It wears off a little after leaving the table or reaching Cook Out.
+- The winner drinks the last cup and passes out (`src/systems/passOut.ts`, numbers in `CONFIG.beerPong.passOut`). Asked for by the user: the eyes shut and open twice, the body tips over sideways and the camera rolls with it, the eyes shut, and the same two blinks open them again in a booth at Cook Out. The keys are off until then. With Reduce camera motion on it is a plain fade and the camera does not roll. The seats are in `shared/cookOutArrival.ts`, and the first free one is used. With no seat or no interior the player wakes up standing. Friends online see the player standing until they sit in the booth.
+- Local to each player, like spikeball: friends online see you standing at the table, not the game.

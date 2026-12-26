@@ -1,4 +1,5 @@
 import type { Override, Volume, Massing, SlabTone } from "../buildingSpecs";
+import { PONG } from "../pongTables";
 import { pongTable } from "./yardTable";
 import { houseDetails } from "./houseDetails";
 import { windowFrame } from "./windowFrame";
@@ -514,7 +515,7 @@ for (const [row, w] of [-20.77, -23.68, -26.62, -29.39].entries()) {
     }
   }
 }
-pongTable({ box, beam }, -538.28, -26.03, floor);
+pongTable({ box, beam }, PONG.sae);
 // Lounge along the blank wall opposite the table, with a cooler at each end.
 for (const z of [-24.05, -26.25]) {
   box(-543.47, z, floor, 0.92, 2.11, 0.31, "deck");

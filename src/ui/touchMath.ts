@@ -25,6 +25,7 @@ export function touchLayout(c: TouchCtx): TouchLayout {
   if (c.ride) return { ...NONE, use: b("GET OFF", "KeyE"), act: b("SLAP", "Mouse0"), slide: b("KICK", "Mouse2"), jump: b("HOP", "Space") };
   if (c.lawn === "playing") return { ...NONE, use: b("LEAVE", CONFIG.lawnGames.leaveKey), act: b("HIT", "Mouse0"), slide: b("OVER", CONFIG.lawnGames.overKey), jump: b("JUMP", "Space") };
   if (c.spike) return { ...NONE, use: b("LEAVE", CONFIG.spikeball.leaveKey), act: b("HIT", "Mouse0"), slide: b("SMASH", CONFIG.spikeball.nowKey), jump: b("JUMP", "Space") };
+  if (c.pong) return { ...NONE, use: b("LEAVE", CONFIG.beerPong.leaveKey), act: b("THROW", "Mouse0"), slide: b("CANCEL", CONFIG.beerPong.cancelKey) };
   if (c.flying) return { ...NONE, down: b("DOWN", "KeyC"), jump: b("UP", "Space") };
   if (c.disc) return { ...NONE, act: b("THROW", "Mouse0"), slide: b("CANCEL", "Mouse2"), jump: b("JUMP", "Space") };
   if (c.ball) return { ...NONE, use: b(c.ball === "held" ? "DROP" : "FETCH", "KeyE"), act: b("SHOOT", "Mouse0"), jump: b("JUMP", "Space") };

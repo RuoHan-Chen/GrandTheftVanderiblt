@@ -36,7 +36,7 @@ function member(m: MeshData, a: Vector3, b: Vector3, across: Vector3, width: num
   }
 }
 
-function materialize(scene: Scene, name: string, d: MeshData, mat: StandardMaterial, solid: boolean): Mesh {
+export function materialize(scene: Scene, name: string, d: MeshData, mat: StandardMaterial, solid: boolean): Mesh {
   const mesh = new Mesh(name, scene);
   const v = new VertexData();
   v.positions = new Float32Array(d.positions); v.indices = new Uint32Array(d.indices); v.normals = new Float32Array(d.normals); v.uvs = new Float32Array(d.uvs);

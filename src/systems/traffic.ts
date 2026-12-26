@@ -1,4 +1,5 @@
 import { type InstancedMesh, type Mesh, type Scene, type StandardMaterial, TransformNode } from "@babylonjs/core";
+import { STOPS } from "../../shared/broadway/street";
 import { garageCars, townhouseCars } from "../../shared/villageGarage";
 import { CONFIG } from "../core/config";
 import { vertexColorMaterial } from "../player/avatar";
@@ -17,7 +18,7 @@ import { type CarSpot, type Pt, type SimCar, TrafficSim } from "../sim/trafficSi
 const T = CONFIG.traffic;
 /** Where a model's wheels sit, as in CONFIG.traffic.models. */
 interface Layout { axleF: number; axleR: number; wheelX: number; wheelR: number; colliderR: number; colliderH: number }
-type HeightAt = (x: number, z: number) => number;
+type HeightAt = (x: number, z: number, y?: number) => number;
 type Visit = (source: (c: Circle) => void) => void;
 export type Car = SimCar;
 export interface CarDriveFx { steer?: number; pitch?: number; roll?: number; vLong?: number; dt?: number; slope?: number; squat?: number } // slope: the whole car's nose angle
@@ -57,9 +58,10 @@ export class Traffic implements System {
   ) {
     this.sim = new TrafficSim(roads, heightAt, loaded, junctions, clock, count, turns, shuttle);
     for (const { x, z, yaw } of [...garageCars, ...townhouseCars]) this.sim.park(x, z, yaw);
+    for (const { bus } of STOPS) if (bus) this.sim.park(bus.x, bus.z, bus.yaw).fixed = true;
     this.cars = this.sim.cars;
     this.mat = vertexColorMaterial(scene, "car");
-    this.cars.forEach((car, i) => this.addBody(car, car.bus ? "shuttle" : T.kinds[i % T.kinds.length]!, (i * 3 + Math.floor(i / T.kinds.length)) % T.colors.length));
+    this.cars.forEach((car, i) => this.addBody(car, car.bus || car.fixed ? "shuttle" : T.kinds[i % T.kinds.length]!, (i * 3 + Math.floor(i / T.kinds.length)) % T.colors.length));
   }
 
   private mat: StandardMaterial;
@@ -92,7 +94,7 @@ export class Traffic implements System {
 
   private moveParked(car: Car, x: number, z: number, yaw: number): boolean {
     if (car.driven) return false;
-    Object.assign(car, { x, z, yaw, y: this.heightAt(x, z) });
+    Object.assign(car, { x, z, yaw, y: this.heightAt(x, z, this.player().y) });
     this.place(car);
     return true;
   }
@@ -165,10 +167,11 @@ export class Traffic implements System {
   set onEject(f: TrafficSim["onEject"]) { this.sim.onEject = f; }
 
   door(c: Car): Pt | null { return this.sim.door(c); }
+  set streetNear(f: TrafficSim["streetNear"]) { this.sim.streetNear = f; }
   resume(car: Car): void { this.sim.resume(car); }
-  roadNear(x: number, z: number, range: number): boolean { return this.sim.laneNear(x, z, range) !== null; }
+  roadNear(x: number, z: number, range: number, y?: number): boolean { return this.sim.laneNear(x, z, range, y) !== null; }
   /** A car on the closest lane within range, for the hotbar car slot. Null when no road is that near. */
-  summon(x: number, z: number, range: number): Car | null { return this.sim.summon(x, z, range); }
+  summon(x: number, z: number, range: number, y?: number): Car | null { return this.sim.summon(x, z, range, y); }
   /** The node a car is drawn on, for animations that scale it or lift it. */
   rootOf(car: Car): TransformNode | null { return this.vis.get(car)?.root ?? null; }
   take(car: Car): void { this.sim.take(car); }
@@ -191,7 +194,7 @@ export class Traffic implements System {
 
   update(dt: number): void {
     const obstacles: Pt[] = [];
-    this.people((c) => obstacles.push({ x: c.x, z: c.z }));
+    this.people((c) => obstacles.push({ x: c.x, z: c.z, y: c.y0 }));
     this.sim.update(dt, [this.player()], obstacles);
     for (const car of this.cars) {
       if (!car.driven && car.active) {
@@ -216,7 +219,7 @@ export class Traffic implements System {
     if (v.root.isEnabled() !== c.active) v.root.setEnabled(c.active);
     if (!c.active) return;
     v.root.position.set(c.x, c.y, c.z);
-    v.root.rotation.set(v.slope ?? hillPitch(c.x, c.z, c.yaw, v.layout.axleF, v.layout.axleR, this.heightAt), c.yaw, 0);
+    v.root.rotation.set(v.slope ?? hillPitch(c.x, c.z, c.yaw, v.layout.axleF, v.layout.axleR, (x, z) => this.heightAt(x, z, c.y)), c.yaw, 0);
     v.body.rotation.set(v.pitch, 0, v.roll);
     v.body.position.y = -v.squat;
     for (const w of v.wheels) {

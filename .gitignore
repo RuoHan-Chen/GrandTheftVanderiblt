@@ -6,6 +6,7 @@ data/*
 /data/osm/*
 !/data/osm/campus.json
 !/data/osm/broadway.json
+!/data/osm/road.json
 !/data/lidar/
 /data/lidar/*
 !/data/lidar/out/
@@ -13,6 +14,7 @@ data/*
 !/data/lidar/out/building-chm.json
 !/data/lidar/out/building-heights.json
 !/data/lidar/out/broadway-heights.json
+!/data/lidar/out/road-heights.json
 /public/world/*
 !/public/world/.gitkeep
 !/public/world/buildings.json
@@ -23,6 +25,8 @@ data/*
 !/public/world/props.json
 !/public/world/map-context.json
 !/public/world/skyline.json
+!/public/world/city.terrain.bin
+!/public/world/parking.json
 !/public/world/roads.json
 !/public/world/terrain.json
 !/public/world/trees.json

@@ -1,4 +1,5 @@
 import { toGrid } from "../grid";
+import { PONG } from "../pongTables";
 import type { Massing, Override, SlabTone, Volume } from "../buildingSpecs";
 
 const slabs: NonNullable<Massing["slabs"]> = [],
@@ -594,9 +595,8 @@ face(-319.62, 123.85, "u", true).sash(5.48);
 face(-319.62, 118.06, "u", true).sash(5.48);
 for (const u of [-321.58, -317.44]) face(u, 101.08, "w", true).sash(2.33);
 face(-319.4, 101.08, "w", true).door(balconyY);
-// Regulation-size folding table with painted sidelines and two ten-cup racks.
-const pongU = -321.35,
-  pongW = 96.78;
+// Regulation-size folding table with painted sidelines. The cups on it belong to src/systems/beerPong.ts.
+const { u: pongU, w: pongW } = PONG.kappaSigma;
 const tableTop = balconyY + 0.76;
 box(pongU, pongW, tableTop - 0.063, 0.76, 2.44, 0.063, "recTurf");
 for (const side of [-1, 1]) {
@@ -605,32 +605,8 @@ for (const side of [-1, 1]) {
   for (const x of [-0.29, 0.29])
     box(pongU + x, pongW + side * 0.87, balconyY, 0.05, 0.055, 0.7, "iron");
   box(pongU, pongW + side * 0.87, balconyY + 0.21, 0.6, 0.04, 0.04, "slate");
-  for (let row = 0; row < 4; row++)
-    for (let j = 0; j <= row; j++) {
-      const u = pongU + (j - row / 2) * 0.145,
-        w = pongW + side * (0.702 + row * 0.127);
-      // Offset the rotated layer slightly so the octagonal rims never flicker.
-      for (const turn of [0, 45]) {
-        const base = tableTop + (turn ? 0.0005 : 0);
-        box(u, w, base, 0.078, 0.078, 0.07, "cupRed", undefined, turn);
-        box(u, w, base + 0.07, 0.096, 0.096, 0.056, "cupRed", undefined, turn);
-        box(u, w, base + 0.126, 0.102, 0.102, 0.012, "white", undefined, turn);
-        box(
-          u,
-          w,
-          base + 0.138,
-          0.081,
-          0.081,
-          0.003,
-          "garlandCoralDeep",
-          undefined,
-          turn,
-        );
-      }
-    }
 }
 box(pongU, pongW, tableTop, 0.71, 0.025, 0.008, "white");
-box(pongU + 0.19, pongW - 0.24, tableTop, 0.046, 0.046, 0.046, "white");
 // Ice chest against the rail, outside the throwing lanes.
 box(-318.7, 94, balconyY, 0.88, 0.54, 0.47, "cupRed");
 box(-318.7, 94, balconyY + 0.47, 0.91, 0.57, 0.09, "white");

@@ -41,7 +41,7 @@ function parsePlace(value: unknown, where: string): StatusPlace {
   const p = record(value, where);
   const buildings = list(p.buildings, `${where}.buildings`).map((id) => {
     const s = text(id, `${where}.buildings`);
-    if (!/^(way|relation)\/\d+(#\d+)?$/.test(s)) throw new Error(`${where}: "${s}" is not an OSM id like way/123`);
+    if (!/^(road\/)?(way|relation)\/\d+(#\d+)?$/.test(s)) throw new Error(`${where}: "${s}" is not an OSM id like way/123`);
     return s;
   });
   if (!buildings.length) throw new Error(`${where}: no buildings`);

@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-26",
+  "places": [
+    {
+      "name": "Gilbert Mansion",
+      "buildings": [
+        "road/way/453786624"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Amerigo",
+      "buildings": [
+        "road/way/544658960"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Renasant Bank",
+      "buildings": [
+        "road/way/574106121"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "AT&T",
+      "buildings": [
+        "road/way/574106122"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Pizza Hut",
+      "buildings": [
+        "road/way/575898132"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Hayes Street Hotel",
+      "buildings": [
+        "road/way/592153814"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Las Palmas",
+      "buildings": [
+        "road/way/617443147"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Saltine",
+      "buildings": [
+        "road/way/661155598"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Courtyard Nashville Vanderbilt/West End",
+      "buildings": [
+        "road/way/683936792"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Graduate by Hilton Nashville",
+      "buildings": [
+        "road/way/779558416"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    },
+    {
+      "name": "Other buildings on West End Avenue and Hayes Street",
+      "buildings": [
+        "road/way/538550020",
+        "road/way/660617178",
+        "road/way/683936793",
+        "road/way/683962484",
+        "road/way/770635708",
+        "road/way/770635717",
+        "road/way/770635729",
+        "road/way/778520467",
+        "road/way/778520471",
+        "road/way/817961048",
+        "road/way/817961049",
+        "road/way/817961051",
+        "road/way/817961052",
+        "road/way/817961060",
+        "road/way/817962486",
+        "road/way/817962487",
+        "road/way/817965619",
+        "road/way/817967636",
+        "road/way/817967637",
+        "road/way/1390777179"
+      ],
+      "score": null,
+      "pushes": [
+        "Dec 26: West End Avenue"
+      ]
+    }
+  ]
+}

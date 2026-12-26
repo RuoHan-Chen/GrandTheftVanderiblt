@@ -1,3 +1,5 @@
+import { widthOf, type Taper } from "../props/roadTaper";
+import { CONFIG } from "../core/config";
 import { bufferPolyline, dedupe, type MeshData, type Pt } from "./pathsGeometry";
 
 // Pure helpers for road markings, crosswalks and vertex-colored strips. No Babylon imports so all of it is unit tested.
@@ -7,7 +9,7 @@ type HeightAt = (x: number, z: number) => number;
 export interface Col { t: number; mul: number } // t: -1 left edge .. 1 right edge; mul: brightness factor
 export interface Strip { cols: readonly Col[]; step: number; joint: number; jointHalf: number; jointMul: number; tint: number }
 /** lanes: along the points and against them. major: a through street with painted lines. plain: a driveway or alley, no paint. All from roads.json; without them the width decides. */
-export interface RoadRef { points: Pt[]; width: number; lanes?: readonly [number, number]; center?: true; major?: boolean; plain?: true }
+export interface RoadRef { points: Pt[]; width: number; tapers?: readonly Taper[]; lanes?: readonly [number, number]; center?: true; major?: boolean; plain?: true; freeway?: true }
 export interface Crossing { x: number; z: number; dx: number; dz: number; width: number } // (dx,dz): unit road direction
 export interface CrossOpts { minRoad: number; maxCos: number; tol: number; dedupe: number }
 export interface ZebraOpts { bar: number; pitch: number; depth: number; margin: number }
@@ -183,7 +185,7 @@ export function styledStrip(points: Pt[], width: number, maxMitre: number, s: St
 // Otherwise by width: center line (yellow dashes), lane lines (white dashes) and edge lines (white). Pieces over side roads or crosswalks are dropped.
 export function roadMarkings(road: RoadRef, roads: RoadRef[], cross: Crossing[], o: MarkOpts): Markings {
   const out: Markings = { white: [], yellow: [] };
-  const w = road.width;
+  const w = road.width - (road.freeway ? 2 * CONFIG.freeway.shoulder : 0);
   const free = (seg: Pt[], noCross: boolean) => {
     const p = dedupe(seg);
     const cum = cumulative(p), probes = [p[0]!, pointAt(p, cum, cum[cum.length - 1]! / 2), p[p.length - 1]!];
@@ -202,6 +204,10 @@ export function roadMarkings(road: RoadRef, roads: RoadRef[], cross: Crossing[],
     if (f && b && !road.major) return out;
     for (let k = 1; k < f; k++) lay(at(w / 2 - k * lane), o.dash, o.gap, true, out.white);
     for (let k = 1; k < b; k++) lay(at(k * lane - w / 2), o.dash, o.gap, true, out.white);
+    if (road.freeway) { // solid lines beside the shoulders, yellow on the driver's left
+      lay(at(w / 2), o.edgeLen, 0, false, f ? out.white : out.yellow);
+      lay(at(-w / 2), o.edgeLen, 0, false, f ? out.yellow : out.white);
+    }
     if (!f || !b) return out;
     const right = w / 2 - f * lane, left = b * lane - w / 2;
     lay(at(right + o.doubleGap), o.edgeLen, 0, true, out.yellow);
@@ -210,7 +216,7 @@ export function roadMarkings(road: RoadRef, roads: RoadRef[], cross: Crossing[],
     return out;
   }
   if (w >= o.edgeMinWidth) {
-    const e = bufferPolyline(road.points, w - 2 * o.edgeInset, 3);
+    const e = bufferPolyline(road.points, widthOf(road, 2 * o.edgeInset), 3);
     if (e) { lay(e.left, o.edgeLen, 0, false, out.white); lay(e.right, o.edgeLen, 0, false, out.white); }
   }
   if (w >= o.centerMinWidth) lay(road.points, o.dash, o.gap, true, out.yellow);

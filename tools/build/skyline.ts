@@ -1,7 +1,7 @@
 // data/osm/skyline.json -> public/world/skyline.json: tall buildings as footprint and height. Run: npx tsx tools/build/skyline.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { toLocal } from "../../shared/coords";
-import type { SkylineJson } from "../../src/world/skyline";
+import type { SkylineJson } from "../../src/world/cityTiles";
 
 type Geo = { lat: number; lon: number }[];
 interface El { type: string; tags: Record<string, string>; geometry?: Geo; members?: { role: string; geometry?: Geo }[] }

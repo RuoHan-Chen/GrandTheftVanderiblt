@@ -25,7 +25,7 @@ Keep panel corners concentric using `--r-in` and `--gap`, with `border-radius: c
 Pick one of two archetypes based on the sport's layout:
 
 ### A. Bottom-Dock Sport Bar (default)
-Used by: **Disc Golf**, **Frisbee Catch**, **Basketball**, **Field Goals**, **Volleyball**, **Spikeball**, **Track Dash**, **Daily Speed Run**.
+Used by: **Disc Golf**, **Frisbee Catch**, **Basketball**, **Field Goals**, **Volleyball**, **Spikeball**, **Beer Pong**, **Track Dash**, **Daily Speed Run**.
 
 Build it with `createSportBar(dock, extraClass?)` from [sportBar.ts](../src/ui/sportBar.ts), which creates the exact three-column grid (`.u-panel.u-disc`):
 

@@ -239,6 +239,15 @@ function paintSignSlot(ctx: CanvasRenderingContext2D, sign: FittedSign, rect: Si
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
+  const write = (text: string, x: number, y: number, room: number, px: number): void => {
+    if (sign.outline) {
+      ctx.strokeStyle = sign.outline;
+      ctx.lineWidth = px * 0.12;
+      ctx.lineJoin = "round";
+      ctx.strokeText(text, x, y, room);
+    }
+    ctx.fillText(text, x, y, room);
+  };
   const fontFam = sign.layout === "stacked" || !sign.subtitle ? `"Arial Black", Impact, sans-serif` : S.fontFamily;
   if (sign.layout === "stacked") {
     const chars = [...sign.text.replace(/\s+/g, "")];
@@ -256,13 +265,13 @@ function paintSignSlot(ctx: CanvasRenderingContext2D, sign: FittedSign, rect: Si
     const lines = sign.text.split("\n");
     const step = (drawH - padY) / lines.length;
     ctx.font = `900 ${(step * 0.94 * scale).toFixed(1)}px ${fontFam}`;
-    lines.forEach((line, i) => ctx.fillText(line, drawW / 2, padY / 2 + (i + 0.5) * step, drawW - padX));
+    lines.forEach((line, i) => write(line, drawW / 2, padY / 2 + (i + 0.5) * step, drawW - padX, step * 0.94 * scale));
   } else {
     const usableW = drawW - padX * 1.4;
     const mainY = sign.subtitle ? drawH * 0.40 : drawH * 0.52;
     const basePx = (sign.subtitle ? drawH * 0.25 : drawH * 0.64) * scale;
     ctx.font = `900 ${basePx.toFixed(1)}px ${fontFam}`;
-    ctx.fillText(sign.text, drawW / 2, mainY, usableW);
+    write(sign.text, drawW / 2, mainY, usableW, basePx);
     if (sign.subtitle) {
       const subPx = drawH * 0.18 * scale;
       ctx.font = `700 ${subPx.toFixed(1)}px ${S.fontFamily}`;
@@ -278,14 +287,18 @@ function paintSignSlot(ctx: CanvasRenderingContext2D, sign: FittedSign, rect: Si
  * Meshes go into `out` as they are made, so a caller that fails midway can still dispose them. Yields after each batch.
  */
 export function* buildChunkSignsSteps(scene: Scene, name: string, placed: readonly PlacedSign[], out: Mesh[]): Generator<void> {
-  for (let i = 0; i < placed.length; i += S.batchSigns) {
-    const mesh = buildChunkSignsMesh(scene, i ? `${name}${i / S.batchSigns}` : name, placed.slice(i, i + S.batchSigns));
+  const batches = [false, true].flatMap((lit) => {
+    const group = placed.filter((p) => (p.sign.lit ?? false) === lit);
+    return Array.from({ length: Math.ceil(group.length / S.batchSigns) }, (_, i) => group.slice(i * S.batchSigns, (i + 1) * S.batchSigns));
+  });
+  for (const [i, batch] of batches.entries()) {
+    const mesh = buildChunkSignsMesh(scene, i ? `${name}${i}` : name, batch);
     if (mesh) out.push(mesh);
-    if (i + S.batchSigns < placed.length) yield;
+    if (i + 1 < batches.length) yield;
   }
 }
 
-/** Build one batched Mesh + DynamicTexture atlas for the given signs. */
+/** Build one batched Mesh + DynamicTexture atlas for the given signs, all lit or all plain. */
 export function buildChunkSignsMesh(scene: Scene, name: string, placed: readonly PlacedSign[]): Mesh | null {
   if (!placed.length) return null;
   const plan = planSignAtlas(placed.length);
@@ -306,6 +319,10 @@ export function buildChunkSignsMesh(scene: Scene, name: string, placed: readonly
   if (placed.some((p) => p.sign.bg === "transparent" || p.sign.motif === "vee" || p.sign.motif === "crossing")) tex.hasAlpha = true;
   mat.specularColor = Color3.Black();
   mat.backFaceCulling = true;
+  if (placed[0]!.sign.lit) {
+    mat.emissiveColor = Color3.White();
+    mat.disableLighting = true;
+  }
 
   const mesh = new Mesh(name, scene);
   const verts = new VertexData();

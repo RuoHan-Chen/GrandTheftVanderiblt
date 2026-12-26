@@ -22,10 +22,10 @@ const leftNormal = (a: Pt, b: Pt): Pt => {
 
 // Offsets a polyline to both sides by width/2 with mitred joins (length capped at maxMitre half widths).
 // Returns null when fewer than two distinct points remain.
-export function bufferPolyline(points: Pt[], width: number, maxMitre = 3): Ribbon | null {
+/** width: one number, or the width at each point of the line. */
+export function bufferPolyline(points: Pt[], width: number | ((p: Pt) => number), maxMitre = 3): Ribbon | null {
   const p = dedupe(points);
   if (p.length < 2) return null;
-  const h = width / 2;
   const left: Pt[] = [], right: Pt[] = [];
   for (let i = 0; i < p.length; i++) {
     const nPrev = i > 0 ? leftNormal(p[i - 1]!, p[i]!) : null;
@@ -39,7 +39,7 @@ export function bufferPolyline(points: Pt[], width: number, maxMitre = 3): Ribbo
         scale = Math.min(maxMitre, 1 / Math.max(n[0] * nPrev[0] + n[1] * nPrev[1], 1e-9));
       } else n = nPrev; // 180 degree reversal
     }
-    const o = h * scale;
+    const o = (typeof width === "number" ? width : width(p[i]!)) / 2 * scale;
     left.push([p[i]![0] + n[0] * o, p[i]![1] + n[1] * o]);
     right.push([p[i]![0] - n[0] * o, p[i]![1] - n[1] * o]);
   }

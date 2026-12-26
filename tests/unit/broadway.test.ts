@@ -6,7 +6,7 @@ import type { RoadsJson } from "../../shared/roads";
 import { roadTest } from "../../src/props/roadSurface";
 import { stopBars } from "../../src/props/signalLayout";
 import { BROADWAY_FITS } from "../../shared/broadway/compile";
-import { CROSS, curbsAt, downtown, street, toStreet } from "../../shared/broadway/frame";
+import { EXTENT, CROSS, curbsAt, downtown, street, toStreet } from "../../shared/broadway/frame";
 import { type Op } from "../../shared/broadway/kit";
 import { BOLLARDS, BRIDGE, bridgeDeck, broadwayLamps, broadwayTrees, clearOfDoor, LANTERNS, PIECES, place, RIVER_WALL, STOPS } from "../../shared/broadway/street";
 import { covered, cut, tidyFace } from "../../shared/broadway/tidy";
@@ -135,9 +135,12 @@ describe("the shuttle", () => {
       expect(STOPS.find((q) => q.id === s.to)!.id).not.toBe(s.id);
       expect(downtown(s.at.x)).toBe(s.id === "broadway");
       expect(stopNear(s.at.x + 1, s.at.z)).toBe(s);
+      const { x, z, yaw } = s.bus!, door = [x + Math.cos(yaw) * 2 + Math.sin(yaw) * 2.2, z - Math.sin(yaw) * 2 + Math.cos(yaw) * 2.2] as const;
+      expect(stopNear(...door), "beside the waiting bus, at its door").toBe(s);
       expect(stopNear(s.arrive.x, s.arrive.z), "you step off clear of the prompt").toBeUndefined();
       expect(Math.hypot(s.arrive.x - s.at.x, s.arrive.z - s.at.z)).toBeLessThan(12);
     }
+    expect(Math.hypot(STOPS[0]!.at.x, STOPS[0]!.at.z), "on campus, by Kirkland Hall").toBeLessThan(100);
     const { x, z } = STOPS[1]!.arrive;
     expect(onGround([x, z])).toBe(true);
     expect(buildings.some((b) => pointInPolygon(x, z, b.footprint))).toBe(false);
@@ -204,7 +207,7 @@ describe("the corners", () => {
   const roads = JSON.parse(readFileSync("public/world/roads.json", "utf8")) as RoadsJson, here = roads.junctions.filter((j) => downtown(j.x));
   it("paint every stop line on Broadway between the middle line and the curb", () => {
     let seen = 0;
-    for (const j of here) for (const a of j.arms) if (a.name === "Broadway") {
+    for (const j of here) for (const a of j.arms) if (a.name === "Broadway" && toStreet(j.x, j.z)[0] > EXTENT.u[0]) { // the curb scan starts there, the corner before it is in road-buildings.test.ts
       const bar = stopBars([{ ...j, arms: [a] } as never])[0];
       if (!bar) continue;
       const ends = [-1, 1].map((k) => toStreet(bar.x + bar.dz * bar.half * k, bar.z - bar.dx * bar.half * k)[1]), [n, s] = curbsAt(toStreet(bar.x, bar.z)[0]);

@@ -18,6 +18,12 @@ export interface SpikeBall extends Spot { vx: number; vz: number; vh: number }
 /** One hit, known a moment ahead so the arm can be there: when and where hand and ball meet, and the way the hand goes through it. */
 export interface Stroke extends Spot { kind: StrokeKind; at: number; nx: number; nz: number; nh: number }
 export interface SpikePlayer { readonly team: Team; x: number; z: number; jump: number; speed: number; yaw: number; human: boolean; stroke: Stroke | null }
+export interface SpikeSnap {
+  b: [number, number, number, number, number, number];
+  ph: Phase; sc: [number, number]; srv: number; turn: Team; tc: number; flt: number; rally: number; last: number; only: number; onNet: boolean; trn: number;
+  plan: { who: number; x: number; z: number; h: number; at: number; smash: boolean } | null;
+  pos: [number, number, number][]; // NPC positions [x, z, yaw]
+}
 export type SpikeEvent =
   | { kind: "touch"; touch: StrokeKind; who: number }
   | { kind: "net"; hard: number }
@@ -70,7 +76,13 @@ export class SpikeballSim {
   private readyAt = 0;
   private struck: { exit: { x: number; z: number } | null; power: number } | null = null; // the hit on its way down to the net
   private swing: { left: number; yaw: number; now: boolean } | null = null;
+  private swings = new Map<number, { left: number; yaw: number; now: boolean }>(); // non-host remote human swings
+  private bookeds = new Map<number, { yaw: number; smash: boolean }>();
   private aimed: { power: number; yaw: number } | null = null; // the serve being tossed up
+  /** When true, ball/score/AI transitions are driven by snapshots from the match host. */
+  remoteDriven = false;
+  /** Local seat index when playing in a multiplayer match (-1 uses first human). */
+  localSeat = -1;
   private from: Spot = { x: 0, z: 0, h: 0 };
   private pickAt = -1;
   private over = false;
@@ -85,7 +97,7 @@ export class SpikeballSim {
   /** Events since the last call. */
   drain(): SpikeEvent[] { const e = this.events; this.events = []; return e; }
 
-  get human(): number { return this.players.findIndex((p) => p.human); }
+  get human(): number { return this.localSeat >= 0 ? this.localSeat : this.players.findIndex((p) => p.human); }
   get receiver(): number { return this.spot.indexOf((this.spot[this.server]! + 2) % 4); }
   /** The human serves next and holds the ball. */
   get humanServes(): boolean { return this.phase === "serve" && !!this.players[this.server]!.human; }
@@ -110,9 +122,10 @@ export class SpikeballSim {
   post(i: number): { x: number; z: number } { const a = this.turned + this.spot[i]! * QUARTER; return { x: Math.sin(a) * S.postR, z: Math.cos(a) * S.postR }; }
 
   /** A person takes the place of the closest player. The match starts over, with their serve. */
-  join(x: number, z: number): number {
-    const d = (p: SpikePlayer): number => Math.hypot(p.x - x, p.z - z), i = this.players.reduce((best, p, k) => (d(p) < d(this.players[best]!) ? k : best), 0), p = this.players[i]!;
+  join(x: number, z: number, seat?: number): number {
+    const d = (p: SpikePlayer): number => Math.hypot(p.x - x, p.z - z), i = seat ?? this.players.reduce((best, p, k) => (d(p) < d(this.players[best]!) ? k : best), 0), p = this.players[i]!;
     Object.assign(p, { human: true, x, z, jump: 0, stroke: null });
+    this.localSeat = seat ?? -1;
     this.score[0] = this.score[1] = 0;
     this.over = false; this.faults = 0;
     this.server = i;
@@ -124,8 +137,41 @@ export class SpikeballSim {
   leave(): void {
     const p = this.players[this.human];
     this.swing = null;
+    this.swings.clear(); this.bookeds.clear();
+    this.localSeat = -1; this.remoteDriven = false;
     if (p) Object.assign(p, { human: false, stroke: null, jump: 0 });
     if (this.phase === "rally") this.replan();
+  }
+
+  /** Where player `i` really is (for host tracking remote humans). */
+  setPlayerPose(i: number, x: number, z: number, jump: number, yaw: number): void { const p = this.players[i]; if (p) Object.assign(p, { x, z, yaw, jump: Math.max(0, jump) }); }
+  setSeatHuman(i: number, human: boolean): void { const p = this.players[i]; if (p) p.human = human; if (!human) { this.swings.delete(i); this.bookeds.delete(i); } }
+  /** Host executes a remote human's serve. */
+  remoteServe(i: number, power: number, yaw: number): void { if (this.phase === "serve" && this.server === i) this.toss(power, yaw); }
+  /** Host executes a remote human's swing. */
+  remoteHit(i: number, yaw: number, now = false): void { if (this.phase === "rally") this.swings.set(i, { left: S.human.swingSec, yaw, now }); }
+
+  snapshot(): SpikeSnap {
+    const b = this.ball;
+    return {
+      b: [b.x, b.z, b.h, b.vx, b.vz, b.vh],
+      ph: this.phase, sc: [this.score[0], this.score[1]], srv: this.server, turn: this.turn, tc: this.touches, flt: this.faults, rally: this.rally, last: this.last, only: this.only, onNet: this.onNet, trn: this.turned,
+      plan: this.plan ? { who: this.plan.who, x: this.plan.x, z: this.plan.z, h: this.plan.h, at: this.plan.at - this.time, smash: this.plan.smash } : null,
+      pos: this.players.map((p) => [p.x, p.z, p.yaw]),
+    };
+  }
+
+  applySnapshot(s: SpikeSnap): void {
+    const [x, z, h, vx, vz, vh] = s.b;
+    Object.assign(this.ball, { x, z, h, vx, vz, vh });
+    this.phase = s.ph; this.score[0] = s.sc[0]; this.score[1] = s.sc[1];
+    this.server = s.srv; this.turn = s.turn; this.touches = s.tc; this.faults = s.flt;
+    this.rally = s.rally; this.last = s.last; this.only = s.only; this.onNet = s.onNet; this.turned = s.trn;
+    this.plan = s.plan ? { who: s.plan.who, x: s.plan.x, z: s.plan.z, h: s.plan.h, at: this.time + s.plan.at, smash: s.plan.smash, strain: 0 } : null;
+    s.pos.forEach(([px, pz, pyaw], i) => {
+      const p = this.players[i];
+      if (p && !p.human) Object.assign(p, { x: px, z: pz, yaw: pyaw });
+    });
   }
 
   /** Where the human really is. */
@@ -151,16 +197,44 @@ export class SpikeballSim {
 
   private tick(dt: number): void {
     this.time += dt; this.t += dt;
-    if (this.swing && (this.swing.left -= dt) <= 0) this.whiff();
     for (const p of this.players) if (p.stroke && this.time - p.stroke.at > S.strokeSec) p.stroke = null;
+    if (this.remoteDriven) {
+      if (this.phase === "rally" || this.phase === "toss") { this.advance(dt); if (this.ball.h < S.ballR) { this.ball.h = S.ballR; this.ball.vh = 0; } }
+      else if (this.phase === "serve") this.carry();
+      return;
+    }
+    if (this.swing && (this.swing.left -= dt) <= 0) this.whiff();
+    for (const [ri, sw] of this.swings) if ((sw.left -= dt) <= 0) this.swings.delete(ri);
     if (this.phase === "serve") this.tickServe();
     else if (this.phase === "toss") this.tickToss(dt);
     else if (this.phase === "back") this.tickBack();
     else {
       this.fly(dt);
-      if (this.phase === "rally") { this.tryHuman(); this.tryPlan(); } else this.tickDead();
+      if (this.phase === "rally") { this.tryHuman(); this.tryRemoteHumans(); this.tryPlan(); } else this.tickDead();
     }
     this.players.forEach((p, i) => { if (!p.human) this.move(p, i, dt); });
+  }
+
+  private tryRemoteHumans(): void {
+    for (let i = 0; i < this.players.length; i++) {
+      if (i === this.human || !this.players[i]!.human) continue;
+      const p = this.players[i]!, s = p.stroke;
+      const bk = this.bookeds.get(i);
+      if (s && bk && s.at <= this.time - 1e-9) {
+        this.bookeds.delete(i);
+        if (!this.mayTouch(i)) continue;
+        Object.assign(this.ball, { x: s.x, z: s.z, h: s.h });
+        if (bk.smash) this.smash(i, bk.yaw, this.rnd() * S.miss.far > S.smash.farM + S.miss.far - Math.hypot(s.x, s.z));
+        else this.pass(i, false);
+        continue;
+      }
+      const sw = this.swings.get(i), q = sw && this.reachableFor(i);
+      if (!sw || !q) continue;
+      const far = Math.hypot(q.x, q.z), smash = sw.now || this.touches >= 2 || (this.touches === 1 && far < S.smash.farM), r = Math.hypot(q.x, q.z, q.h - TOP) || 1;
+      this.swings.delete(i);
+      this.bookeds.set(i, { yaw: sw.yaw, smash });
+      p.stroke = { kind: smash ? "smash" : "pass", at: q.at, x: q.x, z: q.z, h: q.h, ...(smash ? { nx: -q.x / r, nz: -q.z / r, nh: (TOP - q.h) / r } : { nx: 0, nz: 0, nh: 1 }) };
+    }
   }
 
   // ---- serving ----
@@ -406,9 +480,9 @@ export class SpikeballSim {
   }
   private booked: { yaw: number; smash: boolean } | null = null;
 
-  /** The first meeting the human's hand can make from here. */
-  private reachable(): (Spot & { at: number }) | null {
-    const i = this.human, p = this.players[i], H = S.human;
+  /** The first meeting player `i`'s hand can make from here. */
+  private reachableFor(i: number): (Spot & { at: number }) | null {
+    const p = this.players[i], H = S.human;
     if (!p || !this.mayTouch(i)) return null;
     for (let t = H.windSec; t <= H.windSec + H.lookSec; t += 1 / 60) {
       const q = at(this.ball, t);
@@ -416,6 +490,7 @@ export class SpikeballSim {
     }
     return null;
   }
+  private reachable(): (Spot & { at: number }) | null { return this.reachableFor(this.human); }
   /** A click now would connect. */
   get inReach(): boolean { return this.reachable() !== null; }
 

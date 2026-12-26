@@ -1,4 +1,5 @@
 // Levels sunken courts where the lidar ground is smeared by trees and structures.
+import { openUnder } from "../../shared/roadBridges";
 import { CONFIG } from "../core/config";
 import { pointInRing } from "./buildingParts";
 import type { TerrainHeights } from "./terrainMath";
@@ -43,6 +44,7 @@ export function applyTerrainCuts(heights: TerrainHeights): void {
       return y + (h - y) * k * k * (3 - 2 * k);
     });
   }
+  openUnder(heights, 0.15); // again: grading the streets at the ends spills in under the decks
 }
 
 const pavedCuts = CONFIG.terrain.cuts.filter((cut) => cut.paved).map((cut) => { // asked for every terrain vertex

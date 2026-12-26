@@ -83,6 +83,14 @@ function alongRoad(j: { x: number; z: number }, a: { yaw: number; line: number; 
   }
   return +yaw.toFixed(3);
 }
+/** Puts downtown corners on their streets: the middle line, the real curbs and the heading of every arm. */
+export function fitJunctions(junctions: RoadsJson["junctions"], paths: readonly PathOut[]): void {
+  for (const j of junctions) {
+    const [u, w] = toStreet(j.x, j.z), [n, s] = curbsAt(u), [x, z] = street(u, (n + s) / 2);
+    if (Math.abs(w) < 16 && j.arms.some((a) => a.name === "Broadway")) Object.assign(j, { x: +x.toFixed(2), z: +z.toFixed(2) }); // on the street's middle line, not the mean of its map nodes
+    for (const a of j.arms) Object.assign(a, realArm(j, a), { yaw: alongRoad(j, a, paths) });
+  }
+}
 const LANE = 3; // the narrowest lane drawn, meters
 
 /** Walks from the sidewalk to the doors that stand behind a lawn: u, from w, to w. */
@@ -122,19 +130,15 @@ function levels(paths: readonly PathOut[], buildings: readonly BuildingOut[]): s
 
 if (process.argv[1]?.endsWith("build/broadway.ts")) {
   const W = "public/world/", write = (f: string, v: unknown): void => writeFileSync(W + f, JSON.stringify(v));
-  const buildings = broadwayBuildings(), paths = broadwayPaths(), far = (p: readonly (readonly [number, number])[]): boolean => downtown(p[0]![0]);
-  write("buildings.json", [...read<BuildingOut[]>(W + "buildings.json").filter((b) => !far(b.footprint)), ...buildings]);
-  write("paths.json", [...read<PathOut[]>(W + "paths.json").filter((p) => !far(p.points)), ...paths]);
+  const buildings = broadwayBuildings(), paths = broadwayPaths(), far = (e: { id: string }, p: readonly (readonly [number, number])[]): boolean => !e.id.startsWith("road/") && downtown(p[0]![0]); // build:road keeps its own
+  write("buildings.json", [...read<BuildingOut[]>(W + "buildings.json").filter((b) => !far(b, b.footprint)), ...buildings]);
+  write("paths.json", [...read<PathOut[]>(W + "paths.json").filter((p) => !far(p, p.points)), ...paths]);
   const head = readFileSync("shared/broadway/levels.ts", "utf8").split("export const LEVELS")[0]!;
   writeFileSync("shared/broadway/levels.ts", `${head}export const LEVELS: Readonly<Record<string, Level>> = {\n${levels(paths, buildings)}\n};\n`);
   const empty = { features: [] }, mine = buildRoads(broadwayEls().filter((e) => e.type !== "way" || (e.tags?.highway && e.nodes)), empty, empty, new Set(paths.map((p) => p.id)), []);
   mine.junctions = mine.junctions.filter((j) => j.control === "signal" || j.arms.some((a) => a.name && a.half >= 3)); // two alleys meeting have no stop lines
   for (const j of mine.junctions) if (j.control === "stop") for (const a of j.arms) if (a.half < 2.5) delete a.stops;
-  for (const j of mine.junctions) {
-    const [u, w] = toStreet(j.x, j.z), [n, s] = curbsAt(u), [x, z] = street(u, (n + s) / 2);
-    if (Math.abs(w) < 16 && j.arms.some((a) => a.name === "Broadway")) Object.assign(j, { x: +x.toFixed(2), z: +z.toFixed(2) });; // on the street's middle line, not the mean of its map nodes
-    for (const a of j.arms) Object.assign(a, realArm(j, a), { yaw: alongRoad(j, a, paths) });
-  }
+  fitJunctions(mine.junctions, paths);
   for (const j of mine.junctions) if (/^Broadway /.test(j.name)) j.arms = j.arms.filter((a) => a.name); // a nameless arm is a way down to a garage
   const old = read<RoadsJson>(W + "roads.json"), all = new Set(read<PathOut[]>(W + "paths.json").map((p) => p.id)), ids = new Set(paths.map((p) => p.id)), keep = <T extends { x: number }>(l: readonly T[]): T[] => l.filter((q) => !downtown(q.x)), spots = (l: readonly P[]): P[] => l.filter((q) => !downtown(q[0]));
   const drawn = new Set(paths.filter((p) => p.kind === "road" && !p.area).map((p) => p.id)); // no lanes for a way that is drawn as a square

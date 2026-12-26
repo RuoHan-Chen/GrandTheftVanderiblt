@@ -19,7 +19,7 @@ const VARIETY = {
 export type WallKind = "brick_commons" | "stone_commons" | "brick_warren" | keyof typeof VARIETY | "brick_alumni_lawn_plain" | "brick_alumni_lawn" | "brick_student_center" | "brick_wilson" | "brick_wilson_windows" | "brick_red" | "brick_warm" | "brick_peabody" | "brick_peabody_plain" | "brick_rect" | "brick_alumni_wing" | "brick_alumni_core" | "brick_calhoun" | "brick_calhoun_plain" | "limestone_calhoun" | "brick_fgh" | "brick_fgh_tower" | "brick_fgh_ground" | "brick_college" | "brick_ebi" | "brick_rothschild" | "brick_mayfield" | "brick_red_dark" | "brick_buttrick" | "concrete" | "limestone" | "brick_stevenson" | "brick_stevenson_math" | "brick_stevenson_chem" | "concrete_stevenson_chem" | "brick_stevenson_top" | "brick_stevenson_strip" | "brick_stevenson_plain" | "concrete_stevenson_ground" | "concrete_mrb" | "stone_stevenson_stair" | "brick_paint_pink" | "brick_garage_paint" | "brick_garage_tan" | "siding_grey" | "siding_tan" | "siding_tan_black" | "siding_tan_grid" | "siding_tan_band" | "siding_red" | "stucco_salmon" | "greek_west_stone" | "greek_west_buff"
   | "greek_vandy_paint" | "brick_owen" | "brick_owen_slit" | "brick_owen_top" | "brick_owen_ribbon" | "brick_owen_hall" | "stone_owen" | "glass_owen" | "glass_owen_white" | "brick_owen_plain" | "stone_owen_plain" | "glass_owen_plain" | "brick_kirkland" | "brick_kirkland_top" | "stone_kirkland" | "brick_kirkland_plain" | "stone_kirkland_plain" | "brick_garland_plain" | "brick_garland_pavilion" | "brick_garland_hall" | "stone_garland"
   | "stone_scarritt" | "stone_archives"
-  | "brick_house_orange" | "brick_house_salmon" | "brick_house_buff" | "brick_house_tan" | "brick_house_taupe" | "brick_house_cream" | "brick_house_red" | "brick_house_crimson" | "siding_house_grey" | "brick_house_brown" | "stone_house_brown" | "stone_house_pale" | "siding_house_white" | "siding_house_blue" | "siding_house_shingle"
+  | "brick_house_orange" | "brick_house_salmon" | "brick_house_buff" | "brick_house_tan" | "brick_house_taupe" | "brick_house_cream" | "brick_house_red" | "brick_house_crimson" | "siding_house_grey" | "brick_house_brown" | "stone_house_brown" | "stone_house_pale" | "stone_house_cream" | "siding_house_white" | "siding_house_blue" | "siding_house_shingle"
   | "stone_law" | "stone_law_north" | "brick_law" | "brick_law_plain" | "brick_law_tower" | "stone_law_base"
   | "brick_divinity" | "brick_divinity_plain" | "brick_buttrick_plain" | "brick_divinity_aisle" | "brick_divinity_small" | "brick_benton_pierced"
   | "brick_benson" | "brick_benson_base" | "brick_benson_plain" | "brick_oldcentral"
@@ -32,7 +32,7 @@ export type WallKind = "brick_commons" | "stone_commons" | "brick_warren" | keyo
   | "brick_branscomb" | "brick_branscomb_plain" | "breeze_branscomb" | "louver_branscomb"
   | "brick_mcgugin" | "brick_mcgugin_hall" | "brick_mcgugin_plain" | "glass_mcgugin"
   | "brick_nphc_buff" | "brick_nphc_brown"
-  | "brick_schulman_plain" | "metal_schulman" | "brick_uclub_plain"
+  | "brick_cook_out" | "brick_schulman_plain" | "metal_schulman" | "brick_uclub_plain"
   | "brick_zerfoss"
   | "brick_mcn" | "brick_mcn_pair" | "brick_mcn_plain" | "glass_mcn"
   | "baker_tower" | "baker_lower" | "baker_top" | "baker_plain" | "baker_ground"
@@ -55,6 +55,7 @@ const KEPT_BRICK_WALLS = new Set<WallKind>([
   "brick_paint_pink",
   "brick_garage_paint",
   "brick_garage_tan",
+  "brick_cook_out", // tan and brown blend, not campus red
   "brick_uclub_plain", // tan and rose blend, not campus red
   "brick_nphc_buff",
   "brick_ingram_buff",
@@ -109,7 +110,7 @@ export function masonryTexture(wall: WallKind) {
   if (wall === "brick_warren") return CONFIG.warrenCourtyard.brick;
   if (wall === "greek_west_stone") return { size: F.texSize, width: 6, height: 5.5 };
   if (wall in F.scarrittStone) return F.scarrittStone;
-  if (wall.startsWith("brick_house_")) return F.rothschildMasonry;
+  if (wall.startsWith("brick_house_") || wall === "brick_cook_out") return F.rothschildMasonry;
   if (wall === "brick_garland_pavilion" || wall === "brick_garland_hall" || wall === "stone_garland") return F.garlandMasonry;
   return wall === "brick_nphc_buff" || wall === "brick_nphc_brown" || wall === "brick_alumni_lawn_plain" || wall === "brick_student_center" || wall === "brick_wilson" || wall === "brick_rothschild" || wall === "brick_mayfield" || wall === "brick_peabody_plain" || wall === "brick_paint_pink" || wall === "brick_garage_paint" ? F.rothschildMasonry : undefined;
 }
@@ -199,7 +200,7 @@ export function facadeKey(wall: string, trim: string, family?: string): FacadeKe
   if (wall === "brick_mcgugin_plain") return { wall, trim: "stone", style: "none" }; // blank brick, fitted openings only
   // opt-in: Ben Schulman Center (shared/fitBenSchulmanCenterForJewishLife.ts), fitted openings only
   if (wall === "brick_uclub_plain") return { wall, trim: "stone", style: "none" }; // opt-in: University Club blended tan and rose brick, fitted windows
-  if (wall === "brick_schulman_plain") return { wall, trim: "stone", style: "none" }; // medium tan-brown brick
+  if (wall === "brick_schulman_plain" || wall === "brick_cook_out") return { wall, trim: "stone", style: "none" }; // medium tan-brown brick
   if (wall === "metal_schulman") return { wall, trim: "stone", style: "none" }; // warm taupe standing-seam metal cladding
   // opt-in: Medical Center North (shared/fitMedicalCenterNorth.ts)
   if (wall === "brick_mcn") return { wall, trim: "white", style: "sash" }; // 1920s red brick, one white framed sash per bay with stone sill and head
