@@ -1,0 +1,77 @@
+Build a 3D model of a two-story flat-roof box building in three.js and export it as a binary glTF 2.0 file (`model.glb`) plus a JSON manifest (`parts.json`).
+
+## Tooling requirement
+- Use **three.js** (Node.js with `three` and `GLTFExporter`). Do not use Blender or Python mesh generators.
+- Do not start a browser or dev server; run a headless Node.js script that exports `model.glb` and `parts.json`.
+
+## Coordinate frame and units
+- Units: meters.
+- Right-handed glTF frame: `+Y` is up, `+Z` is front, `+X` is right.
+- Ground plane is `Y = 0` (the lowest vertex of the building must sit at `Y = 0`).
+- Center the building horizontally at `X = 0, Z = 0`.
+
+## Building description
+Build a rectangular two-story flat-roof box building with the following geometry:
+1. **Main building body (`role: "body"`, `subtype: "wing"`)**:
+   - Rectangular volume: `10.0 m` wide (along X, from `-5.0` to `+5.0`), `6.0 m` tall (along Y, from `0.0` to `6.0`), `8.0 m` deep (along Z, from `-4.0` to `+4.0`).
+2. **Flat roof cap (`role: "roof"`, `subtype: "flat"`)**:
+   - Covers the full `10.0 m x 8.0 m` footprint on top of the main body, `0.2 m` thick (from `Y = 6.0` to `Y = 6.2`).
+3. **Front entrance door (`role: "opening"`, `subtype: "door"`, `face: "+Z"`)**:
+   - Placed on the front (`+Z`, `Z = +4.0`) wall, resting on the ground (`Y = 0.0`).
+   - Size: `1.2 m` wide (along X), `2.3 m` tall (along Y), `0.15 m` deep (along Z, centered on the wall plane `Z = +4.0`).
+   - Horizontally centered at `X = -1.5 m` (left of center when facing the front wall).
+4. **Front windows (`role: "opening"`, `subtype: "window"`, `face: "+Z"`)**: 3 windows total on the `+Z` (`Z = +4.0`) wall:
+   - Each window is `1.4 m` wide (along X), `1.5 m` tall (along Y), `0.15 m` deep (along Z, centered on `Z = +4.0`).
+   - Ground-floor right window: centered at `X = +2.2 m`, sill at `Y = 1.0 m`.
+   - Upper-floor left window: centered at `X = -2.2 m`, sill at `Y = 3.6 m`.
+   - Upper-floor right window: centered at `X = +2.2 m`, sill at `Y = 3.6 m`.
+5. **Right-wall windows (`role: "opening"`, `subtype: "window"`, `face: "+X"`)**: 2 windows total on the `+X` (`X = +5.0`) wall:
+   - Each window is `1.4 m` wide (along Z), `1.5 m` tall (along Y), `0.15 m` deep (along X, centered on `X = +5.0`).
+   - Both centered horizontally at `Z = 0.0 m`.
+   - Ground-floor window: sill at `Y = 1.0 m`.
+   - Upper-floor window: sill at `Y = 3.6 m`.
+
+## Output format (`model.glb` and `parts.json`)
+- Every part listed above (8 parts total: 1 body, 1 roof, 1 door, 5 windows) must be its own single `THREE.Mesh` (not a nested `THREE.Group`) with a unique `mesh.name`.
+- Write `parts.json` using this exact JSON structure:
+```json
+{
+  "schema_version": 1,
+  "object_id": "pilot_box_building",
+  "units": "meters",
+  "up_axis": "+Y",
+  "front_axis": "+Z",
+  "parts": [
+    {
+      "id": "main_box",
+      "node_name": "<exact THREE.Mesh.name in model.glb>",
+      "role": "body",
+      "subtype": "wing"
+    },
+    {
+      "id": "flat_roof_cap",
+      "node_name": "<exact THREE.Mesh.name in model.glb>",
+      "role": "roof",
+      "subtype": "flat",
+      "parent_id": "main_box"
+    },
+    {
+      "id": "front_entry",
+      "node_name": "<exact THREE.Mesh.name in model.glb>",
+      "role": "opening",
+      "subtype": "door",
+      "face": "+Z",
+      "parent_id": "main_box"
+    }
+  ]
+}
+```
+- Valid `role` values: `"body"`, `"roof"`, `"opening"`.
+- Valid `subtype` values: `"wing"`, `"flat"`, `"door"`, `"window"`.
+- Valid `face` values (required for openings): `"+Z"`, `"-Z"`, `"+X"`, `"-X"`, `"+Y"`, `"-Y"`.
+- Include `"parent_id"` pointing to the body part's `"id"` for the roof and all openings.
+
+## Deliverable and turn protocol
+1. Generate `model.glb` and `parts.json` in your working directory.
+2. Attach BOTH `model.glb` and `parts.json` to your reply message (`message_user` with `block_on_user=true`), and briefly confirm the files are attached.
+3. Stop and wait for the next message. If you receive feedback in a follow-up message, revise your three.js script, re-export `model.glb` and `parts.json`, attach BOTH updated files, and stop again.

@@ -5,8 +5,9 @@ Self-contained research track inside `experiments/geometry-tests/` (no game code
 ## Status
 
 - **Phase 0 (Read and define):** Complete. Carried over in [`PHASE0_REPORT.md`](PHASE0_REPORT.md).
-- **Phase 1 (Grader + error-injection validation):** Complete. See [`PHASE1_REPORT.md`](PHASE1_REPORT.md) and [`results/phase1_summary.json`](results/phase1_summary.json). Stop-rule gate passed (`16/16` vs `12/16` for distance report; `0/3` false failures). Waiting on John's go and SWE-2.1 tier choice before Phase 2.
-- **Phases 2-6:** Not started.
+- **Phase 1 (Grader + error-injection validation):** Complete. See [`PHASE1_REPORT.md`](PHASE1_REPORT.md) and [`results/phase1_summary.json`](results/phase1_summary.json). Stop-rule gate passed (`16/16` vs `12/16` for distance report; `0/3` false failures).
+- **Phase 2 (Probe 1 pilot, 9 SWE-2.1 Medium runs on `pilot_box_building`):** Complete. See [`PHASE2_REPORT.md`](PHASE2_REPORT.md) and [`results/phase2_summary.json`](results/phase2_summary.json). All 9/9 runs reached all-green (`10/10` visible, `4/4` hidden) on attempt 1 (ceiling effect on Arm 1; stop rule not triggered). Waiting on John's go before Phase 3.
+- **Phases 3-6:** Not started.
 
 ## Setup and commands
 
