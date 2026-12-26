@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "places": [
     {
       "name": "Science and Engineering Building",
@@ -10,8 +10,10 @@
       "pushes": [
         "Dec 10: PR #52 fit-olin-wondry",
         "Dec 24: building/wondry-exterior, Garland facade and glass pavilion fixes applied, not re-scored",
-        "Dec 25: building/esb-refine, all sides, terrace, roof and service yard rebuilt from measured photos, re-scored 86"
-      ]
+        "Dec 25: building/esb-refine, all sides, terrace, roof and service yard rebuilt from measured photos, re-scored 86",
+        "Dec 26: building/esb-interior, interior floors 1-3 in progress: atrium, Clark Grand Stair, main lobby, Garland and Highland entrances (exterior not re-scored)"
+      ],
+      "done": false
     }
   ]
 }

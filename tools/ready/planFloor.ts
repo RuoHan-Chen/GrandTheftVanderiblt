@@ -3,7 +3,7 @@
 import type { PlanOpening, PlanRect, PlanRoom, PlanWall } from "../../shared/interiorPlan";
 
 export const PX_PER_M = 20;
-const SHEET_HEIGHT = 8.5; // the viewer normalises every drawing to 11 x 8.5 units
+const SHEET_HEIGHT = 8.5; // most drawings come normalised to 11 x 8.5 units; larger sheets set sheetHeight
 /** How far a door or window may sit from the wall line it belongs to, and how near along it, meters. */
 const OFF_LINE = 0.45, REACH = 0.6;
 /** Wall pieces this close across are the same wall. */
@@ -11,6 +11,8 @@ const SAME_LINE = 0.1;
 
 export interface ReadyPlan {
   metersPerSheetUnit: number;
+  /** Sheet height in sheet units, when the drawing is not 11 x 8.5 (ESB is 36 x 24). */
+  sheetHeight?: number;
   /** [x1, y1, x2, y2, thickness, paired] */
   walls: number[][];
   /** ["h" | "v", at, from, to] */
@@ -74,7 +76,7 @@ export function readyFloor(plan: ReadyPlan, hallways = false): ReadyFloor {
     else if (!place(lines, w.axis === "x" ? "x" : "y", w.at!, { kind: "window", a: w.a!, b: w.b! })) skipped.looseWindows++;
   }
 
-  const height = SHEET_HEIGHT * plan.metersPerSheetUnit;
+  const height = (plan.sheetHeight ?? SHEET_HEIGHT) * plan.metersPerSheetUnit;
   const px = (x: number): number => Math.round(x * PX_PER_M * 10) / 10;
   const py = (y: number): number => Math.round((height - y) * PX_PER_M * 10) / 10;
   const walls = lines.map((l): PlanWall => {

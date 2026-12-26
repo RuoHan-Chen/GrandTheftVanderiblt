@@ -138,7 +138,7 @@ export function buildPlanInterior(plan: InteriorPlan): PlanInteriorBuild {
     }
     for (const b of spec.beams ?? []) {
       const end = ([x, y, h]: PlanPoint3): GridPoint3 => [...toUw(floor.frame, [x, y]), floor.y + h];
-      addBeam(b.glow ? m.glow : m.detail, grid, end(b.from), end(b.to), b.size[0], b.size[1], b.color);
+      addBeam(b.glow ? m.glow : b.glass ? tintedWindows : m.detail, grid, end(b.from), end(b.to), b.size[0], b.size[1], b.color);
     }
     for (const t of spec.tubes ?? []) {
       const end = ([x, y, h]: PlanPoint3): [number, number, number] => { const at = world(toUw(floor.frame, [x, y])); return [at.x, floor.y + h, at.z]; };
@@ -337,7 +337,7 @@ export function buildPlanInterior(plan: InteriorPlan): PlanInteriorBuild {
   const exits: BuildingEntrance[] = layout.exits.map((e) => {
     const { x, z } = world(e.at);
     const [nx, nz] = gridPoint(grid, e.inward[0], e.inward[1]);
-    return { building: plan.buildingId, name: `Exit: ${e.name}`, x: x + nx * e.face, y: elevation + layout.floors[e.floor]!.y, z: z + nz * e.face, nx, nz, width: e.width, height: P.doorHeight };
+    return { building: plan.buildingId, name: `Exit: ${e.name}`, x: x + nx * e.face, y: elevation + layout.floors[e.floor]!.y + e.rise, z: z + nz * e.face, nx, nz, width: e.width, height: P.doorHeight };
   });
 
   const slabs = layout.floors.flatMap((f) => f.slabs);

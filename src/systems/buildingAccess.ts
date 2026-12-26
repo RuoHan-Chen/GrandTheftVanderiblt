@@ -53,7 +53,7 @@ const I = CONFIG.ebiInterior;
 const Lift = CONFIG.elevator;
 const NO_SEATS: readonly FurnitureSeat[] = [];
 
-interface InteriorSource { networkRoom?: string; entranceNames?: readonly string[]; /** Other buildings with doors into the same rooms. */ shares?: readonly string[]; name: string; elevation: number; build: (door: BuildingEntrance, boards: K1Boards) => PlanInteriorBuild; lightColor: readonly [number, number, number]; glass?: InteriorPlan["glass"] }
+interface InteriorSource { networkRoom?: string; inProgress?: true; entranceNames?: readonly string[]; /** Other buildings with doors into the same rooms. */ shares?: readonly string[]; name: string; elevation: number; build: (door: BuildingEntrance, boards: K1Boards) => PlanInteriorBuild; lightColor: readonly [number, number, number]; glass?: InteriorPlan["glass"] }
 
 /** Buildings with a fitted interior, keyed by building id. Every other door only says one is coming. */
 const INTERIORS: Record<string, InteriorSource> = {
@@ -98,7 +98,7 @@ INTERIORS[CONFIG.kartRace.buildingId] = {
 /** Interiors written as data (shared/interiors) need no code of their own. */
 const planSource = (plan: InteriorPlan): InteriorSource => ({
   networkRoom: plan.networkRoom, name: `${plan.slug}Interior`, elevation: plan.elevation, build: () => buildPlanInterior(plan), lightColor: plan.lightColor ?? CONFIG.planInterior.lightColor, glass: plan.glass,
-  entranceNames: plan.entranceNames,
+  entranceNames: plan.entranceNames, inProgress: plan.inProgress,
 });
 for (const plan of INTERIOR_PLANS) INTERIORS[plan.buildingId] = planSource(plan);
 // Snapshot the playable buildings before any temporary editor previews register plans.
@@ -376,7 +376,7 @@ export class BuildingAccess implements System {
       this.setPrompt("");
       return;
     }
-    this.setPrompt(target && !target.walkIn ? (this.room ? (target.name ?? "Exit building") : target.travel?.prompt ?? `Enter ${target.name ?? "building"}`) : "");
+    this.setPrompt(target && !target.walkIn ? (this.room ? (target.name ?? "Exit building") : target.travel?.prompt ?? `Enter ${target.name ?? "building"}${INTERIORS[target.building]?.inProgress ? " (interior in progress)" : ""}`) : "");
   }
 
   /** Only the floor the player is on keeps its lamps: the material can light ten at once. */

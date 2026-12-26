@@ -31,6 +31,8 @@ export interface PlanOpening {
   name?: string;
   /** Doors only: height of the header over the gap, meters, for tall or cased openings. */
   head?: number;
+  /** Exits only: meters the floor just inside stands above its storey, for a vestibule up a few steps. */
+  rise?: number;
   /** Exits only: the side that is outdoors, needed when there is floor on both sides. */
   out?: Side;
 }
@@ -87,6 +89,8 @@ export interface PlanBeam {
   /** Meters: across the beam, then in its upright plane. */
   size: readonly [number, number];
   color: Color;
+  /** A clear pane, such as sloped roof glazing. */
+  glass?: boolean;
   /** Shines like a lamp: neon tubes. */
   glow?: boolean;
 }
@@ -189,6 +193,8 @@ export interface PlanElevator {
 
 export interface InteriorPlan {
   networkRoom?: string;
+  /** Still being built: the enter prompt says so. */
+  inProgress?: true;
   /** Fitted door names that enter this interior. Omit to allow every entrance. */
   entranceNames?: readonly string[];
   /** Short name: mesh names, preview files and data/reference/<slug>/. */
@@ -283,7 +289,7 @@ export interface LayoutStair {
   path: Uw[];
 }
 
-export interface LayoutExit { floor: number; name: string; at: Uw; inward: Uw; width: number; /** Half the wall thickness. */ face: number }
+export interface LayoutExit { floor: number; name: string; at: Uw; inward: Uw; width: number; /** Half the wall thickness. */ face: number; /** Floor height inside the door above its storey. */ rise: number }
 export interface LayoutElevator { car: string; at: Uw; out: Uw; width: number; floors: number[]; shaft: UwRect }
 
 export interface InteriorLayout {
@@ -354,10 +360,10 @@ function wallPieces(wall: PlanWall & { meetFrom?: number; meetTo?: number }, flo
   const kind: Piece["kind"] = wall.style === "rail" ? "rail" : wall.style === "glass" ? "glass" : "wall";
   const low = wall.style === "half" || wall.style === "rail"; // nothing above an opening in these
 
-  const openings: { a: number; b: number; kind: PlanOpening["kind"] | "lift"; name?: string; head?: number; out?: Side; glazed?: boolean }[] = (wall.openings ?? []).map((o) => {
+  const openings: { a: number; b: number; kind: PlanOpening["kind"] | "lift"; name?: string; head?: number; out?: Side; glazed?: boolean; rise?: number }[] = (wall.openings ?? []).map((o) => {
     const [a, b] = span(point(o.a)[i]!, point(o.b)[i]!);
     if (a < lo - 0.1 || b > hi + 0.1) problems.push(`floor ${floor.id}: a ${o.kind} at pixels ${o.a} to ${o.b} is off the end of its wall`);
-    return { a, b, kind: o.kind, name: o.name, head: o.head, out: o.out, glazed: o.glazed };
+    return { a, b, kind: o.kind, name: o.name, head: o.head, out: o.out, glazed: o.glazed, rise: o.rise };
   });
   for (const lift of lifts) {
     const along = lift.at[i]!;
@@ -407,7 +413,7 @@ function wallPieces(wall: PlanWall & { meetFrom?: number; meetTo?: number }, flo
     } else if (side(step) !== side(-step)) {
       inward = side(step) ? normal : [0 - normal[0], 0 - normal[1]];
     } else problems.push(`floor ${floor.id}: cannot tell which side of exit "${name}" is outdoors, set out`);
-    if (inward) exits.push({ floor: index, name, at: mid, inward, width: o.b - o.a, face: thick / 2 });
+    if (inward) exits.push({ floor: index, name, at: mid, inward, width: o.b - o.a, face: thick / 2, rise: o.rise ?? 0 });
   }
   put(from, ends[1], 0, full, kind);
 }

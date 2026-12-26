@@ -45,6 +45,8 @@ function site(): { volumes: Volume[]; slabs: Slab[]; stairs: Stair[]; fences: Fe
       { u: along(9)[0], w: along(9)[1], turn: TURN, flip: true, width: 2.7, y0: 0.45, rise: LANDING - 0.45, landing: 0.3, light: true, rails: true },
       // Steps down from the yard's service door to Highland.
       { u: -636.2, w: -215.4, flip: true, width: 2.6, y0: 1.75, rise: 2.2, landing: 1, light: true, rails: true },
+      // A few steps up from the Highland walk to the lobby doors.
+      { u: -626.7, w: -157.5, flip: true, width: 3.2, y0: 1.75, rise: 2.5, landing: 1.2, light: true, rails: true },
     ],
     fences: [
       rail([[-600.2, -228.7], [-620.8, -235.8], along(0.2, -1.5)], ESB_PATIO), rail([[-622.9, -229.3], [-622.4, -228.8]], ESB_PATIO),
@@ -91,6 +93,8 @@ export const SCIENCE_ENGINEERING: Massing = {
     { name: "wondry", u: -592.9, w: -160.9, y: 3.65, width: 2, height: 2.6, glazed: true, storefront: true },
     { name: "patio", u: -609, w: -225.5, axis: "w", flip: true, y: ESB_PATIO, width: 1.4, height: 2.7, glazed: true },
     { name: "south", u: -636, w: -220.3, flip: true, y: 0.9, width: 1.1, height: 2.3 },
+    // The lobby's Highland Ave entrance (100B): glass doors in the arch at the south end of the link to Olin.
+    { name: "highland", u: -626.7, w: -157.5, flip: true, y: 4.25, width: 2.8, height: 2.6, glazed: true, storefront: true },
   ],
   fences: ground.fences,
   stairs: ground.stairs,
